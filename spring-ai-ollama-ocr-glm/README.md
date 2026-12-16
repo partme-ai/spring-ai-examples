@@ -120,5 +120,5 @@ http://localhost:8080/swagger-ui.html
 
 ## 参考资源
 
-- **GLM-OCR 文档**：[Spring AI 集成 GLM-OCR 本地部署](../docs/3-Spring%20AI%20增强扩展/7、Spring%20AI%20增强扩展：Spring%20AI%20集成%20GLM-OCR%20本地部署.md)
+- **GLM-OCR 文档**：[31　GLM-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/31、Spring%20AI%20增强扩展：GLM-OCR%20本地部署与集成.md)
 - **HuggingFace 模型**：https://huggingface.co/zai-org/GLM-OCR

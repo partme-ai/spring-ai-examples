@@ -4,37 +4,75 @@
 
 ## 📚 文章目录
 
-表格中 **「对外标题」** 采用课程/你方提供的**中文名称**（如「Spring AI 文本生成（Chat Completion API）」「Spring AI 集成 Prometheus」等）；「文档」列为各篇 Markdown 文件名（与本目录同级，第 15 篇在 **[4-Spring AI 项目实践](../4-Spring%20AI%20项目实践/)**）。
+先完成[环境准备与快速开始](../1-Spring%20AI%20基础教程/1、Spring%20AI%20基础教程：环境准备与快速开始.md)。下面 34 篇按学习顺序排列。第一次学习可以先读 14 篇主线，再选读 20 篇配套实践。
 
-### 第一阶段：基础入门
+### 第一阶段：文本生成与对话
 
-| 序号 | 对外标题 | 文章标题 | 文档 | 状态 | 对应模块 | 预计字数 |
-|------|----------|----------|------|------|----------|----------|
-| 1 | Spring AI 入门实践：环境准备与快速开始 | Spring AI 环境准备与快速开始 | [spring-ai-quick-start.md](./spring-ai-quick-start.md) | ✅ 已完成 | - | 5000+ |
-| 2 | Spring AI 入门实践：Spring AI 文本生成（Chat Completion API） | Spring AI 文本生成（Text Generation API） | [spring-ai-text-generation.md](./spring-ai-text-generation.md) | ✅ 已完成 | `spring-ai-ollama-generation` | 4000+ |
-| 3 | Spring AI 入门实践：Spring AI 多轮对话（Chat Completion API）；Spring AI 使用 Ollama Chat | Spring AI 多轮对话（Chat Completion API） | [spring-ai-chat-completion.md](./spring-ai-chat-completion.md) | ✅ 已完成 | `spring-ai-ollama-chat` | 4500+ |
-| 4 | Spring AI 入门实践：Spring AI 提示工程（Prompt Engineering） | Spring AI 提示工程（Prompt Engineering） | [spring-ai-prompt-engineering.md](./spring-ai-prompt-engineering.md) | ✅ 已完成 | `spring-ai-ollama-prompt` | 5000+ |
-| 5 | Spring AI 入门实践：Spring AI 工具调用（Tool Calling） | Spring AI 工具调用（Tool Calling） | [spring-ai-tool-calling.md](./spring-ai-tool-calling.md) | ✅ 已完成 | `spring-ai-ollama-tools` | 4500+ |
+| 篇号 | 文章 | 阅读建议 | 对应模块或说明 |
+|---|---|---|---|
+| 1 | [文本生成（Chat Completion API）](1、Spring%20AI%20入门实践：文本生成（Chat%20Completion%20API）.md) | 主线 | [`spring-ai-ollama-generation`](../../spring-ai-ollama-generation/) |
+| 2 | [多轮对话与会话记忆（Chat Memory）](2、Spring%20AI%20入门实践：多轮对话与会话记忆（Chat%20Memory）.md) | 主线 | [`spring-ai-ollama-chat`](../../spring-ai-ollama-chat/) |
+| 3 | [提示工程（Prompt Engineering）](3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md) | 主线 | [`spring-ai-ollama-prompt`](../../spring-ai-ollama-prompt/) |
 
-### 第二阶段：核心功能
+### 第二阶段：工具调用与智能体
 
-| 序号 | 对外标题 | 文章标题 | 文档 | 状态 | 对应模块 | 预计字数 |
-|------|----------|----------|------|------|----------|----------|
-| 6 | Spring AI 入门实践：Spring AI 文本嵌入（Embeddings）；Spring AI 使用 Ollama Embeddings | Spring AI 文本嵌入（Embeddings） | [spring-ai-embeddings.md](./spring-ai-embeddings.md) | ✅ 已完成 | `spring-ai-ollama-embedding` | 4000+ |
-| 7 | Spring AI 入门实践：Spring AI 图片生成（Image Generation API） | Spring AI 图片生成（Image Generation API） | [spring-ai-image-generation.md](./spring-ai-image-generation.md) | ✅ 已完成 | `spring-ai-stabilityai` | 4500+ |
-| 8 | Spring AI 入门实践：Spring AI 向量数据库（Vector Databases） | Spring AI 向量数据库集成（Vector Databases） | [spring-ai-vector-databases.md](./spring-ai-vector-databases.md) | ✅ 已完成 | `spring-ai-ollama-rag-*` | 6000+ |
-| 9 | Spring AI 入门实践：Spring AI 检索增强生成（RAG） | Spring AI 检索增强生成（RAG） | [spring-ai-rag.md](./spring-ai-rag.md) | ✅ 已完成 | `spring-ai-ollama-rag-chroma` | 5500+ |
-| 10 | Spring AI 入门实践：Spring AI 智能体（Agents） | Spring AI 智能体（Agents） | [spring-ai-agents.md](./spring-ai-agents.md) | ✅ 已完成 | `spring-ai-ollama-agents` | 5000+ |
+| 篇号 | 文章 | 阅读建议 | 对应模块或说明 |
+|---|---|---|---|
+| 4 | [工具调用（Tool Calling）](4、Spring%20AI%20入门实践：工具调用（Tool%20Calling）.md) | 主线 | [`spring-ai-ollama-tools`](../../spring-ai-ollama-tools/) |
+| 4.1 | [基于 Ollama 实现工具调用](4.1、Spring%20AI%20入门实践：基于%20Ollama%20实现工具调用.md) | 配套 | [`spring-ai-ollama-tools`](../../spring-ai-ollama-tools/) |
+| 5 | [智能体（Agents）](5、Spring%20AI%20入门实践：智能体（Agents）.md) | 主线 | [`spring-ai-ollama-agents`](../../spring-ai-ollama-agents/) |
+| 5.1 | [基于 Ollama 实现智能体](5.1、Spring%20AI%20入门实践：基于%20Ollama%20实现智能体.md) | 配套 | [`spring-ai-ollama-agents`](../../spring-ai-ollama-agents/) |
+| 6 | [模型上下文协议（MCP）](6、Spring%20AI%20入门实践：模型上下文协议（MCP）.md) | 主线 | `spring-ai-ollama-mcp-*` |
 
-### 第三阶段：高级应用
+### 第三阶段：文本嵌入与检索增强生成
 
-| 序号 | 对外标题 | 文章标题 | 文档 | 状态 | 对应模块 | 预计字数 |
-|------|----------|----------|------|------|----------|----------|
-| 11 | Spring AI 入门实践：Spring AI 模型上下文协议 (MCP) | Spring AI 模型上下文协议（MCP） | [spring-ai-mcp.md](./spring-ai-mcp.md) | ✅ 已完成 | `spring-ai-ollama-mcp-webmvc-server` 等 `spring-ai-ollama-mcp-*` | 4500+ |
-| 12 | Spring AI 入门实践：Spring AI 语音与音频处理集成 | Spring AI 语音与音频处理集成 | [spring-ai-audio-integration.md](./spring-ai-audio-integration.md) | ✅ 已完成 | `spring-ai-ollama-audio-*` | 5000+ |
-| 13 | Spring AI 入门实践：Spring AI 监控与可观察性（衔接「Spring AI 集成 Prometheus / LangFuse」） | Spring AI 监控与可观察性 | [spring-ai-observability.md](./spring-ai-observability.md) | ✅ 已完成 | `spring-ai-ollama-observation-prometheus`、`spring-ai-ollama-observation-langfuse` | 4000+ |
-| 14 | Spring AI 入门实践：Spring AI 模型微调（Fine-tuning） | Spring AI 模型微调（Fine-tuning） | [spring-ai-fine-tuning.md](./spring-ai-fine-tuning.md) | ✅ 已完成 | `spring-ai-ollama-fine-tuning` | 4000+ |
-| 15 | Spring AI 应用实战（自然语言转 SQL、酒店推荐等综合案例） | Spring AI 应用实战案例 | [spring-ai-application-practice.md](../4-Spring%20AI%20项目实践/spring-ai-application-practice.md) | ✅ 已完成 | `spring-ai-sql`、`spring-ai-project-hotel-recommend`（可选扩展 `spring-ai-postgresml`） | 6000+ |
+| 篇号 | 文章 | 阅读建议 | 对应模块或说明 |
+|---|---|---|---|
+| 7 | [文本嵌入（Embeddings）](7、Spring%20AI%20入门实践：文本嵌入（Embeddings）.md) | 主线 | [`spring-ai-ollama-embedding`](../../spring-ai-ollama-embedding/) |
+| 8 | [向量数据库（Vector Databases）](8、Spring%20AI%20入门实践：向量数据库（Vector%20Databases）.md) | 主线 | `spring-ai-ollama-rag-*` |
+| 9 | [检索增强生成（RAG）](9、Spring%20AI%20入门实践：检索增强生成（RAG）.md) | 主线 | [`spring-ai-ollama-rag-chroma`](../../spring-ai-ollama-rag-chroma/) |
+
+### 第四阶段：检索增强生成（RAG） 与向量数据库实践（配套选读）
+
+RAG 教程使用 Chroma，配套实践见第 9.2 篇。其他向量库按项目需要选读，公共接口和验证方法见 [RAG 共用说明](RAG-SHARED.md)。
+
+| 篇号 | 文章 | 对应模块或说明 |
+|---|---|---|
+| 9.1 | [检索增强生成（RAG） 与 PGvector 向量数据库](9.1、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20PGvector%20向量数据库.md) | [`spring-ai-ollama-rag-pgvector`](../../spring-ai-ollama-rag-pgvector/) |
+| 9.2 | [检索增强生成（RAG） 与 Chroma 向量数据库](9.2、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Chroma%20向量数据库.md) | [`spring-ai-ollama-rag-chroma`](../../spring-ai-ollama-rag-chroma/) |
+| 9.3 | [检索增强生成（RAG） 与 Milvus 向量数据库](9.3、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Milvus%20向量数据库.md) | [`spring-ai-ollama-rag-milvus`](../../spring-ai-ollama-rag-milvus/) |
+| 9.4 | [检索增强生成（RAG） 与 Neo4j 向量数据库](9.4、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Neo4j%20向量数据库.md) | [`spring-ai-ollama-rag-neo4j`](../../spring-ai-ollama-rag-neo4j/) |
+| 9.5 | [检索增强生成（RAG） 与 Pinecone 向量数据库](9.5、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Pinecone%20向量数据库.md) | [`spring-ai-ollama-rag-pinecone`](../../spring-ai-ollama-rag-pinecone/) |
+| 9.6 | [检索增强生成（RAG） 与 Qdrant 向量数据库](9.6、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Qdrant%20向量数据库.md) | [`spring-ai-ollama-rag-qdrant`](../../spring-ai-ollama-rag-qdrant/) |
+| 9.7 | [检索增强生成（RAG） 与 Redis Vector Search](9.7、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Redis%20Vector%20Search.md) | [`spring-ai-ollama-rag-redis`](../../spring-ai-ollama-rag-redis/) |
+| 9.8 | [检索增强生成（RAG） 与 Weaviate 向量数据库](9.8、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Weaviate%20向量数据库.md) | [`spring-ai-ollama-rag-weaviate`](../../spring-ai-ollama-rag-weaviate/) |
+| 9.9 | [检索增强生成（RAG） 与 Cassandra 向量数据库](9.9、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Cassandra%20向量数据库.md) | [`spring-ai-ollama-rag-cassandra`](../../spring-ai-ollama-rag-cassandra/) |
+| 9.10 | [检索增强生成（RAG） 与 Couchbase 向量数据库](9.10、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Couchbase%20向量数据库.md) | [`spring-ai-ollama-rag-couchbase`](../../spring-ai-ollama-rag-couchbase/) |
+| 9.11 | [检索增强生成（RAG） 与 Elasticsearch 向量数据库](9.11、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Elasticsearch%20向量数据库.md) | [`spring-ai-ollama-rag-elasticsearch`](../../spring-ai-ollama-rag-elasticsearch/) |
+| 9.12 | [检索增强生成（RAG） 与 MongoDB 向量数据库](9.12、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20MongoDB%20向量数据库.md) | [`spring-ai-ollama-rag-mongodb`](../../spring-ai-ollama-rag-mongodb/) |
+| 9.13 | [检索增强生成（RAG） 与 OpenSearch 向量数据库](9.13、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20OpenSearch%20向量数据库.md) | [`spring-ai-ollama-rag-opensearch`](../../spring-ai-ollama-rag-opensearch/) |
+| 9.14 | [检索增强生成（RAG） 与 GemFire 向量数据库](9.14、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20GemFire%20向量数据库.md) | [`spring-ai-ollama-rag-gemfire`](../../spring-ai-ollama-rag-gemfire/) |
+| 9.15 | [检索增强生成（RAG） 与 MariaDB 向量数据库](9.15、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20MariaDB%20向量数据库.md) | [`spring-ai-ollama-rag-mariadb`](../../spring-ai-ollama-rag-mariadb/) |
+| 9.16 | [检索增强生成（RAG） 与 Oracle 向量数据库](9.16、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Oracle%20向量数据库.md) | [`spring-ai-ollama-rag-oracle`](../../spring-ai-ollama-rag-oracle/) |
+| 9.17 | [检索增强生成（RAG） 与 Typesense 向量数据库](9.17、Spring%20AI%20入门实践：检索增强生成（RAG）%20与%20Typesense%20向量数据库.md) | [`spring-ai-ollama-rag-typesense`](../../spring-ai-ollama-rag-typesense/) |
+
+### 第五阶段：多模态应用
+
+| 篇号 | 文章 | 阅读建议 | 对应模块或说明 |
+|---|---|---|---|
+| 10 | [基于 Stability AI 实现图片生成](10、Spring%20AI%20入门实践：基于%20Stability%20AI%20实现图片生成.md) | 主线 | [`spring-ai-stabilityai`](../../spring-ai-stabilityai/) |
+| 11 | [基于 Ollama 实现图像识别（Vision）](11、Spring%20AI%20入门实践：基于%20Ollama%20实现图像识别（Vision）.md) | 主线 | [`spring-ai-ollama-vision`](../../spring-ai-ollama-vision/) |
+| 12 | [语音与音频处理](12、Spring%20AI%20入门实践：语音与音频处理.md) | 主线 | `spring-ai-ollama-audio-*` |
+
+### 第六阶段：模型微调
+
+| 篇号 | 文章 | 阅读建议 | 对应模块或说明 |
+|---|---|---|---|
+| 13 | [微调模型的部署与调用](13、Spring%20AI%20入门实践：微调模型的部署与调用.md) | 主线 | [`spring-ai-ollama-fine-tuning`](../../spring-ai-ollama-fine-tuning/) |
+| 14 | [基于 SmolLM2 和 LoRA 实现模型微调](14、Spring%20AI%20入门实践：基于%20SmolLM2%20和%20LoRA%20实现模型微调.md) | 主线 | [`spring-ai-ollama-fine-tuning`](../../spring-ai-ollama-fine-tuning/) |
+| 14.1 | [模型微调的 18 个实验](14.1、Spring%20AI%20入门实践：模型微调的%2018%20个实验.md) | 配套 | [`spring-ai-ollama-fine-tuning`](../../spring-ai-ollama-fine-tuning/) |
+
+先学习如何调用已有的微调模型，再训练并部署 SmolLM2。18 个实验沿用第 14 篇的 Python 环境和模型。
 
 ## 🎯 学习目标
 
@@ -54,36 +92,16 @@
 
 ### 项目目标
 
-- 完成 15 篇高质量技术文章
+- 完成 14 篇主线文章的学习
 - 构建完整的 AI 应用示例
 - 形成可复用的开发模板
 - 建立最佳实践指南
 
 ## 📖 学习路径
 
-### 基础阶段（第 1–5 篇）
-
-**目标**：掌握 Spring AI 基础概念和核心 API。
-
-**学习重点**：环境搭建、文本生成与对话、提示工程、工具调用、基础项目结构。
-
-**实践项目**：由浅入深的对话与工具示例（见各模块 `README.md`）。
-
-### 进阶阶段（第 6–10 篇）
-
-**目标**：深入理解嵌入、图像、向量库、RAG 与 Agent。
-
-**学习重点**：向量嵌入、图像生成、向量数据库、RAG 检索增强、智能体编排。
-
-**实践项目**：智能文档助手（RAG + Ollama）。
-
-### 高级阶段（第 11–15 篇）
-
-**目标**：掌握 MCP、音频、可观测性、微调与综合实战。
-
-**学习重点**：MCP 协议、语音/音频链路、Prometheus / Langfuse、Ollama 微调、NL2SQL 与业务综合案例。
-
-**实践项目**：企业级 AI 能力组合（按模块拆分演练）。
+- **基础阶段**　掌握文本生成、多轮对话、提示工程和工具调用，完成对话与工具示例。
+- **进阶阶段**　学习智能体、MCP、文本嵌入、向量数据库和 RAG，搭建智能文档助手。
+- **高级阶段**　学习图片生成、图像识别、语音处理和模型微调。监控、调用追踪和进阶训练见[增强扩展](../3-Spring%20AI%20增强扩展/README.md)。
 
 ## 🛠️ 技术栈
 
@@ -115,8 +133,10 @@
 spring-ai-examples/
 ├── docs/
 │   ├── README.md                                    # 文档总入口（四层归类）
-│   ├── 2-Spring AI 入门实践/                        # 第 1–14 篇 + RAG-SHARED.md
-│   ├── 4-Spring AI 项目实践/                        # 第 15 篇
+│   ├── 1-Spring AI 基础教程/                        # 环境准备与快速开始
+│   ├── 2-Spring AI 入门实践/                        # 14 篇主线、20 篇配套实践及 RAG-SHARED.md
+│   ├── 3-Spring AI 增强扩展/                        # 七个专题
+│   ├── 4-Spring AI 项目实践/                        # 业务案例与项目实践
 │   ├── README-TEMPLATE.md、architecture-diagrams.md
 │   └── …
 ├── spring-ai-ollama-generation/
@@ -151,7 +171,7 @@ cd ../spring-ai-ollama-chat && mvn spring-boot:run
 
 ### 4. 阅读顺序
 
-按上表序号阅读 **`docs/2-Spring AI 入门实践/`** 下第 1–14 篇及 **`4-Spring AI 项目实践/`** 下第 15 篇；每篇含配置说明、与仓库代码的对应关系及验证步骤。
+按上方文章目录的顺序阅读。学完主线后，可按需选读[增强扩展](../3-Spring%20AI%20增强扩展/README.md)或进入[项目实践](../4-Spring%20AI%20项目实践/README.md)。
 
 ## 📝 写作规范
 
@@ -165,8 +185,8 @@ cd ../spring-ai-ollama-chat && mvn spring-boot:run
 
 ## 📄 许可证
 
-本项目采用 MIT 许可证，详见 [LICENSE](../../LICENSE)。
+本项目采用 MIT 许可证，详见 `LICENSE`。
 
 ---
 
-建议按文章顺序学习；RAG 相关请先阅读 [RAG-SHARED.md](./RAG-SHARED.md)。
+[文档总目录](../README.md) · [基础教程](../1-Spring%20AI%20基础教程/README.md) · [增强扩展](../3-Spring%20AI%20增强扩展/README.md) · [项目实践](../4-Spring%20AI%20项目实践/README.md)

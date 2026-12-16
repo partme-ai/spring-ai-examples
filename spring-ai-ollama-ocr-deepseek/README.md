@@ -215,6 +215,6 @@ java -jar spring-ai-ollama-ocr-deepseek/target/spring-ai-ollama-ocr-deepseek-1.0
 
 ## 参考资源
 
-- **DeepSeek-OCR 文档**：[Spring AI 集成 DeepSeek-OCR 本地部署](../docs/3-Spring%20AI%20增强扩展/6、Spring%20AI%20增强扩展：Spring%20AI%20集成%20DeepSeek-OCR%202%20本地部署.md)
+- **DeepSeek-OCR 文档**：[30　DeepSeek-OCR 2 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/30、Spring%20AI%20增强扩展：DeepSeek-OCR%202%20本地部署与集成.md)
 - **DeepSeek-OCR-2 官方**：https://huggingface.co/deepseek-ai/DeepSeek-OCR-2
 - **Spring AI 文档**：https://docs.spring.io/spring-ai/reference/

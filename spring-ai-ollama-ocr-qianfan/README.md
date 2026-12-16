@@ -143,6 +143,6 @@ http://localhost:8080/swagger-ui.html
 
 ## 参考资源
 
-- **Qianfan-OCR 文档**：[Spring AI 集成 Qianfan-OCR 本地部署](../docs/3-Spring%20AI%20增强扩展/8、Spring%20AI%20增强扩展：Spring%20AI%20集成%20Qianfan-OCR%20本地部署.md)
+- **Qianfan-OCR 文档**：[32　Qianfan-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/32、Spring%20AI%20增强扩展：Qianfan-OCR%20本地部署与集成.md)
 - **HuggingFace 模型**：https://huggingface.co/baidu/Qianfan-OCR
 - **GGUF 量化**：https://huggingface.co/Reza2kn/Qianfan-OCR-GGUF

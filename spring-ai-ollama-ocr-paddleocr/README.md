@@ -175,6 +175,6 @@ java -jar spring-ai-ollama-ocr-paddleocr/target/spring-ai-ollama-ocr-paddleocr-1
 
 ## 参考资源
 
-- **PaddleOCR-VL 文档**：[Spring AI 集成 PaddleOCR-VL 本地部署](../docs/3-Spring%20AI%20增强扩展/5、Spring%20AI%20增强扩展：Spring%20AI%20集成%20PaddleOCR-VL%20本地部署.md)
+- **PaddleOCR-VL 文档**：[29　PaddleOCR-VL 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/29、Spring%20AI%20增强扩展：PaddleOCR-VL%20本地部署与集成.md)
 - **Ollama 模型**：https://ollama.com/MedAIBase/PaddleOCR-VL
 - **Spring AI 文档**：https://docs.spring.io/spring-ai/reference/
