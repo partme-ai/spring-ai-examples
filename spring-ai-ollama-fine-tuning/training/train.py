@@ -25,19 +25,23 @@ def train(args):
 
     import torch
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM, AutoTokenizer, TokenizersBackend
 
     torch.manual_seed(7)
-    tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
-    base = AutoModelForCausalLM.from_pretrained(args.model, local_files_only=True, use_safetensors=True)
+    # SmolLM2 的 tokenizer.json 包含逐位数字规则，GPT2Tokenizer 会将其重置为 ByteLevel。
+    tokenizer_type = TokenizersBackend if args.smollm else AutoTokenizer
+    tokenizer = tokenizer_type.from_pretrained(args.model, local_files_only=True)
+    base = AutoModelForCausalLM.from_pretrained(
+        args.model, local_files_only=True, use_safetensors=True, dtype=torch.float32)
     config = LoraConfig(task_type="CAUSAL_LM", r=8, lora_alpha=16, target_modules=["q_proj", "v_proj"])
     model = get_peft_model(base, config)
     model.print_trainable_parameters()
     samples = []
     for question, answer in examples:
         user = [{"role": "user", "content": question}]
-        prefix = tokenizer.apply_chat_template(user, add_generation_prompt=True)
-        full = tokenizer.apply_chat_template(user + [{"role": "assistant", "content": answer}])
+        # Transformers 5 默认返回 BatchEncoding，掩码需要按 token ID 的位置计算。
+        prefix = tokenizer.apply_chat_template(user, add_generation_prompt=True, return_dict=False)
+        full = tokenizer.apply_chat_template(user + [{"role": "assistant", "content": answer}], return_dict=False)
         if len(full) > 512 or full[:len(prefix)] != prefix or len(full) <= len(prefix):
             raise ValueError("样本超过 512 tokens，或模型的聊天模板不支持此示例")
         inputs = torch.tensor([full])
@@ -67,7 +71,7 @@ def train(args):
     model.save_pretrained(args.output / "adapter")
     if args.merge:
         merged = args.output / "merged"
-        model.merge_and_unload(safe_merge=True).half().save_pretrained(merged, safe_serialization=True)
+        model.merge_and_unload(safe_merge=True).half().save_pretrained(merged)
         tokenizer.save_pretrained(merged)
         if args.smollm:
             export_smollm(merged, examples)
