@@ -1,6 +1,6 @@
 package com.github.hiwepy.zhipuai.controller;
 
-import org.springframework.ai.zhipuai.ZhipuAiEmbeddingModel;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,10 +12,10 @@ import java.util.Map;
 @RestController
 public class EmbeddingController {
 
-    private final ZhipuAiEmbeddingModel embeddingModel;
+    private final EmbeddingModel embeddingModel;
 
     @Autowired
-    public EmbeddingController(ZhipuAiEmbeddingModel embeddingModel) {
+    public EmbeddingController(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
 

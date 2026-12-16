@@ -1,6 +1,14 @@
 package com.github.partmeai.ollama.controller;
 
+import com.github.partmeai.examples.media.ImageInput;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.http.HttpStatus;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,4 +44,18 @@ public class ChatController {
         }
     }
 
+
+    @PostMapping("/v1/vision")
+    public Map<String, String> describe(@RequestBody ImageRequest request) {
+        String text = StringUtils.hasText(request.prompt()) ? request.prompt() : "请详细描述这张图片";
+        UserMessage message;
+        try {
+            message = UserMessage.builder().text(text).media(ImageInput.decode(request.imageBase64())).build();
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "无效的 JPEG 或 PNG 图片");
+        }
+        return Map.of("generation", chatModel.call(new Prompt(message)).getResult().getOutput().getText());
+    }
+
+    public record ImageRequest(String imageBase64, String prompt) {}
 }

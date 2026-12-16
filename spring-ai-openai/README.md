@@ -1,30 +1,14 @@
-## spring-ai-openai
+# spring-ai-openai
 
-> 演示 **Spring AI** 与 **OpenAI** 的 Chat 等能力集成。依赖版本由父 POM 管理（Spring Boot 3.5.x / Spring AI 1.1.x）。
+使用 `spring-ai-starter-model-openai`。使用 OpenAI 兼容接口，服务根地址应包含 API 版本前缀。
 
-## 官方文档对应
+配置变量包括 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_CHAT_MODEL`、`OPENAI_IMAGE_MODEL`。请按服务实际能力设置嵌入模型。
 
-- [Spring AI Reference — Introduction](https://docs.spring.io/spring-ai/reference/index.html)
-- [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
-- [ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+应用入口包括 `/ai/generate`、`/ai/generateStream`、`/imagegen`、`/v1/embedding`。
 
-
-### 依赖要点
-
-- 主要 Starter：`spring-ai-starter-model-openai`
-
-### 配置与运行
-
-1. 在 `src/main/resources/application.properties` 或环境变量中配置 API Key / Base URL（见文件内注释）。
-2. 启动应用：
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
 ```bash
-cd spring-ai-openai
-mvn spring-boot:run
+mvn -pl spring-ai-openai -am package
+java -jar spring-ai-openai/target/spring-ai-openai-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
-
-### 故障排除
-
-- 401/403：检查 Key 与计费。
-- 超时：检查网络与 endpoint。

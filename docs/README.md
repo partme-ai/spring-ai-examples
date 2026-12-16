@@ -1,5 +1,7 @@
 # Spring AI 文档索引
 
+当前构建与接口请先看[运行与验证指南](upgrade-acceptance.md)和 [RAG 共用说明](2-Spring%20AI%20入门实践/RAG-SHARED.md)。下列教程按写作时期保留，历史版本的依赖与配置可能已变化。
+
 > 版本以仓库根 [`pom.xml`](../pom.xml) 中 `spring-boot-starter-parent` / `spring-ai.version` 为准。**权威文档**：[Spring AI Reference](https://docs.spring.io/spring-ai/reference/index.html)。
 
 本目录文档按四条线归类，便于与 wiki / [CSDN 总览](https://blog.csdn.net/isea533/article/details/136744359) / 官方教程对照。系列长文在文首标注 **「对外标题」**，**名称以课程列表中的中文为准**（如「Spring AI 文本生成（Chat Completion API）」「Spring AI 集成 Prometheus」），与 [2-Spring AI 入门实践 / README](./2-Spring%20AI%20入门实践/README.md) 等表格一致。

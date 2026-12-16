@@ -1,25 +1,10 @@
-## spring-ai-project-hotel-recommend
+# spring-ai-project-hotel-recommend
 
-> 综合示例：结合 Spring AI 能力的 **酒店推荐** 等业务场景演示（具体能力以包内代码为准）。版本由父工程 `spring-ai-examples/pom.xml` 统一管理。
+`GET /hotels?budget=800&minRating=4&limit=3` 在 1133 条样本上筛选并排序。可指定 `keyword`。设 `explain=true` 生成说明，价格来自样本。根目录运行 `python3 -B scripts/verify-ollama.py hotel`。
 
-## 官方文档对应
-
-- [Spring AI Reference — Introduction](https://docs.spring.io/spring-ai/reference/index.html)
-- [ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
-- [Tools / Function Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
-
-## 先决条件
-
-- JDK 17+、Maven 3.6+
-- 按模块内 `application*.yml` / `properties` 准备模型服务或 API Key
-
-## 运行
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
 ```bash
-cd spring-ai-project-hotel-recommend
-mvn spring-boot:run
+mvn -pl spring-ai-project-hotel-recommend -am package
+java -jar spring-ai-project-hotel-recommend/target/spring-ai-project-hotel-recommend-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
-## 说明
-
-- 业务包结构与领域逻辑见 `src/main/java` 下各层代码；扩展时请保持与父工程统一的 Spring AI 版本，勿在子模块硬编码 `spring-ai.version`。

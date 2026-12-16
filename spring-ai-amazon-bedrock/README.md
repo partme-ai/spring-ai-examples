@@ -1,6 +1,6 @@
 ## spring-ai-amazon-bedrock
 
-> 演示 **Spring AI** 与 **Amazon Bedrock** 的 Chat 等能力集成。依赖版本由父 POM 管理（Spring Boot 3.5.x / Spring AI 1.1.x）。
+> 演示 **Spring AI** 与 **Amazon Bedrock** 的 Chat 等能力集成。依赖版本由父 POM 管理（Spring Boot 4.2.0 / Spring AI 2.1.0）。
 
 ## 官方文档对应
 
@@ -16,11 +16,11 @@
 ### 配置与运行
 
 1. 在 `src/main/resources/application.properties` 或环境变量中配置 API Key / Base URL（见文件内注释）。
-2. 启动应用：
+2. 在根目录执行以下命令。
 
 ```bash
-cd spring-ai-amazon-bedrock
-mvn spring-boot:run
+mvn -pl spring-ai-amazon-bedrock -am package
+java -jar spring-ai-amazon-bedrock/target/spring-ai-amazon-bedrock-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 

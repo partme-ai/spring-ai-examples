@@ -1,0 +1,10 @@
+FROM .
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+SYSTEM You are a helpful AI assistant named SmolLM, trained by Hugging Face
+PARAMETER temperature 0
+PARAMETER stop "<|im_end|>"

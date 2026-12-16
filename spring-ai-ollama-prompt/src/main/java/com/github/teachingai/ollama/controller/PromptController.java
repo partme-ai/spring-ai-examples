@@ -24,8 +24,8 @@ public class PromptController {
 
     @GetMapping("/v1/prompt")
     public List<Generation> prompt(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
-        PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
-        Prompt prompt = promptTemplate.create(Map.of("adjective", "funny", "topic", "cats"));
+        PromptTemplate promptTemplate = new PromptTemplate("{message}");
+        Prompt prompt = promptTemplate.create(Map.of("message", message));
         return chatModel.call(prompt).getResults();
     }
 

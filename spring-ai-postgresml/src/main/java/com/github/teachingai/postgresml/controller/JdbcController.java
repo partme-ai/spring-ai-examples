@@ -2,6 +2,9 @@ package com.github.partmeai.postgresml.controller;
 
 import com.github.partmeai.postgresml.service.JdbcExampleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.util.StringUtils;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +19,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/jdbc")
 public class JdbcController {
+
+    @Value("${examples.jdbc.custom-sql-enabled:false}")
+    private boolean customSqlEnabled;
 
     @Autowired
     private JdbcExampleService jdbcExampleService;
@@ -36,7 +42,7 @@ public class JdbcController {
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
-            response.put("message", "数据库连接失败: " + e.getMessage());
+            response.put("message", "数据库连接失败");
             return ResponseEntity.badRequest().body(response);
         }
     }
@@ -57,7 +63,7 @@ public class JdbcController {
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
-            response.put("message", "获取表名失败: " + e.getMessage());
+            response.put("message", "获取表名失败");
             return ResponseEntity.badRequest().body(response);
         }
     }
@@ -69,9 +75,13 @@ public class JdbcController {
      */
     @PostMapping("/query")
     public ResponseEntity<Map<String, Object>> executeQuery(@RequestBody Map<String, String> request) {
+        if (!customSqlEnabled) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "message", "本示例默认禁用自定义 SQL"));
+        }
         try {
             String sql = request.get("sql");
-            if (sql == null || sql.trim().isEmpty()) {
+            if (!StringUtils.hasText(sql)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", false);
                 response.put("message", "SQL语句不能为空");
@@ -87,7 +97,7 @@ public class JdbcController {
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
-            response.put("message", "执行查询失败: " + e.getMessage());
+            response.put("message", "执行查询失败");
             return ResponseEntity.badRequest().body(response);
         }
     }
@@ -99,15 +109,18 @@ public class JdbcController {
      */
     @PostMapping("/update")
     public ResponseEntity<Map<String, Object>> executeUpdate(@RequestBody Map<String, Object> request) {
+        if (!customSqlEnabled) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("success", false, "message", "本示例默认禁用自定义 SQL"));
+        }
         try {
             String sql = (String) request.get("sql");
-            Object[] args = null;
-            if (request.containsKey("args")) {
-                List<Object> argsList = (List<Object>) request.get("args");
+            Object[] args = new Object[0];
+            if (request.get("args") instanceof List<?> argsList) {
                 args = argsList.toArray();
             }
 
-            if (sql == null || sql.trim().isEmpty()) {
+            if (!StringUtils.hasText(sql)) {
                 Map<String, Object> response = new HashMap<>();
                 response.put("success", false);
                 response.put("message", "SQL语句不能为空");
@@ -123,7 +136,7 @@ public class JdbcController {
         } catch (Exception e) {
             Map<String, Object> response = new HashMap<>();
             response.put("success", false);
-            response.put("message", "执行更新失败: " + e.getMessage());
+            response.put("message", "执行更新失败");
             return ResponseEntity.badRequest().body(response);
         }
     }

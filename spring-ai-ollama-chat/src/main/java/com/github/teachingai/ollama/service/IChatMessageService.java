@@ -1,12 +1,10 @@
 package com.github.partmeai.ollama.service;
 
-/**
- * 聊天消息服务接口
- *
- * <p>定义聊天消息相关的业务操作接口。</p>
- *
- * @author teachingai
- */
-public interface IChatMessageService {
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import reactor.core.publisher.Flux;
 
+public interface IChatMessageService {
+    /** 未指定会话时只使用本次请求携带的消息。 */
+    Flux<ChatResponse> stream(Prompt prompt, String conversationId);
 }

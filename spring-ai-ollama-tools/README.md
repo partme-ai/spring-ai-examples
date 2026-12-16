@@ -1,3 +1,18 @@
+# spring-ai-ollama-tools
+
+`GET /ai/tools` 会让模型选择时间工具并返回 `toolCalled` 与 `answer`。请配置支持工具调用的 `OLLAMA_CHAT_MODEL`。根目录运行 `python3 -B scripts/verify-ollama.py tools`。
+
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
+
+```bash
+mvn -pl spring-ai-ollama-tools -am package
+java -jar spring-ai-ollama-tools/target/spring-ai-ollama-tools-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
+```
+
+## 背景资料
+
+下文保留早期教程与独立 API 示例，当前应用的启动命令、模型和接口以上方说明为准。
+
 ## spring-ai-ollama-function-calling
 
 ### 项目介绍
@@ -51,7 +66,7 @@ dependencies {
 
 ##### Spring AI 函数调用流程
 
-![](/function_calling.png)
+![](function_calling.png)
  
 Spring AI 目前支持以下 AI 模型的函数调用
 

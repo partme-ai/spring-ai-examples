@@ -1,4 +1,4 @@
-package com.github.partmeai.azure.openai;
+package com.github.partmeai.amazon.bedrock;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

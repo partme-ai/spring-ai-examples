@@ -1,6 +1,6 @@
 package com.github.hiwepy.vertexai.controller;
 
-import org.springframework.ai.vertexai.embedding.text.VertexAiTextEmbeddingModel;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -11,10 +11,10 @@ import java.util.Map;
 @RestController
 public class EmbeddingController {
 
-    private final VertexAiTextEmbeddingModel embeddingModel;
+    private final EmbeddingModel embeddingModel;
 
     @Autowired
-    public EmbeddingController(VertexAiTextEmbeddingModel embeddingModel) {
+    public EmbeddingController(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
 

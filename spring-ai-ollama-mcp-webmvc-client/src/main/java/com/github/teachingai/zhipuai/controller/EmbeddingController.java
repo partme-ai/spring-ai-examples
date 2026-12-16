@@ -1,4 +1,4 @@
-package com.github.partmeai.zhipuai.controller;
+package com.github.partmeai.ollama.mcp.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;

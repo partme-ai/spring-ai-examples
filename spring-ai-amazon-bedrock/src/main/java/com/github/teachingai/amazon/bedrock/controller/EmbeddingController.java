@@ -1,7 +1,6 @@
 package com.github.partmeai.amazon.bedrock.controller;
 
-import org.springframework.ai.bedrock.cohere.BedrockCohereEmbeddingModel;
-import org.springframework.ai.bedrock.titan.BedrockTitanEmbeddingModel;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,10 +13,10 @@ import java.util.Map;
 @RestController
 public class EmbeddingController {
 
-    private final BedrockTitanEmbeddingModel embeddingModel;
+    private final EmbeddingModel embeddingModel;
 
     @Autowired
-    public EmbeddingController(BedrockTitanEmbeddingModel embeddingModel) {
+    public EmbeddingController(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
 

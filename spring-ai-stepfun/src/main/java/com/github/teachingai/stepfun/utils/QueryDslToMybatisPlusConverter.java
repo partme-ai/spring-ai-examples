@@ -1,139 +1,81 @@
 package com.github.partmeai.stepfun.utils;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.querydsl.core.types.Constant;
+import com.querydsl.core.types.Expression;
+import com.querydsl.core.types.Operation;
+import com.querydsl.core.types.Ops;
+import com.querydsl.core.types.Path;
 import com.querydsl.core.types.Predicate;
-import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.SimpleExpression;
-import com.querydsl.core.types.dsl.StringExpression;
 
-import java.util.function.Function;
+import java.util.Objects;
 
-/**
- * QueryDSL Predicate 转换为 MyBatis-Plus Lambda 表达式的工具类
- */
-public class QueryDslToMybatisPlusConverter {
+/** 将 QueryDSL 结构化条件转换为 MyBatis-Plus 参数化条件。仅允许实体映射的列。 */
+public final class QueryDslToMybatisPlusConverter {
 
-    /**
-     * 将 QueryDSL Predicate 转换为 MyBatis-Plus LambdaQueryWrapper
-     *
-     * @param predicate QueryDSL 查询条件
-     * @param entityClass 实体类类型
-     * @param <T> 实体类泛型
-     * @return MyBatis-Plus 查询包装器
-     */
+    private QueryDslToMybatisPlusConverter() {
+    }
+
     public static <T> LambdaQueryWrapper<T> convert(Predicate predicate, Class<T> entityClass) {
-        LambdaQueryWrapper<T> queryWrapper = new LambdaQueryWrapper<>();
-        if (predicate == null) {
-            return queryWrapper;
-        }
-
-        // 处理基本表达式
-        if (predicate instanceof SimpleExpression) {
-            handleSimpleExpression((SimpleExpression<?>) predicate, queryWrapper);
-        }
-        // 处理字符串表达式
-        else if (predicate instanceof StringExpression) {
-            handleStringExpression((StringExpression) predicate, queryWrapper);
-        }
-        // 处理布尔表达式
-        else if (predicate instanceof BooleanExpression) {
-            handleBooleanExpression((BooleanExpression) predicate, queryWrapper);
-        }
-
-        return queryWrapper;
-    }
-
-    /**
-     * 处理简单表达式
-     */
-    private static <T> void handleSimpleExpression(SimpleExpression<?> expression, LambdaQueryWrapper<T> queryWrapper) {
-        String fieldName = expression.toString().split(" ")[0];
-        Object value = ((SimpleExpression<?>) expression).getValue();
-
-        switch (expression.toString().split(" ")[1]) {
-            case "=":
-                queryWrapper.eq(fieldName, value);
-                break;
-            case "!=":
-                queryWrapper.ne(fieldName, value);
-                break;
-            case ">":
-                queryWrapper.gt(fieldName, value);
-                break;
-            case "<":
-                queryWrapper.lt(fieldName, value);
-                break;
-            case ">=":
-                queryWrapper.ge(fieldName, value);
-                break;
-            case "<=":
-                queryWrapper.le(fieldName, value);
-                break;
-            default:
-                break;
-        }
-    }
-
-    /**
-     * 处理字符串表达式
-     */
-    private static <T> void handleStringExpression(StringExpression expression, LambdaQueryWrapper<T> queryWrapper) {
-        String fieldName = expression.toString().split(" ")[0];
-        String value = expression.toString().split(" ")[2];
-
-        if (expression.toString().contains("like")) {
-            queryWrapper.like(fieldName, value);
-        } else if (expression.toString().contains("startsWith")) {
-            queryWrapper.likeRight(fieldName, value);
-        } else if (expression.toString().contains("endsWith")) {
-            queryWrapper.likeLeft(fieldName, value);
-        } else if (expression.toString().contains("contains")) {
-            queryWrapper.like(fieldName, value);
-        }
-    }
-
-    /**
-     * 处理布尔表达式
-     */
-    private static <T> void handleBooleanExpression(BooleanExpression expression, LambdaQueryWrapper<T> queryWrapper) {
-        if (expression.toString().contains("and")) {
-            String[] conditions = expression.toString().split(" and ");
-            for (String condition : conditions) {
-                if (condition.contains("=")) {
-                    String fieldName = condition.split("=")[0].trim();
-                    String value = condition.split("=")[1].trim();
-                    queryWrapper.eq(fieldName, value);
-                }
+        QueryWrapper<T> wrapper = new QueryWrapper<>(entityClass);
+        if (Objects.nonNull(predicate)) {
+            TableInfo table = TableInfoHelper.getTableInfo(entityClass);
+            if (Objects.isNull(table)) {
+                throw new IllegalArgumentException("实体尚未注册到 MyBatis-Plus");
             }
-        } else if (expression.toString().contains("or")) {
-            queryWrapper.or();
-            String[] conditions = expression.toString().split(" or ");
-            for (String condition : conditions) {
-                if (condition.contains("=")) {
-                    String fieldName = condition.split("=")[0].trim();
-                    String value = condition.split("=")[1].trim();
-                    queryWrapper.eq(fieldName, value);
-                }
-            }
-        } else if (expression.toString().contains("not")) {
-            String condition = expression.toString().replace("not ", "");
-            if (condition.contains("=")) {
-                String fieldName = condition.split("=")[0].trim();
-                String value = condition.split("=")[1].trim();
-                queryWrapper.ne(fieldName, value);
-            }
+            append(wrapper, predicate, table);
         }
+        return wrapper.lambda();
     }
 
-    /**
-     * 获取字段名称
-     */
-    private static <T> String getFieldName(Function<T, ?> function) {
-        try {
-            String methodName = function.getClass().getDeclaredMethod("apply", Object.class).getName();
-            return methodName.substring(methodName.lastIndexOf("$") + 1);
-        } catch (Exception e) {
-            throw new RuntimeException("无法获取字段名称", e);
+    private static <T> void append(QueryWrapper<T> wrapper, Expression<?> expression, TableInfo table) {
+        if (!(expression instanceof Operation<?> operation) || !(operation.getOperator() instanceof Ops op)) {
+            throw new IllegalArgumentException("不支持该 QueryDSL 表达式");
+        }
+        if (op == Ops.AND || op == Ops.OR) {
+            wrapper.nested(left -> append(left, operation.getArg(0), table));
+            if (op == Ops.OR) {
+                wrapper.or();
+            }
+            wrapper.nested(right -> append(right, operation.getArg(1), table));
+            return;
+        }
+        if (op == Ops.NOT) {
+            wrapper.not(inner -> append(inner, operation.getArg(0), table));
+            return;
+        }
+        if (!(operation.getArg(0) instanceof Path<?> path)) {
+            throw new IllegalArgumentException("左侧应为实体属性");
+        }
+        String property = path.getMetadata().getName();
+        String column = property.equals(table.getKeyProperty()) ? table.getKeyColumn()
+                : table.getFieldList().stream().filter(field -> property.equals(field.getProperty()))
+                        .map(TableFieldInfo::getColumn).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("属性不存在"));
+        if (op == Ops.IS_NULL || op == Ops.IS_NOT_NULL) {
+            wrapper.isNull(op == Ops.IS_NULL, column).isNotNull(op == Ops.IS_NOT_NULL, column);
+            return;
+        }
+        if (operation.getArgs().size() != 2 || !(operation.getArg(1) instanceof Constant<?> constant)) {
+            throw new IllegalArgumentException("右侧应为常量");
+        }
+        Object value = constant.getConstant();
+        switch (op) {
+            case EQ -> wrapper.eq(column, value);
+            case NE -> wrapper.ne(column, value);
+            case GT -> wrapper.gt(column, value);
+            case LT -> wrapper.lt(column, value);
+            case GOE -> wrapper.ge(column, value);
+            case LOE -> wrapper.le(column, value);
+            case LIKE -> wrapper.apply(column + " LIKE {0}", value);
+            case STARTS_WITH -> wrapper.likeRight(column, value);
+            case ENDS_WITH -> wrapper.likeLeft(column, value);
+            case STRING_CONTAINS -> wrapper.like(column, value);
+            default -> throw new IllegalArgumentException("不支持的运算符 " + op);
         }
     }
 }

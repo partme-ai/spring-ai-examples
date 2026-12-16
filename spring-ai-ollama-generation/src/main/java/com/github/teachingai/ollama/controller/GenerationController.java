@@ -1,5 +1,8 @@
 package com.github.partmeai.ollama.controller;
 
+import com.github.partmeai.ollama.config.ReReadingAdvisor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.UserMessage;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -15,7 +18,7 @@ import reactor.core.publisher.Flux;
 import java.util.Map;
 
 /**
- * 文本生成：同步（GET/POST）与流式（GET）。基于 OllamaChatModel（Spring AI 1.1.x）。
+ * 文本生成：同步（GET/POST）与流式（GET）。基于 OllamaChatModel。
  */
 @RestController
 public class GenerationController {
@@ -41,6 +44,12 @@ public class GenerationController {
     @Operation(summary = "文本生成（Query）")
     public Map<String, Object> generate(@RequestParam(value = "message", defaultValue = "你好！") String message) {
         return doGenerate(message);
+    }
+
+    @GetMapping("/ai/reread")
+    public String reread(@RequestParam String message) {
+        return ChatClient.create(chatModel).prompt().messages(new UserMessage(message))
+                .advisors(new ReReadingAdvisor()).call().content();
     }
 
     private Map<String, Object> doGenerate(String message) {

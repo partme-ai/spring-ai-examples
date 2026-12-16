@@ -1,6 +1,7 @@
 package com.github.partmeai.stabilityai;
 
-import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.image.ImageModel;
+import org.springframework.ai.image.ImagePrompt;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -16,15 +17,15 @@ public class SpringAiStabilityAiApplication {
     }
 
     /**
-     * 函数式路由示例：直接使用 {@link ChatModel}，避免单独引入 spring-ai-client 模块。
+     * 函数式路由示例：直接使用 {@link ImageModel}，避免单独引入 spring-ai-client 模块。
      */
     @Bean
-    RouterFunction<ServerResponse> routes(ChatModel chatModel) {
+    RouterFunction<ServerResponse> routes(ImageModel imageModel) {
         return RouterFunctions.route()
             .GET("/ask", req ->
                 ServerResponse.ok().body(
-                    chatModel.call(req.param("question")
-                            .orElse("tell me a joke"))))
+                    imageModel.call(new ImagePrompt(req.param("question")
+                            .orElse("A mountain at dawn")))))
             .build();
     }
 }

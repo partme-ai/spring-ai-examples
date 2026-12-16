@@ -27,4 +27,9 @@ public class SpringAiHuggingfaceApplication {
             .build();
     }
 
+
+    @Bean
+    ChatClient chatClient(ChatClient.Builder builder) {
+        return builder.build();
+    }
 }

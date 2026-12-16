@@ -2,6 +2,14 @@ package com.github.partmeai.ollama;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import reactor.core.publisher.Flux;
+
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
@@ -22,9 +30,13 @@ public class OllamaGenerationApiTest {
     private WebApplicationContext webApplicationContext;
 
     private MockMvc mockMvc;
+    @MockitoBean
+    private OllamaChatModel chatModel;
 
     @BeforeEach
     void setUp() {
+        given(chatModel.call(anyString())).willReturn("已生成");
+        given(chatModel.stream(anyString())).willReturn(Flux.just("文本", "生成"));
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 
@@ -240,5 +252,19 @@ public class OllamaGenerationApiTest {
         System.out.println("HTTP流式异步处理测试完成");
         System.out.println("注意：完整的流式内容需要在实际的 HTTP 客户端中验证");
         System.out.println("=====================================\n");
+    }
+
+    @Test
+    @DisplayName("JSON 请求校验和模型失败响应")
+    void postAndFailure() throws Exception {
+        mockMvc.perform(post("/ai/generate").contentType("application/json")
+                        .content("{\"message\":\"你好\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.generation").value("已生成"));
+        mockMvc.perform(post("/ai/generate").contentType("application/json")
+                        .content("{\"message\":\" \"}"))
+                .andExpect(status().isBadRequest());
+        given(chatModel.call("bad")).willThrow(new IllegalStateException("offline"));
+        mockMvc.perform(get("/ai/generate").param("message", "bad"))
+                .andExpect(jsonPath("$.success").value(false));
     }
 }

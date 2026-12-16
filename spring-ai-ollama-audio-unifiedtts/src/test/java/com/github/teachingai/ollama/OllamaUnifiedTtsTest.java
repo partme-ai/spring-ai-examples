@@ -5,6 +5,12 @@ import com.github.partmeai.ollama.util.MarkdownUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.springframework.http.ResponseEntity;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -42,7 +48,23 @@ public class OllamaUnifiedTtsTest {
     }
 
     @Test
+    @DisplayName("合成响应保留请求 ID、URL 和文件长度")
     public void testAudio() {
+        UnifiedTtsAudioApi api = mock(UnifiedTtsAudioApi.class);
+        UnifiedTtsAudioApi.SpeechResponse.AudioFile file =
+                new UnifiedTtsAudioApi.SpeechResponse.AudioFile("one", "/sound.wav", 128L);
+        given(api.createSpeech(any())).willReturn(ResponseEntity.ok(
+                new UnifiedTtsAudioApi.SpeechResponse(true, "ok", 1L, file)));
+        assertEquals(file, new UnifiedTtsAudioSpeechModel(api).call("你好"));
+    }
+
+    public static void main(String[] args) {
+        OllamaUnifiedTtsTest example = new OllamaUnifiedTtsTest();
+        example.setUp();
+        example.playAudio();
+    }
+
+    private void playAudio() {
 
         var unifiedTtsAudioApi = UnifiedTtsAudioApi.builder()
                 .apiKey(new SimpleApiKey(""))
@@ -59,7 +81,7 @@ public class OllamaUnifiedTtsTest {
 
         Scanner scanner = new Scanner(System.in);
         List<Message> historyList = new ArrayList<>();
-        while (true) {
+        while (scanner.hasNextLine()) {
             System.out.print(">>> ");
             String message = scanner.nextLine();
             if (message.equals("exit")) {

@@ -42,7 +42,7 @@ public class UnifiedTtsAudioSpeechAutoConfiguration {
                                                              ObjectProvider<RestClient.Builder> restClientBuilderProvider,
                                                              ObjectProvider<WebClient.Builder> webClientBuilderProvider, ResponseErrorHandler responseErrorHandler) {
 
-        var unifiedTtsAudioApi = UnifiedTtsAudioApi.builder()
+        UnifiedTtsAudioApi unifiedTtsAudioApi = UnifiedTtsAudioApi.builder()
                 .baseUrl(commonProperties.getBaseUrl())
                 .apiKey(new SimpleApiKey(commonProperties.getApiKey()))
                 .restClientBuilder(restClientBuilderProvider.getIfAvailable(RestClient::builder))

@@ -1,6 +1,6 @@
 # spring-ai-ollama-ocr-qianfan
 
-> 基于 [Spring Boot 3.x](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `Qianfan-OCR` OCR 功能示例。
+> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `Qianfan-OCR` OCR 功能示例。
 
 > 通过 Ollama/vLLM 运行 Qianfan-OCR 模型，实现本地化的端到端文档智能能力。
 
@@ -130,8 +130,11 @@ print(result)
 
 ## 运行项目
 
+在仓库根目录执行以下命令。模型需支持图像，使用 `OLLAMA_CHAT_MODEL` 指定本机已安装的 OCR 模型。
+
 ```bash
-mvn spring-boot:run
+mvn -pl spring-ai-ollama-ocr-qianfan -am package
+java -jar spring-ai-ollama-ocr-qianfan/target/spring-ai-ollama-ocr-qianfan-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ## 访问 API 文档

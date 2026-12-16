@@ -5,7 +5,7 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
-import org.springframework.ai.stepfun.StepFunAiChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,10 +19,10 @@ import java.util.Map;
 @RestController
 public class ChatController {
 
-    private final StepFunAiChatClient chatModel;
+    private final ChatModel chatModel;
 
     @Autowired
-    public ChatController(StepFunAiChatClient chatModel) {
+    public ChatController(ChatModel chatModel) {
         this.chatModel = chatModel;
     }
 
@@ -33,8 +33,8 @@ public class ChatController {
 
     @GetMapping("/v1/prompt")
     public List<Generation> prompt(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
-        PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
-        Prompt prompt = promptTemplate.create(Map.of("adjective", "funny", "topic", "cats"));
+        PromptTemplate promptTemplate = new PromptTemplate("{message}");
+        Prompt prompt = promptTemplate.create(Map.of("message", message));
         return chatModel.call(prompt).getResults();
     }
 

@@ -34,11 +34,6 @@
             <artifactId>spring-ai-autoconfigure-retry</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.github.partmeai</groupId>
-            <artifactId>spring-ai-starter-model-zhipuai</artifactId>
-            <version>zhipuai-sdk-java-v4-1.0.0-SNAPSHOT</version>
-        </dependency>
-        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
@@ -81,12 +76,12 @@
         <!-- For Testcontainers : https://testcontainers.com/ -->
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>ollama</artifactId>
+            <artifactId>testcontainers-ollama</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

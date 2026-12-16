@@ -1,17 +1,16 @@
 # Spring AI 学习示例项目
 
-> 基于 **Spring Boot 3.5.6** 与 **Spring AI 1.1.4**（版本以 `pom.xml` 中 `spring-boot-starter-parent` / `spring-ai.version` 为准）的多模块示例工程，覆盖 Chat、Embedding、RAG、Tool Calling、MCP、可观测性等能力。
+> 基于 **Spring Boot 4.2.0** 与 **Spring AI 2.1.0**（版本以 `pom.xml` 中 `spring-boot-starter-parent` / `spring-ai.version` 为准）的多模块示例工程，覆盖 Chat、Embedding、RAG、Tool Calling、MCP、可观测性等能力。
 
 **官方文档（验收与迁移请以官方为准）:** [Spring AI Reference](https://docs.spring.io/spring-ai/reference/index.html)
 
 **本地教程（可选）:** [Spring AI 完整教程](https://wiki.hiwepy.com/docs/spring-ai) · **文档四层索引（基础 / 入门 / 增强 / 项目）:** [docs/README.md](docs/README.md)
 
-**子模块 README 结构说明:** [docs/README-TEMPLATE.md](docs/README-TEMPLATE.md) · **RAG 共用说明:** [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md) · **架构图与调用链:** 见下文 [项目结构图与对象关系图](#项目结构图与对象关系图)（原 `docs/architecture-diagrams.md` 已合并至此）
+**子模块 README 结构说明:** [docs/README-TEMPLATE.md](docs/README-TEMPLATE.md) · **RAG 共用说明:** [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md) · **架构图与调用链:** 见下文 [项目结构图与对象关系图](#项目结构图与对象关系图)
 
 ![Java](https://img.shields.io/badge/Java-17%2B-blue)
-![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen)
-![Spring%20AI](https://img.shields.io/badge/Spring%20AI-1.1.4-orange)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)
+![Spring%20AI](https://img.shields.io/badge/Spring%20AI-2.1.0-orange)
 
 ## 能力 → 模块 → Reference 章节（索引）
 
@@ -25,17 +24,17 @@
 | MCP | [MCP](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-overview.html) | `spring-ai-ollama-mcp-webmvc-*`、`spring-ai-ollama-mcp-webflux-*` |
 | ETL / 文档 | [ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html) | `spring-ai-ollama-embedding`（PDF 等） |
 | Observability | [Observability](https://docs.spring.io/spring-ai/reference/observability/index.html) | `spring-ai-ollama-observation-prometheus`、`spring-ai-ollama-observation-langfuse` |
-| Structured Output | [Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html) | 各厂商示例中结构化返回示例 |
+| Structured Output | [Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html) | 按模型能力选择 Structured Output Converter |
 
-各子目录均有 `README.md`，含运行步骤与官方链接；RAG 向量库差异见 [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)。
+各子模块的运行条件见[运行指南](docs/upgrade-acceptance.md)。RAG 向量库差异见 [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)。
 
 ## 项目简介
 本项目同时具备两重属性：
-- Spring AI 学习示例：基于 Spring Boot 3.5.x 与 Spring AI 1.1.x（以父 `pom.xml` 为准），覆盖 AI 模型集成、Ollama 本地推理、RAG 检索增强、语音处理、监控与日志，以及典型应用示例，具备文本、图像、语音等多模态能力。
+- Spring AI 学习示例：基于 Spring Boot 4.2.0 与 Spring AI 2.1.0（以父 `pom.xml` 为准），覆盖 AI 模型集成、Ollama 本地推理、RAG 检索增强、语音处理、监控与日志，以及典型应用示例，具备文本、图像、语音等多模态能力。
 - 博客文案配套：与博客文档一一对应，便于“实践代码 ↔ 教程文章”的同步学习与输出。详见文档：https://wiki.hiwepy.com/docs/spring-ai。
 
 ### 目录
-- [📚 项目概述](#-项目概述)                                                                                                                                                                                                                                                                                                
+- [📚 项目概述](#-项目概述)
 - [🚀 快速开始](#-快速开始)
 - [📦 项目结构](#-项目结构)
 - [🎯 核心功能详解](#-核心功能详解)
@@ -54,77 +53,26 @@
 
 ## 📚 项目概述
 
-本项目是一个企业级的 Spring AI 学习平台，涵盖：
-
-- ✅ **20 个 AI 模型集成示例** - OpenAI、Anthropic、Azure、Bedrock、Ollama 等主流供应商
-- ✅ **8 个 Ollama 核心功能** - 本地部署和推理
-- ✅ **17 个 RAG 检索增强示例** - 多种向量数据库集成
-- ✅ **6 个语音处理模块** - 识别、合成、助手等
-- ✅ **2 个监控追踪模块** - Prometheus 和 Langfuse
-- ✅ **4 个实战应用示例** - SQL 生成、Agent、MVC 等
-
-**适用人群：**
-- Spring Boot 开发者
-- AI 应用开发初学者
-- 想要学习 LLM 集成的工程师
-- RAG 和向量数据库应用开发者
-
----
-
-## 项目说明
-- 项目用途：提供可直接运行的示例与最佳实践，帮助初学者和工程师快速上手 Spring 与 Spring AI 的核心能力，作为学习与原型验证之用。
-- 适用人群：Spring 入门实践者、AI 应用开发者、对 RAG/多模态/工具调用感兴趣的工程师。
-- 对应关系：各模块与博客文章按主题对应，便于从“文档 → 代码示例 → 实战应用”逐步深入。
-- 环境摘要：Java 17+、Maven 3.6+、部分模块需配置 API 密钥；RAG 模块需准备对应的向量数据库服务；语音模块需安装 Whisper/EdgeTTS 等工具；本地推理可选 Ollama。
-- 结构说明：采用多模块聚合工程，父 POM 统一管理依赖与版本，部分依赖通过 BOM 管理（如 Spring AI）。
+根构建聚合 67 个模块，包括 1 个共享库和 66 个 Spring Boot 应用。模型、向量库、MCP 客户端及服务端按应用独立运行。完整环境变量、实际接口及尚需外部服务的项目见[运行与验证指南](docs/upgrade-acceptance.md)。
 
 ## 🚀 快速开始
 
-### 前置环境要求
-
-| 组件 | 版本要求 | 说明 |
-|-----|--------|------|
-| **Java** | 17+ | 编译和运行基础 |
-| **Maven** | 3.6+ | 项目构建和依赖管理 |
-| **Spring Boot** | 3.5.6（见父 POM） | 应用基础框架 |
-| **Spring AI** | 1.1.4（见父 POM `spring-ai.version`） | AI 集成框架 |
-
-### 可选环境
+本地需要 JDK 17、Maven 和正在运行的 Ollama。先用 `ollama list` 查看模型，以下两个环境变量应填本机实际名称。生成和提示词测试访问真实模型。
 
 ```bash
-# Ollama - 本地 LLM 推理引擎
-brew install ollama  # macOS
-# 或访问 https://ollama.ai 下载
-
-# 常用模型拉取
-ollama pull qwen2        # 阿里通义千问
-ollama pull llama3       # Meta Llama 3
-ollama pull mistral      # Mistral
-
-# API 密钥配置（部分模块需要）
-export OPENAI_API_KEY=your-key-here
-export ZHIPU_API_KEY=your-key-here
+export OLLAMA_CHAT_MODEL=qwen3:0.6b
+export OLLAMA_EMBED_MODEL=mxbai-embed-large
+mvn -B -ntp -pl spring-ai-ollama-generation -am package
+java -jar spring-ai-ollama-generation/target/spring-ai-ollama-generation-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
-### 项目构建
+在另一个终端验证响应中的 `success` 和 `generation`。
 
 ```bash
-# 1. 克隆项目
-git clone <project-url>
-cd spring-ai-examples
-
-# 2. 构建整个项目
-mvn clean install
-
-# 3. 构建特定模块
-cd spring-ai-ollama-chat
-mvn clean package
-
-# 4. 运行应用（以 Ollama Chat 为例）
-mvn spring-boot:run
+curl -fsS -H 'Content-Type: application/json' -d '{"message":"3+5 等于几？"}' http://127.0.0.1:8080/ai/generate
 ```
 
----
+本次验证用的两个本机模型别名是 `spring-ai-chat:q8` 和 `spring-ai-embed:q8`。首次运行建议先读[验证指南](docs/upgrade-acceptance.md)。
 
 ## 📦 项目结构
 
@@ -149,7 +97,7 @@ spring-ai-examples/
 ├── docs/                                    # 教程（四层目录：1 基础 / 2 入门实践 / 3 增强扩展 / 4 项目实践）与 README-TEMPLATE 等
 ├── spring-ai-common/                        # 公共依赖模块
 │
-├── 【AI 模型集成（云端）- 20 个模块】
+├── 【AI 模型集成与兼容网关 - 22 个模块】
 │   ├── spring-ai-amazon-bedrock/            # AWS Bedrock
 │   ├── spring-ai-anthropic/                 # Claude
 │   ├── spring-ai-azure-openai/              # Azure OpenAI
@@ -166,6 +114,8 @@ spring-ai-examples/
 │   ├── spring-ai-openai/                    # OpenAI
 │   ├── spring-ai-qianfan/                   # 百度千帆
 │   ├── spring-ai-qwen/                      # 阿里通义千问
+│   ├── spring-ai-sensenova/                 # 商汤兼容网关
+│   ├── spring-ai-stepfun/                   # 阶跃星辰
 │   ├── spring-ai-stabilityai/               # Stability AI
 │   ├── spring-ai-vertexai-gemini/           # Google Gemini
 │   ├── spring-ai-watsonxai/                 # IBM watsonx.ai
@@ -199,6 +149,12 @@ spring-ai-examples/
 │   ├── spring-ai-ollama-rag-redis/
 │   ├── spring-ai-ollama-rag-typesense/
 │   └── spring-ai-ollama-rag-weaviate/
+│
+├── 【OCR - 4 个模块】
+│   ├── spring-ai-ollama-ocr-deepseek/
+│   ├── spring-ai-ollama-ocr-glm/
+│   ├── spring-ai-ollama-ocr-paddleocr/
+│   └── spring-ai-ollama-ocr-qianfan/
 │
 ├── 【语音处理 - 6 个模块】
 │   ├── spring-ai-ollama-audio-whisper/      # Whisper 语音识别
@@ -234,7 +190,7 @@ spring-ai-examples/
 
 #### 对象关系图（典型调用链）
 
-以下示意与 Spring AI 1.1.x 抽象一致；具体类名以各模块源码为准。
+以下示意与 Spring AI 2.1.0 抽象一致；具体类名以各模块源码为准。
 
 **以 `spring-ai-ollama-rag-neo4j` 为例（聊天）**
 
@@ -267,154 +223,26 @@ classDiagram
 - 嵌入接口：`.../controller/EmbeddingController.java`
 - 配置：`src/main/resources/application.properties`
 
-**以 `spring-ai-vertexai-gemini` 为例（云端聊天）**
+**检索增强问答**
 
 ```mermaid
-classDiagram
-    SpringAiVertexAiApplication --> ChatController
-    ChatController --> VertexAiGeminiChatModel
-    VertexAiGeminiChatModel --> ChatResponse
+flowchart LR
+    A[文档和问题] --> B[RagController]
+    B --> C[VectorStore]
+    C --> D[Ollama EmbeddingModel]
+    C --> E[(当前向量数据库)]
+    C --> F{有召回结果}
+    F -->|有| G[ChatClient]
+    F -->|无| H[未找到相关文档]
+    G --> I[回答和来源]
 ```
-
-- 入口与配置：`spring-ai-vertexai-gemini/` 模块内 `SpringAiVertexAiApplication`、`controller/ChatController.java`
-
----
 
 ## 🎯 核心功能详解
 
-### 1. AI 模型集成
-
-支持全球主流 AI 供应商，快速切换模型：
-
-```java
-// 示例：DeepSeek 集成
-@RestController
-public class CodeGenerateController {
-    
-    private final DeepSeekChatModel chatModel;
-
-    public CodeGenerateController(DeepSeekChatModel chatModel) {
-        this.chatModel = chatModel;
-    }
-
-    @GetMapping("/ai/generatePythonCode")
-    public String generate(@RequestParam String message) {
-        Prompt prompt = new Prompt(new UserMessage(message));
-        ChatResponse response = chatModel.call(prompt);
-        return response.getResult().getOutput().getText();
-    }
-}
-```
-
-**支持的供应商：**
-- OpenAI (GPT-4, GPT-3.5)
-- Anthropic Claude
-- Google Gemini
-- 阿里通义千问
-- 百度千帆
-- 智谱 AI
-- DeepSeek
-- Mistral
-- Meta Llama
-
-### 2. Ollama 本地推理
-
-在本地运行开源模型，无需 API 密钥：
-
-```java
-// Ollama 对话示例
-@GetMapping("/chat")
-public String chat(@RequestParam String message) {
-    UserMessage userMessage = new UserMessage(message);
-    Message assistantMessage = new AssistantMessage("你是一个有帮助的助手。");
-    Prompt prompt = new Prompt(List.of(assistantMessage, userMessage));
-    return chatModel.call(prompt).getResult().getOutput().getText();
-}
-```
-
-**支持的模型：**
-- Qwen2 (通义千问)
-- Llama 3
-- Mistral
-- Neural Chat
-- DeepSeek-Coder
-
-### 3. RAG 检索增强生成
-
-集成 17 种向量数据库，构建企业知识库：
-
-```java
-// RAG 示例：基于 Elasticsearch
-@GetMapping("/rag/search")
-public List<Document> searchDocuments(@RequestParam String query) {
-    // 1. 文本向量化
-    List<Double> embedding = embeddingModel.embed(query);
-    
-    // 2. 向量检索
-    List<Document> documents = vectorStore.similaritySearch(query);
-    
-    // 3. 上下文增强
-    String context = documents.stream()
-        .map(Document::getContent)
-        .collect(Collectors.joining("\n"));
-    
-    // 4. 大模型回答
-    String answer = chatModel.call(
-        new Prompt("基于以下内容回答问题：\n" + context + "\n问题：" + query)
-    ).getResult().getOutput().getText();
-    
-    return documents;
-}
-```
-
-**支持的向量库：**
-- Chroma (轻量级)
-- Elasticsearch
-- MongoDB
-- Neo4j
-- Pinecone (云服务)
-- Redis
-- PostgreSQL PGVector
-- Weaviate
-- Qdrant
-- Milvus
-
-### 4. 语音处理
-
-完整的语音识别与合成能力：
-
-```java
-// 语音识别 (Whisper)
-@PostMapping("/speech/transcribe")
-public String transcribe(@RequestParam MultipartFile audioFile) {
-    byte[] audioBytes = audioFile.getBytes();
-    String transcription = speechRecognitionModel.transcribe(audioBytes);
-    return transcription;
-}
-
-// 语音合成 (EdgeTTS)
-@GetMapping("/speech/synthesize")
-public byte[] synthesize(@RequestParam String text) {
-    byte[] audioBytes = textToSpeechModel.synthesize(text);
-    return audioBytes;
-}
-```
-
-### 5. 监控与日志追踪
-
-生产级别的可观测性：
-
-```java
-// Prometheus 指标收集
-// Langfuse AI 调用链路追踪
-// 自动记录：
-// - 调用延迟
-// - Token 消耗
-// - 成本统计
-// - 错误率
-```
-
----
+- 会话通过 `X-Conversation-Id` 区分，默认使用 H2 和 JDBC 消息仓库。向量化可传文本或 PDF。
+- [RAG 共用说明](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md) 给出文档写入、相似度检索、回答来源与临时 PGVector 容器验证。
+- [MCP 验证脚本](scripts/verify-mcp.py) 会在回环地址启动 WebMVC、WebFlux 两对应用，核对工具名和真实调用结果。
+- [微调示例](spring-ai-ollama-fine-tuning/README.md) 演示 LoRA 训练、合并、导入 Ollama 与 Spring AI 推理。
 
 ## 🔗 与博客文案对应导航
 
@@ -427,237 +255,41 @@ public byte[] synthesize(@RequestParam String text) {
 
 ## 📖 学习路径
 
-### 初级 - Spring AI 基础
-
-1. **第一步：环境搭建**
-   - 安装 Java 17+
-   - 配置 Maven 构建环境
-   - 启动 Ollama 服务
-
-2. **第二步：第一个 AI 应用**
-   - 学习模块：`spring-ai-ollama-chat`
-   - 掌握：依赖配置、ChatModel 基本使用
-
-3. **第三步：提示工程**
-   - 学习模块：`spring-ai-ollama-prompt`
-   - 掌握：Prompt、MessageTemplate、动态参数
-
-### 中级 - 进阶功能
-
-4. **第四步：RAG 检索增强**
-   - 学习模块：`spring-ai-ollama-rag-chroma`
-   - 掌握：文本切割、向量化、相似度搜索
-
-5. **第五步：多模态能力**
-   - 学习模块：`spring-ai-ollama-vision`
-   - 掌握：图像理解、Vision 模型调用
-
-6. **第六步：函数调用**
-   - 学习模块：`spring-ai-ollama-tools`
-   - 掌握：定义工具、参数解析、执行流程
-
-### 高级 - 企业应用
-
-7. **第七步：智能代理**
-   - 学习模块：`spring-ai-ollama-agents`
-   - 掌握：Agent 框架、决策流程、工具集成
-
-8. **第八步：监控追踪**
-   - 学习模块：`spring-ai-ollama-observation-prometheus`
-   - 掌握：性能监控、成本统计、错误追踪
-
-9. **第九步：实战项目**
-   - 学习模块：`spring-ai-sql`, `spring-ai-project-hotel-recommend`
-   - 掌握：完整的 AI 应用架构设计
-
----
+先运行生成、流式输出和会话示例，再试向量化、PGVector 和工具调用。MCP 的工具发现可独立验证。多模态、语音和云厂商调用需要匹配的模型或服务。
 
 ## 🔧 配置与部署
 
-### 环境变量配置
-
-```bash
-# API 密钥配置（.env 文件或系统环境变量）
-
-# OpenAI
-export OPENAI_API_KEY=sk-xxxxx
-export OPENAI_BASE_URL=https://api.openai.com/v1
-
-# 智谱 AI
-export ZHIPU_API_KEY=xxxxx
-
-# 阿里通义千问
-export DASHSCOPE_API_KEY=sk-xxxxx
-
-# Ollama（本地）
-export OLLAMA_MODEL=qwen2
-export OLLAMA_BASE_URL=http://localhost:11434
-
-# Azure OpenAI
-export AZURE_OPENAI_ENDPOINT=https://xxxxx.openai.azure.com/
-export AZURE_OPENAI_API_KEY=xxxxx
-
-# Langfuse 追踪
-export LANGFUSE_PUBLIC_KEY=xxxxx
-export LANGFUSE_SECRET_KEY=xxxxx
-export LANGFUSE_HOST=https://cloud.langfuse.com
-```
-
-### 数据库服务启动
-
-```bash
-# Elasticsearch
-docker run -d -p 9200:9200 \
-  -e "discovery.type=single-node" \
-  docker.elastic.co/elasticsearch/elasticsearch:8.0.0
-
-# MongoDB
-docker run -d -p 27017:27017 \
-  mongo:latest
-
-# Redis
-docker run -d -p 6379:6379 \
-  redis:latest
-
-# PostgreSQL (with pgvector)
-docker run -d -p 5432:5432 \
-  -e POSTGRES_PASSWORD=password \
-  pgvector/pgvector:latest
-```
-
----
+每个模块读取自己的 `src/main/resources/application.properties` 及可选 YAML。不要向示例库提交密钥。部分厂商示例使用 OpenAI 兼容协议，需要完整的版本路径和网关授权。配置清单见[运行与验证指南](docs/upgrade-acceptance.md)。
 
 ## 💡 实际案例
 
-### 案例 1：建立企业知识库 QA 系统
-
-```java
-// 1. 文档导入与向量化
-@PostMapping("/kb/import")
-public void importDocuments(@RequestParam MultipartFile file) {
-    Document document = new Document(file.getOriginalFilename());
-    List<Document> splits = documentSplitter.split(document);
-    vectorStore.add(splits);
-}
-
-// 2. 知识库查询
-@GetMapping("/kb/query")
-public String queryKnowledge(@RequestParam String question) {
-    List<Document> relevant = vectorStore.similaritySearch(question, 5);
-    String context = relevant.stream()
-        .map(Document::getContent)
-        .collect(Collectors.joining("\n"));
-    
-    String prompt = String.format(
-        "基于以下企业文档回答问题：\n%s\n\n问题：%s",
-        context, question
-    );
-    return chatModel.call(new Prompt(prompt))
-        .getResult().getOutput().getText();
-}
-```
-
-### 案例 2：智能数据分析 Agent
-
-```java
-// 定义数据库查询工具
-@Tool(description = "执行 SQL 查询")
-public String executeSql(@Param(description = "SQL 语句") String sql) {
-    return jdbcTemplate.queryForObject(sql, String.class);
-}
-
-// Agent 自动选择工具
-@GetMapping("/analytics/query")
-public String analyzeData(@RequestParam String query) {
-    return agent.run(query);  // Agent 自动调用 executeSql 工具
-}
-```
-
-### 案例 3：多模态对话助手
-
-```java
-// 同时处理文本和图像
-@PostMapping("/chat/multimodal")
-public String multimodalChat(
-    @RequestParam String text,
-    @RequestParam(required = false) MultipartFile image) {
-    
-    List<Message> messages = new ArrayList<>();
-    messages.add(new UserMessage(text));
-    
-    if (image != null) {
-        byte[] imageData = image.getBytes();
-        String mediaType = image.getContentType();
-        messages.add(new UserMessage(
-            new ImageContent(MediaType.valueOf(mediaType), imageData)
-        ));
-    }
-    
-    return chatModel.call(new Prompt(messages))
-        .getResult().getOutput().getText();
-}
-```
-
----
+- `spring-ai-project-hotel-recommend` 从本地酒店样本按预算、评分和关键字筛选，再按需调用模型生成推荐理由。
+- `spring-ai-sql` 将书目问题转成 SQL，通过语法和表名检查后在示例 H2 数据上执行。
+- `spring-ai-ollama-agents` 输出行程初稿和复核后的方案，便于比较两轮结果。
 
 ## 📊 技术栈详情
 
-### 核心依赖
-
-| 组件 | 版本 | 用途 |
-|-----|------|------|
-| Spring Boot | 3.4.x | Web 框架 |
-| Spring AI | 1.0.3 | AI 集成 |
-| Spring Data | Latest | 数据访问 |
-| Spring Cloud | Latest | 云原生支持 |
-| Log4j2 | Latest | 日志框架 |
-
-### 支持的向量数据库
-
-| 数据库 | 用途 | 特点 |
-|-------|------|------|
-| Chroma | 轻量级向量库 | 简单易用，Python 原生 |
-| Elasticsearch | 全文+向量搜索 | 企业级，扩展性好 |
-| MongoDB | 文档+向量 | 灵活的文档模型 |
-| PostgreSQL | 关系+向量 | 企业级关系库 |
-| Pinecone | 托管向量库 | 云服务，开箱即用 |
-| Redis | 缓存向量 | 超高速，内存数据库 |
-| Qdrant | 专业向量库 | 性能好，开源 |
-
----
-
-#### 补充组件
-- Web 支持：Spring WebFlux（响应式编程与高并发处理）
-- 工具库：Fastjson2、Guava、Caffeine、Commons Lang3
-- 日志与可观测性：Log4j2、Prometheus（指标）、Langfuse（AI 追踪）
+| 组件 | 版本 |
+| --- | --- |
+| Spring Boot | 4.2.0 |
+| Spring AI | 2.1.0 |
+| Spring AI Alibaba BOM | 2.1.0.1 |
+| MCP Java SDK BOM | 2.2.1 |
+| Springdoc / Knife4j | 3.3.0 / 5.0.0 |
+| Testcontainers | 2.0.5 |
 
 ## 🧪 测试与验证
 
-### 运行测试
-
 ```bash
-# 运行所有测试
-mvn test
-
-# 运行特定模块测试
-cd spring-ai-ollama-chat
-mvn test
-
-# 集成测试
-mvn verify
+python3 scripts/check-examples.py
+mvn -B -ntp -T 4 clean verify
+python3 -B scripts/verify-mcp.py
+python3 -B scripts/verify-ollama.py generation chat embedding tools agents hotel openai sql prometheus
+# 以下验证需要 Docker
+python3 -B scripts/verify-ollama.py pgvector
 ```
 
-### 性能基准
-
-```bash
-# 启动性能监控
-mvn spring-boot:run
-
-# 访问 Prometheus 指标
-http://localhost:8080/actuator/prometheus
-```
-
----
+真实请求会启动已打包的 JAR，需先完成根构建。脚本会检查内容、工具调用、检索结果或指标。专用模型和外部服务的验证条件参见[验收范围](docs/upgrade-acceptance.md)。
 
 ## 🐛 故障排除
 
@@ -681,17 +313,9 @@ docker ps
 docker logs <container-id>
 ```
 
-**Q: API 密钥认证失败**
-```bash
-# 验证环境变量
-echo $OPENAI_API_KEY
+**API 密钥认证失败**
 
-# 检查密钥格式
-# OpenAI: sk-xxxxx
-# 智谱: 必须是完整的 token
-```
-
----
+检查环境变量名、服务区域、网关版本路径与模型授权。在终端只检查变量是否设置，例如 `test -n "$OPENAI_API_KEY"`，避免输出密钥。
 
 ## 🤝 贡献指南
 
@@ -742,7 +366,7 @@ git push origin feature/amazing-feature
 
 ## 📄 许可证
 
-本项目采用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
+项目原有说明标注 MIT，当前仓库根目录缺少独立许可证文件。
 
 ---
 
@@ -750,21 +374,21 @@ git push origin feature/amazing-feature
 
 **学习示例项目**
 - 基于 Spring AI 官方最佳实践
-- 适配 Spring Boot 3.4.x 最新版本
+- 适配 Spring Boot 4.2.0 和 Spring AI 2.1.0
 - 与博客文案项目一一对应
 
 ---
 
 ## 📞 联系方式
 
-- 📧 Email: support@example.com
+- 📧 Email: partmeai@gmail.com
 - 🌐 博客: https://wiki.hiwepy.com/docs/spring-ai
 - 🐛 问题反馈: GitHub Issues
 
 ---
 
-**最后更新**: 2025-11-05  
-**项目版本**: 1.0.0-SNAPSHOT  
+**最后更新** 2026-12-16
+**项目版本**: 1.0.0-SNAPSHOT
 **支持的 Java 版本**: 17+
 
 ---

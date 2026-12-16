@@ -1,6 +1,6 @@
 ## spring-ai-ollama-prompt
 
-> 基于 [Spring Boot 3.x](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 `Ollama Chat 模型` 的 Prompt Engineering 功能示例。
+> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 `Ollama Chat 模型` 的 Prompt Engineering 功能示例。
 
 
 ### 先决条件

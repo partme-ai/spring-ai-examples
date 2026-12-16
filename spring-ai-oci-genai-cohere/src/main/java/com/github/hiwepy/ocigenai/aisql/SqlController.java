@@ -1,6 +1,7 @@
 package com.github.hiwepy.ocigenai.aisql;
 
 import com.github.hiwepy.ocigenai.exception.SqlGenerationException;
+import com.github.partmeai.examples.sql.BookQuery;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @RestController
@@ -37,15 +38,16 @@ public class SqlController {
 
     @PostMapping(path="/sql")
     public Answer sql(@RequestBody SqlRequest sqlRequest) throws IOException {
-        String schema = ddlResource.getContentAsString(Charset.defaultCharset());
+        String schema = ddlResource.getContentAsString(StandardCharsets.UTF_8);
         Prompt prompt = sqlPromptTemplate.create(Map.of("question", sqlRequest.question(), "ddl", schema));
         String query = aiClient.prompt(prompt).call().content();
 
-        if (query.toLowerCase().startsWith("select")) {
-            return new Answer(query, jdbcTemplate.queryForList(query));
+        try {
+            query = BookQuery.check(query);
+        } catch (IllegalArgumentException ex) {
+            throw new SqlGenerationException(ex.getMessage());
         }
-
-        throw new SqlGenerationException(query);
+        return new Answer(query, jdbcTemplate.queryForList(query));
     }
 
     public record SqlRequest(String question) {}

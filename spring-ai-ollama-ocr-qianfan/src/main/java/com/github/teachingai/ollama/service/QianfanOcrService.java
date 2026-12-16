@@ -6,11 +6,10 @@ import org.springframework.ai.content.Media;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ByteArrayResource;
+import com.github.partmeai.examples.media.ImageInput;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MimeTypeUtils;
+import org.springframework.util.StringUtils;
 
-import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -61,18 +60,25 @@ public class QianfanOcrService {
     public OcrResponse processImage(String imageBase64, String prompt) {
         long startTime = System.currentTimeMillis();
         
+        Media imageMedia;
         try {
-            Media imageMedia = new Media(MimeTypeUtils.IMAGE_JPEG,
-                    new ByteArrayResource(Base64.getDecoder().decode(imageBase64)));
+            imageMedia = ImageInput.decode(imageBase64);
+        } catch (IllegalArgumentException ex) {
+            return OcrResponse.error("请输入有效的 JPEG 或 PNG 图片");
+        }
+        try {
             UserMessage userMessage = UserMessage.builder().text(prompt).media(imageMedia).build();
             Prompt chatPrompt = new Prompt(List.of(userMessage));
             
             String result = chatModel.call(chatPrompt).getResult().getOutput().getText();
             
+            if (!StringUtils.hasText(result)) {
+                return OcrResponse.error("模型没有返回识别内容");
+            }
             long processingTime = System.currentTimeMillis() - startTime;
             return OcrResponse.success(result, processingTime);
-        } catch (Exception e) {
-            return OcrResponse.error("OCR 处理失败: " + e.getMessage());
+        } catch (Exception ex) {
+            return OcrResponse.error("OCR 调用失败，请检查服务和模型配置");
         }
     }
 

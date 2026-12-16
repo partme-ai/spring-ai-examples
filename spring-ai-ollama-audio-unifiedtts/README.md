@@ -1,6 +1,6 @@
 ## spring-ai-ollama-tts-unified
 
-> 基于 [Spring Boot 3.x](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 [UnifiedTTS](https://unifiedtts.com/) 的 Text-To-Speech (TTS) 功能示例。
+> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 [UnifiedTTS](https://unifiedtts.com/) 的 Text-To-Speech (TTS) 功能示例。
 
 整合 ChatTTS 与 本地 Ollama 服务器并输出 Text-To-Speech (TTS) 音频响应
 

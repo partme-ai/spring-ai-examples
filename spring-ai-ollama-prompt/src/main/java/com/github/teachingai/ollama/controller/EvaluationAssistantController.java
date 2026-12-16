@@ -9,6 +9,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,9 +35,12 @@ public class EvaluationAssistantController {
     private final Resource evaluationSystemBySchoolResource = new ClassPathResource("prompts/evaluation/evaluation_system_by_school.st");
     
     private final OllamaChatModel chatModel;
+    private final String model;
 
     @Autowired
-    public EvaluationAssistantController(OllamaChatModel chatModel) {
+    public EvaluationAssistantController(OllamaChatModel chatModel,
+            @Value("${OLLAMA_CHAT_MODEL:qwen3:8b}") String model) {
+        this.model = model;
         this.chatModel = chatModel;
     }
 
@@ -60,7 +64,7 @@ public class EvaluationAssistantController {
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                    .model("qwen3:8b")
+                    .model(model)
                     .temperature(0d).build());
 
             ChatResponse resp = chatModel.call(prompt);
@@ -91,7 +95,7 @@ public class EvaluationAssistantController {
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                    .model("qwen3:8b")
+                    .model(model)
                     .temperature(0d).build());
 
             ChatResponse resp = chatModel.call(prompt);
@@ -122,7 +126,7 @@ public class EvaluationAssistantController {
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                    .model("qwen3:8b")
+                    .model(model)
                     .temperature(0d).build());
 
             ChatResponse resp = chatModel.call(prompt);

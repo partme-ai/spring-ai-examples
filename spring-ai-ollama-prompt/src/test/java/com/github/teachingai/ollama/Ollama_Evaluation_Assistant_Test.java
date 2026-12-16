@@ -17,6 +17,10 @@ import org.springframework.core.io.Resource;
 import reactor.core.publisher.Flux;
 
 import java.io.IOException;
+import java.time.Duration;
+import java.util.stream.Collectors;
+import org.springframework.util.StringUtils;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,10 +37,11 @@ public class Ollama_Evaluation_Assistant_Test {
          * qwen3:8b ：https://ollama.com/library/qwen8
          * gemma3:4b ：https://ollama.com/library/gemma3
          */
-        var ollamaApi = OllamaApi.builder().build();
-        var ollamaOptions = OllamaChatOptions.builder()
+        OllamaApi ollamaApi = OllamaApi.builder()
+                .baseUrl(System.getenv().getOrDefault("OLLAMA_BASE_URL", "http://localhost:11434")).build();
+        OllamaChatOptions ollamaOptions = OllamaChatOptions.builder()
                 //.model("gemma3:4b")
-                .model("qwen3:8b")
+                .model(System.getenv().getOrDefault("OLLAMA_CHAT_MODEL", "qwen3:0.6b"))
                 //.format("json")
                 .temperature(0.85d).build();
         chatModel = OllamaChatModel.builder()
@@ -113,16 +118,15 @@ public class Ollama_Evaluation_Assistant_Test {
 
         // 3. 提示词对象
         Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                //.model("qwen3:8b")
+                .model(System.getenv().getOrDefault("OLLAMA_CHAT_MODEL", "qwen3:0.6b"))
                 .topK(5)
                 .temperature(0.85d).build());
 
-        Flux<ChatResponse> flux = chatModel.stream(prompt);
-        flux.doFinally(e -> {
-            System.out.println();
-        }).toStream().forEach(res -> {
-            System.out.print(res.getResult().getOutput().getText());
-        });
+        Flux<ChatResponse> flux = chatModel.stream(prompt).switchIfEmpty(
+                Flux.error(new IllegalStateException("模型未返回评价内容")));
+        String answer = flux.map(response -> response.getResult().getOutput().getText())
+                .collect(Collectors.joining()).block(Duration.ofSeconds(180));
+        assertTrue(StringUtils.hasText(answer));
 
     }
 
@@ -196,16 +200,15 @@ public class Ollama_Evaluation_Assistant_Test {
 
         // 3. 提示词对象
         Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                //.model("qwen3:8b")
+                .model(System.getenv().getOrDefault("OLLAMA_CHAT_MODEL", "qwen3:0.6b"))
                 .topK(5)
                 .temperature(0.85d).build());
 
-        Flux<ChatResponse> flux = chatModel.stream(prompt);
-        flux.doFinally(e -> {
-            System.out.println();
-        }).toStream().forEach(res -> {
-            System.out.print(res.getResult().getOutput().getText());
-        });
+        Flux<ChatResponse> flux = chatModel.stream(prompt).switchIfEmpty(
+                Flux.error(new IllegalStateException("模型未返回评价内容")));
+        String answer = flux.map(response -> response.getResult().getOutput().getText())
+                .collect(Collectors.joining()).block(Duration.ofSeconds(180));
+        assertTrue(StringUtils.hasText(answer));
 
     }
 

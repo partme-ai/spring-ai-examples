@@ -1,6 +1,6 @@
 package com.github.partmeai.zhipuai.controller;
 
-import org.springframework.ai.minimax.MiniMaxEmbeddingModel;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -11,10 +11,10 @@ import java.util.Map;
 @RestController
 public class EmbeddingController {
 
-    private final MiniMaxEmbeddingModel embeddingModel;
+    private final EmbeddingModel embeddingModel;
 
     @Autowired
-    public EmbeddingController(MiniMaxEmbeddingModel embeddingModel) {
+    public EmbeddingController(EmbeddingModel embeddingModel) {
         this.embeddingModel = embeddingModel;
     }
 

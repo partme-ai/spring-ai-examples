@@ -1,17 +1,10 @@
-## spring-ai-ollama-observation-langfuse
+# spring-ai-ollama-observation-langfuse
 
-> 演示 Spring AI 与 **Langfuse** 可观测性集成（Ollama 场景）。版本由父 POM 管理。
+配置 `LANGFUSE_OTLP_ENDPOINT`、`LANGFUSE_OTLP_AUTH` 和 `TRACING_SAMPLE_RATE`。请求 `GET /v1/generate?message=hello` 后在自己的项目确认 trace。
 
-## 官方文档对应
-
-- [Observability](https://docs.spring.io/spring-ai/reference/observability/index.html)
-- [Spring AI Reference — Introduction](https://docs.spring.io/spring-ai/reference/index.html)
-
-### 运行
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
 ```bash
-cd spring-ai-ollama-observation-langfuse
-mvn spring-boot:run
+mvn -pl spring-ai-ollama-observation-langfuse -am package
+java -jar spring-ai-ollama-observation-langfuse/target/spring-ai-ollama-observation-langfuse-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
-按 `application.yml` 配置 Langfuse 地址与密钥。

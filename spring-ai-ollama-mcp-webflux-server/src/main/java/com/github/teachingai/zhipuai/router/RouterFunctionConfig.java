@@ -1,7 +1,9 @@
-package com.github.partmeai.zhipuai.router;
+package com.github.partmeai.ollama.mcp.router;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.RouterFunctions;
@@ -15,15 +17,21 @@ public class RouterFunctionConfig {
         return RouterFunctions.route()
                 .GET("/route/v1/generate", req -> {
                     String q = req.queryParam("question").orElse("tell me a joke");
-                    return ServerResponse.ok().bodyValue(chatClient.prompt(q).call().content());
+                    return Mono.fromCallable(() -> chatClient.prompt(q).call().content())
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .flatMap(value -> ServerResponse.ok().bodyValue(value));
                 })
                 .GET("/route/v1/prompt", req -> {
                     String q = req.queryParam("question").orElse("tell me a joke");
-                    return ServerResponse.ok().bodyValue(chatClient.prompt(q).call().content());
+                    return Mono.fromCallable(() -> chatClient.prompt(q).call().content())
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .flatMap(value -> ServerResponse.ok().bodyValue(value));
                 })
                 .GET("/route/v1/chat/completions", req -> {
                     String q = req.queryParam("question").orElse("tell me a joke");
-                    return ServerResponse.ok().bodyValue(chatClient.prompt(q).call().content());
+                    return Mono.fromCallable(() -> chatClient.prompt(q).call().content())
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .flatMap(value -> ServerResponse.ok().bodyValue(value));
                 })
                 .build();
     }

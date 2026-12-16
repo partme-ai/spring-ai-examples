@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.0</version>
+        <version>4.2.0</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -21,65 +21,62 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
         <revision>1.0.0-SNAPSHOT</revision>
         <!-- Maven Plugin versions -->
         <maven.version>3.6.3</maven.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-        <maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
-        <maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
-        <maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
-        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
-        <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
-        <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
-        <maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
-        <maven-failsafe-plugin.version>3.5.4</maven-failsafe-plugin.version>
-        <maven-flatten-plugin.version>1.7.3</maven-flatten-plugin.version>
-        <maven-gpg-plugin.version>3.2.6</maven-gpg-plugin.version>
-        <maven-help-plugin.version>3.5.1</maven-help-plugin.version>
-        <maven-install-plugin.version>3.1.4</maven-install-plugin.version>
-        <maven-invoker-plugin.version>3.9.1</maven-invoker-plugin.version>
-        <maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
-        <maven-javadoc-plugin.version>3.11.3</maven-javadoc-plugin.version>
+        <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
+        <maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
+        <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+        <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
+        <maven-flatten-plugin.version>1.10.1</maven-flatten-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+        <maven-help-plugin.version>3.6.0</maven-help-plugin.version>
+        <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+        <maven-invoker-plugin.version>3.10.1</maven-invoker-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven-nexus-staging-plugin.version>1.7.0</maven-nexus-staging-plugin.version>
-        <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
-        <maven-release-plugin.version>3.1.1</maven-release-plugin.version>
-        <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
-        <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
-        <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
-        <maven-war-plugin.version>3.4.0</maven-war-plugin.version>
+        <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+        <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+        <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
         <!-- Dependency Component versions -->
-        <commons-compress.version>1.27.1</commons-compress.version>
-        <commons-exec.version>1.4.0</commons-exec.version>
-        <commons-lang3.version>3.18.0</commons-lang3.version>
-        <commonmark.version>0.27.0</commonmark.version>
-        <tts-edge-java.version>1.3.1</tts-edge-java.version>
-        <protobuf-java.version>4.31.0</protobuf-java.version>
-        <google-protos.version>2.57.0</google-protos.version>
-        <guava.version>33.4.8-jre</guava.version>
-        <fastjson2.version>2.0.58</fastjson2.version>
-        <hutool.version>5.8.40</hutool.version>
-        <junit-jupiter.version>5.11.0</junit-jupiter.version>
-        <jsonschema.version>4.36.0</jsonschema.version>
+        <commons-compress.version>1.28.0</commons-compress.version>
+        <commons-exec.version>1.6.0</commons-exec.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <commonmark.version>0.33.0</commonmark.version>
+        <tts-edge-java.version>1.3.4</tts-edge-java.version>
+        <protobuf-java.version>4.37.0</protobuf-java.version>
+        <google-protos.version>2.84.0</google-protos.version>
+        <guava.version>33.8.0-jre</guava.version>
+        <fastjson2.version>2.0.66</fastjson2.version>
+        <hutool.version>5.8.48</hutool.version>
         <jlayer.version>1.0.1</jlayer.version>
-        <mcp-bom.version>0.10.0</mcp-bom.version>
-        <knife4j.version>4.5.0</knife4j.version>
-        <log4j2.version>2.25.2</log4j2.version>
-        <pdfbox.version>3.0.5</pdfbox.version>
+        <mcp-bom.version>2.2.1</mcp-bom.version>
+        <knife4j.version>5.0.0</knife4j.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
         <perf4j.version>0.9.16</perf4j.version>
-        <sa-token.version>1.44.0</sa-token.version>
-        <springdoc.version>2.7.0</springdoc.version>
-        <spring-ai.version>2.0.0</spring-ai.version>
+        <sa-token.version>1.46.0</sa-token.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <maven.compiler.proc>full</maven.compiler.proc>
-        <spring-ai-alibaba.version>1.1.2.3</spring-ai-alibaba.version>
+        <spring-ai-alibaba.version>2.1.0.1</spring-ai-alibaba.version>
         <spring-ai-alibaba-nl2sql.version>1.0.0.3-20260305-cve</spring-ai-alibaba-nl2sql.version>
-        <spring-ai-alibaba-graph.version>1.1.2.2</spring-ai-alibaba-graph.version>
-        <spring-ai-alibaba-mcp.version>1.0.0.2</spring-ai-alibaba-mcp.version>
+        <spring-ai-alibaba-graph.version>${spring-ai-alibaba.version}</spring-ai-alibaba-graph.version>
         <spring-ai-community.version>1.0.0</spring-ai-community.version>
         <spring-ai-retry.version>${spring-ai.version}</spring-ai-retry.version>
         <spring-retry.version>2.0.13</spring-retry.version>
-        <tika.version>3.2.2</tika.version>
-        <testcontainers.version>1.21.3</testcontainers.version>
+        <tika.version>4.3.0</tika.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
         <whispercpp.version>1.4.0</whispercpp.version>
     </properties>
 
@@ -146,10 +143,21 @@
         <module>spring-ai-watsonxai</module>
         <module>spring-ai-zhipuai</module>
         <module>spring-ai-project-hotel-recommend</module>
+        <module>spring-ai-azure-openai</module>
+        <module>spring-ai-huggingface</module>
+        <module>spring-ai-minimax</module>
+        <module>spring-ai-oci-genai-cohere</module>
+        <module>spring-ai-sensenova</module>
+        <module>spring-ai-stepfun</module>
+        <module>spring-ai-vertexai-gemini</module>
     </modules>
 
 
     <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2/</url>
+        </repository>
         <repository>
             <id>public</id>
             <name>Public Repositories</name>
@@ -162,6 +170,10 @@
 
     <pluginRepositories>
         <pluginRepository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2/</url>
+        </pluginRepository>
+        <pluginRepository>
             <id>public</id>
             <name>Public Repositories</name>
             <url>https://maven.aliyun.com/nexus/content/groups/public/</url>
@@ -173,6 +185,18 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 所有示例统一使用 Log4j2，避免测试或新 starter 再引入反向日志桥。 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter</artifactId>
+                <version>${spring-boot.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-logging</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
 
             <dependency>
                 <groupId>org.jetbrains</groupId>
@@ -206,12 +230,6 @@
                 <groupId>javazoom</groupId>
                 <artifactId>jlayer</artifactId>
                 <version>${jlayer.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-engine -->
-            <dependency>
-                <groupId>org.junit.jupiter</groupId>
-                <artifactId>junit-jupiter-engine</artifactId>
-                <version>${junit-jupiter.version}</version>
             </dependency>
             <!-- https://mvnrepository.com/artifact/com.github.xiaoymin/knife4j-core -->
             <dependency>
@@ -295,32 +313,6 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.victools/jsonschema-generator -->
-            <dependency>
-                <groupId>com.github.victools</groupId>
-                <artifactId>jsonschema-generator</artifactId>
-                <version>${jsonschema.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.victools/jsonschema-module-jackson -->
-            <dependency>
-                <groupId>com.github.victools</groupId>
-                <artifactId>jsonschema-module-jackson</artifactId>
-                <version>${jsonschema.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/com.github.victools/jsonschema-module-swagger-2 -->
-            <dependency>
-                <groupId>com.github.victools</groupId>
-                <artifactId>jsonschema-module-swagger-2</artifactId>
-                <version>${jsonschema.version}</version>
-            </dependency>
-            <!-- https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-bom -->
-            <dependency>
-                <groupId>org.apache.logging.log4j</groupId>
-                <artifactId>log4j-bom</artifactId>
-                <version>${log4j2.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
             </dependency>
             <!-- https://mvnrepository.com/artifact/io.modelcontextprotocol.sdk/mcp-bom -->
             <dependency>
@@ -515,6 +507,10 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-log4j2</artifactId>
+        </dependency>
         <!-- For Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -715,13 +711,18 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
-                        <!-- 跳过单元测试 -->
-                        <skip>true</skip>
-                        <skipTests>true</skipTests>
-                        <argLine>-Xmx1024m -XX:PermSize=256m -XX:MaxPermSize=256m -Dfile.encoding=UTF-8</argLine>
-                        <additionalClasspathElements>
-                            <additionalClasspathElement>${basedir}/target/test-classes</additionalClasspathElement>
-                        </additionalClasspathElements>
+                        <argLine>-Xmx1024m -Dfile.encoding=UTF-8</argLine>
+                        <systemPropertyVariables>
+                            <spring.ai.ollama.init.pull-model-strategy>never</spring.ai.ollama.init.pull-model-strategy>
+                            <spring.ai.mcp.client.enabled>false</spring.ai.mcp.client.enabled>
+                            <spring.ai.openai.api-key>offline-test</spring.ai.openai.api-key>
+                            <spring.ai.anthropic.api-key>offline-test</spring.ai.anthropic.api-key>
+                            <spring.ai.deepseek.api-key>offline-test</spring.ai.deepseek.api-key>
+                            <spring.ai.mistralai.api-key>offline-test</spring.ai.mistralai.api-key>
+                            <spring.ai.stabilityai.api-key>offline-test</spring.ai.stabilityai.api-key>
+                            <spring.ai.google.genai.api-key>offline-test</spring.ai.google.genai.api-key>
+                            <spring.ai.google.genai.embedding.api-key>offline-test</spring.ai.google.genai.embedding.api-key>
+                        </systemPropertyVariables>
                     </configuration>
                 </plugin>
                 <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-jar-plugin -->

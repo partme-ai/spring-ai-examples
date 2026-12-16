@@ -1,82 +1,10 @@
-Spring AI SQL
-===
-This is a simple demonstration of how to use Spring AI
-to generate queries for a given schema DDL from
-English questions and then submit those queries to the
-database to get answers.
+# spring-ai-sql
 
-Before running the application, you'll need to obtain
-an API key for OpenAI's API. Go to https://openai.com/,
-sign up for an account, and generate an API key. Once
-you have an API key, set it to the `OPENAI_API_KEY`
-environment variable. For example:
+`POST /sql` 传 `{"question":"How many books are there?"}`。配置 `ZHIPUAI_API_KEY`、`ZHIPUAI_BASE_URL`、`ZHIPUAI_MODEL`。本地 H2 含 9 本书。可运行 `python3 -B scripts/verify-ollama.py sql` 用本地兼容端点验收。
 
-~~~
-% export OPENAI_API_KEY=sk-...
-~~~
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
-(The actual API key will be quite a bit longer.)
-
-The easiest way to run the application is to use the
-Spring Boot Maven plugin:
-
-~~~
-% ./mvnw spring-boot:run
-~~~
-
-Once the application starts up, you can begin asking
-questions by POSTing to the `/sql` endpoint. The body
-of the POST request should be a simple JSON document
-with a "question" property.
-
-For example, here's how you might ask a question using
-the `curl` command line tool:
-
-~~~
-% curl localhost:8080/sql \
-  -H"Content-type: application/json" \
-  -d'{"question":"How many books has Craig Walls written?"}'
-~~~
-
-The AI generates and submits the following query to
-the database:
-
-~~~
-SELECT COUNT(*)
-FROM Books b
-JOIN Authors a ON b.author_ref = a.id
-WHERE a.firstName = 'Craig' AND a.lastName = 'Walls';
-~~~
-
-Which should return the following response:
-
-~~~
-[{COUNT(*)=4}]
-~~~
-
-Using [HTTPie](https://httpie.io/) makes this even
-easier:
-
-~~~
-% http :8080/sql question="How many books has Craig Walls written?"
-~~~
-
-Here are a few other questions you might try:
-
- - What books has Craig Walls written that have been published by Manning Publications?
- - What distinct authors have written books for Pragmatic Bookshelf?
- - Who wrote 'Build Talking Apps for Alexa'?
- - How many books have Java in the title?
- - What size shoe does Lebron James wear? (returns a response stating that the DDL doesn't support that question)
-
-Note that while the generated SQL is usually correct
-and usually works, you might encounter occasions where
-the SQL returns nothing when it should return
-something. Or worse, the generated SQL isn't valid for
-the database.
-
-Also note that although the prompt explicitly forbids
-inserts, updates, and deletes, sometimes it allows
-them to be generated anyway. That's why the controller
-implementation only executes the query if it starts
-with "select".
+```bash
+mvn -pl spring-ai-sql -am package
+java -jar spring-ai-sql/target/spring-ai-sql-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
+```

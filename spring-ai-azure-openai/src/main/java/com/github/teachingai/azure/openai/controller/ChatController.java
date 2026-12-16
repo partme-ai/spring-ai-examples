@@ -1,7 +1,7 @@
 package com.github.partmeai.azure.openai.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.ai.azure.openai.AzureOpenAiChatModel;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
@@ -16,10 +16,10 @@ import java.util.Map;
 @RestController
 public class ChatController {
 
-    private final AzureOpenAiChatModel chatModel;
+    private final ChatModel chatModel;
 
     @Autowired
-    public ChatController(AzureOpenAiChatModel chatModel) {
+    public ChatController(ChatModel chatModel) {
         this.chatModel = chatModel;
     }
 

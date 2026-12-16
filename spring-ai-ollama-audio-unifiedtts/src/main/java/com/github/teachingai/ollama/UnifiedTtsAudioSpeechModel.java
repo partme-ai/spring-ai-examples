@@ -103,11 +103,10 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
         ResponseEntity<UnifiedTtsAudioApi.SpeechResponse> speechEntity = this.retryTemplate
                 .invoke(() -> this.audioApi.createSpeech(speechRequest));
 
-        var speech = speechEntity.getBody();
+        UnifiedTtsAudioApi.SpeechResponse speech = speechEntity.getBody();
 
-        if (speech == null) {
-            logger.warn("No speech response returned for speechRequest: {}", speechRequest);
-            return new SpeechResponse(new Speech(null));
+        if (Objects.isNull(speech) || !Boolean.TRUE.equals(speech.success()) || Objects.isNull(speech.data())) {
+            throw new IllegalStateException("语音服务未返回音频数据");
         }
 
         RateLimit rateLimits = UnifiedTtsResponseHeaderExtractor.extractAiResponseHeaders(speechEntity);
@@ -136,6 +135,8 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
                 .input(input)
                 .voice(options.getVoice())
                 .responseFormat(options.getResponseFormat())
+                .pitch(options.getPitch())
+                .volume(options.getVolume())
                 .speed(options.getSpeed());
 
         return requestBuilder.build();
@@ -144,13 +145,15 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
     private UnifiedTtsAudioSpeechOptions merge(UnifiedTtsAudioSpeechOptions source, UnifiedTtsAudioSpeechOptions target) {
         UnifiedTtsAudioSpeechOptions.Builder mergedBuilder = UnifiedTtsAudioSpeechOptions.builder();
 
-        mergedBuilder.model(source.getModel() != null ? source.getModel() : target.getModel());
-        mergedBuilder.input(source.getInput() != null ? source.getInput() : target.getInput());
-        mergedBuilder.voice(source.getVoice() != null ? source.getVoice() : target.getVoice());
+        mergedBuilder.model(Objects.nonNull(source.getModel()) ? source.getModel() : target.getModel());
+        mergedBuilder.input(Objects.nonNull(source.getInput()) ? source.getInput() : target.getInput());
+        mergedBuilder.voice(Objects.nonNull(source.getVoice()) ? source.getVoice() : target.getVoice());
         mergedBuilder.responseFormat(
-                source.getResponseFormat() != null ? source.getResponseFormat() : target.getResponseFormat());
-        mergedBuilder.speed(source.getSpeed() != null ? source.getSpeed() : target.getSpeed());
+                Objects.nonNull(source.getResponseFormat()) ? source.getResponseFormat() : target.getResponseFormat());
+        mergedBuilder.speed(Objects.nonNull(source.getSpeed()) ? source.getSpeed() : target.getSpeed());
 
+        mergedBuilder.pitch(Objects.nonNull(source.getPitch()) ? source.getPitch() : target.getPitch());
+        mergedBuilder.volume(Objects.nonNull(source.getVolume()) ? source.getVolume() : target.getVolume());
         return mergedBuilder.build();
     }
 

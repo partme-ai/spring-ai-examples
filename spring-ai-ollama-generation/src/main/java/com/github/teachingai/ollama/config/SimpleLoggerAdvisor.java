@@ -49,11 +49,11 @@ public class SimpleLoggerAdvisor implements CallAdvisor, StreamAdvisor {
     }
 
     private void logRequest(ChatClientRequest request) {
-        log.debug("request: {}", request);
+        log.debug("Prompt message count={}", request.prompt().getInstructions().size());
     }
 
     private void logResponse(ChatClientResponse chatClientResponse) {
-        log.debug("response: {}", chatClientResponse);
+        log.debug("Chat response received");
     }
 
 }

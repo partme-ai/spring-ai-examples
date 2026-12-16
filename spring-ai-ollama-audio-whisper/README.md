@@ -1,3 +1,18 @@
+# spring-ai-ollama-audio-whisper
+
+使用已安装的 `whisper-cli`。设置 `WHISPER_MODEL` 为本地模型文件，执行 `curl -F file=@speech.wav http://127.0.0.1:8080/v1/audio/transcriptions`，验证返回的 `text`。支持 10 MiB 以内 WAV。
+
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
+
+```bash
+mvn -pl spring-ai-ollama-audio-whisper -am package
+java -jar spring-ai-ollama-audio-whisper/target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
+```
+
+## 背景资料
+
+下文保留早期教程与独立 API 示例，当前应用的启动命令、模型和接口以上方说明为准。
+
 ## spring-ai-ollama-voice-whisper
 
 ### 项目介绍

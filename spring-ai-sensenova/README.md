@@ -1,30 +1,14 @@
-## spring-ai-sensenova
+# spring-ai-sensenova
 
-> 演示 **Spring AI** 与 **商汤 SenseNova（日日新）** 大模型的集成。版本由父 POM 管理（Spring AI 1.1.x）。
+使用 `spring-ai-starter-model-openai`。需要指定可用的 OpenAI 兼容网关和模型，默认 localhost:8000 仅为示例地址。
 
-## 官方文档对应
+配置变量包括 `SENSENOVA_API_KEY`、`SENSENOVA_BASE_URL`、`SENSENOVA_MODEL`、`SENSENOVA_EMBED_MODEL`。请按服务实际能力设置嵌入模型。
 
-- [Spring AI Reference — Introduction](https://docs.spring.io/spring-ai/reference/index.html)
-- [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
-- [AI Model providers](https://docs.spring.io/spring-ai/reference/api/index.html)
+应用入口包括 `/v1/chat/completions`、`/v1/embedding`、`/v1/generate`、`/v1/prompt`。
 
-## 先决条件
-
-- JDK 17+、Maven 3.6+
-- 商汤开放平台 API Key（见 `application.properties` 配置项说明）
-
-## 依赖要点
-
-- 以本模块 `pom.xml` 中 `spring-ai-starter-*` / 厂商适配依赖为准。
-
-## 运行
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
 ```bash
-cd spring-ai-sensenova
-mvn spring-boot:run
+mvn -pl spring-ai-sensenova -am package
+java -jar spring-ai-sensenova/target/spring-ai-sensenova-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
-## 故障排除
-
-- 鉴权失败：核对 Key、环境变量与 endpoint。
-- 模型不可用：在控制台确认模型名称与开通状态。

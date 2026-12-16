@@ -1,3 +1,18 @@
+# spring-ai-ollama-generation
+
+`POST /ai/generate` 传 `{"message":"hello"}`，也可使用 `GET /ai/generateStream?message=hello` 或 `GET /ai/reread?message=hello`。
+
+在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
+
+```bash
+mvn -pl spring-ai-ollama-generation -am package
+java -jar spring-ai-ollama-generation/target/spring-ai-ollama-generation-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
+```
+
+## 背景资料
+
+下文保留早期教程与独立 API 示例，当前应用的启动命令、模型和接口以上方说明为准。
+
 # Spring AI 入门实践：Spring AI 文本生成（Text Generation API）
 
 > 基于 [Spring Boot 3.x](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `文本生成` 功能示例。
@@ -264,7 +279,7 @@ dependencies {
 
 `spring.ai.ollama.chat.options` 前缀的属性，可让您配置 Ollama Chat 客户端的连接。
 
-这些`options` 属性基于 [Ollama 有效参数和值](https://github.com/jmorganca/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values "Ollama 有效参数和值") 以及 [Ollama 类型](link:https://github.com/jmorganca/ollama/blob/main/api/types.go "Ollama 类型")。默认值基于：[Ollama type defaults](https://github.com/ollama/ollama/blob/b538dc3858014f94b099730a592751a5454cab0a/api/types.go#L364 "Ollama type defaults")。
+这些`options` 属性基于 [Ollama 有效参数和值](https://github.com/jmorganca/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values "Ollama 有效参数和值") 以及 [Ollama 类型](https://github.com/ollama/ollama/blob/main/api/types.go "Ollama 类型")。默认值基于：[Ollama type defaults](https://github.com/ollama/ollama/blob/b538dc3858014f94b099730a592751a5454cab0a/api/types.go#L364 "Ollama type defaults")。
 
 
 | 属性  | 描述 | 默认值  |
@@ -415,7 +430,7 @@ Flux<ChatResponse> response = chatModel.stream(
 
 以下类图说明了 `OllamaApi` 聊天接口和构建块：
 
-![](/ollama_chat_api.png)
+![](ollama_chat_api.png)
 
 以下是如何以编程方式使用 api 的简单片段：
 

@@ -239,11 +239,11 @@ public class UnifiedTtsAudioApi {
 
             private AudioResponseFormat responseFormat = AudioResponseFormat.MP3;
 
-            private Float speed;
+            private Float speed = 1.0F;
 
-            private Float pitch;
+            private Float pitch = 1.0F;
 
-            private Float volume;
+            private Float volume = 1.0F;
 
             public Builder model(TtsModel model) {
                 this.model = model;

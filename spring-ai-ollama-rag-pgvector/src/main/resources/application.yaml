@@ -4,7 +4,7 @@ springdoc:
     enabled: true
     path: /v3/api-docs
   packages-to-scan:
-    - io.ddd4j.edu.third.web.mvc
+    - com.github.partmeai
   swagger-ui:
     path: /swagger-ui.html
     tags-sorter: alpha
@@ -15,13 +15,14 @@ knife4j:
 ############## Spring AI 配置 ##############
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: postgres
+    url: ${PGVECTOR_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${PGVECTOR_USER:postgres}
+    password: ${PGVECTOR_PASSWORD:}
   ai:
     vectorstore:
       pgvector:
-      index-type: HNSW
-      distance-type: COSINE_DISTANCE
-      dimensions: 1536
-      max-document-batch-size: 10000 # Optional: Maximum number of documents per batch
+        initialize-schema: ${PGVECTOR_INITIALIZE_SCHEMA:false}
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: ${PGVECTOR_DIMENSIONS:1024}
+        max-document-batch-size: 100

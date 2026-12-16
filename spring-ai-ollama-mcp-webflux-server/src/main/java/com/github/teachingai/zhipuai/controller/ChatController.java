@@ -1,4 +1,4 @@
-package com.github.partmeai.zhipuai.controller;
+package com.github.partmeai.ollama.mcp.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MCP WebMVC Server 示例：通过 {@link ChatModel} 调用智谱对话。
+ * MCP WebMVC Server 示例：通过 {@link ChatModel} 调用Ollama对话。
  */
 @RestController
 public class ChatController {
@@ -38,8 +38,8 @@ public class ChatController {
     @GetMapping("/v1/prompt")
     public List<Generation> prompt(
             @RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
-        PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
-        Prompt prompt = promptTemplate.create(Map.of("adjective", "funny", "topic", "cats"));
+        PromptTemplate promptTemplate = new PromptTemplate("{message}");
+        Prompt prompt = promptTemplate.create(Map.of("message", message));
         return chatModel.call(prompt).getResults();
     }
 

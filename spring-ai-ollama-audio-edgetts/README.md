@@ -1,6 +1,6 @@
 ## spring-ai-ollama-audio-edgetts
 
-> 基于 [Spring Boot 3.x](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 [Edge-TTS](https://github.com/rany2/edge-tts) 的 Text-To-Speech (TTS) 功能示例。
+> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 和 [Edge-TTS](https://github.com/rany2/edge-tts) 的 Text-To-Speech (TTS) 功能示例。
 
 **官方文档对应：** [Spring AI Reference](https://docs.spring.io/spring-ai/reference/index.html) · [Audio — Speech](https://docs.spring.io/spring-ai/reference/api/audio/speech.html) · [ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) · [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
 
