@@ -47,7 +47,8 @@ public class ChatController {
     @PostMapping("/v1/chat/completions")
     public Flux<ChatResponse> chatCompletions(@RequestBody ApiRequest.ChatCompletionRequest chatRequest) {
 
-        OllamaChatOptions.Builder optBuilder = OllamaChatOptions.builder();
+        // 从应用配置复制选项，防止未传 model 时被 Ollama 构建器默认的 mistral 覆盖。
+        OllamaChatOptions.Builder optBuilder = chatModel.getOptions().mutate();
         if (StringUtils.hasText(chatRequest.model())) {
             optBuilder.model(chatRequest.model());
         }

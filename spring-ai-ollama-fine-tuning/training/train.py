@@ -54,6 +54,7 @@ def train(args):
         model.eval()
         return sum(model(**sample).loss.item() for sample in samples) / len(samples)
 
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     before = mean_loss()
     model.train()
     optimizer = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=0.001)
@@ -77,6 +78,7 @@ def train(args):
             export_smollm(merged, examples)
         else:
             (merged / "Modelfile").write_text("FROM .\nPARAMETER temperature 0\n", encoding="utf-8")
+    return {"loss_before": before, "loss_after": after, "trainable": trainable, "steps": args.steps}
 
 
 def export_smollm(merged, examples):

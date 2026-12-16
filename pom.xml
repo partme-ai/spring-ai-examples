@@ -143,6 +143,7 @@
         <module>spring-ai-watsonxai</module>
         <module>spring-ai-zhipuai</module>
         <module>spring-ai-project-hotel-recommend</module>
+        <module>spring-ai-project-customer-service</module>
         <module>spring-ai-azure-openai</module>
         <module>spring-ai-huggingface</module>
         <module>spring-ai-minimax</module>

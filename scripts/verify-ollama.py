@@ -104,9 +104,36 @@ def exercise(part):
         model = os.environ.get("OLLAMA_TUNED_MODEL", "spring-ai-orchid:demo")
         with runtime.application("ollama-fine-tuning", **{"spring.ai.ollama.chat.options.model": model,
                                                         "spring.ai.ollama.chat.options.temperature": 0}) as base:
-            url = base + "/v1/generate?" + urlencode({"message": "Which floor is the Orchid meeting room on?"})
-            if "17" not in request(url)["generation"]:
-                raise AssertionError("未命中 rooms.jsonl 样例")
+            question = "Which floor is the Orchid meeting room on?"
+            query = "?" + urlencode({"message": question})
+            answer = request(base + "/v1/generate" + query)["generation"]
+            prompt = request(base + "/v1/prompt" + query)[0]["output"]["text"]
+            if answer.strip() != "Floor 17." or prompt.strip() != "Floor 17.":
+                raise AssertionError("生成或提示模板未命中 rooms.jsonl 的完整答案")
+
+            def stream(messages):
+                body = json.dumps({"temperature": 0, "messages": messages}).encode()
+                req = Request(base + "/v1/chat/completions", body, {
+                    "Content-Type": "application/json", "Accept": "text/event-stream"})
+                with urlopen(req, timeout=150) as response:
+                    if response.headers.get_content_type() != "text/event-stream":
+                        raise AssertionError("接口未返回事件流")
+                    frames = [json.loads(line[5:]) for line in response if line.startswith(b"data:")]
+                if not frames or any(frame["metadata"]["model"] != model for frame in frames):
+                    raise AssertionError("流式响应未使用配置的微调模型")
+                if frames[-1]["result"]["metadata"]["finishReason"] != "stop":
+                    raise AssertionError("对话没有正常结束")
+                return "".join(frame["result"]["output"]["text"] or "" for frame in frames).strip()
+
+            if stream([{"role": "user", "content": question}]) != "Floor 17.":
+                raise AssertionError("流式回答与训练样例不符")
+            # 单轮训练没有覆盖指代消解。保留独立探针，区分语义和接口验证结果。
+            followup = stream([{"role": "user", "content": "I need the Orchid meeting room."},
+                               {"role": "assistant", "content": "What would you like to know?"},
+                               {"role": "user", "content": "Which floor is it on?"}])
+            if not followup:
+                raise AssertionError("多轮回复为空")
+            print("Orchid follow-up", {"answer": followup, "correct": followup == "Floor 17."})
     if part == "prometheus":
         with runtime.application("ollama-observation-prometheus", share_management=True, **settings) as base:
             request(base + "/v1/generate?message=hello")
