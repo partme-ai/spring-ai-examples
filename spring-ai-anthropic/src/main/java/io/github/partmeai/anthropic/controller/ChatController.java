@@ -51,15 +51,15 @@ public class ChatController {
         try {
             String response = chatModel.call(message);
             return Map.of(
-                "success", true,
-                "generation", response,
-                "message", "Generated successfully"
+                    "success", true,
+                    "generation", response,
+                    "message", "Generated successfully"
             );
         } catch (Exception e) {
             return Map.of(
-                "success", false,
-                "error", e.getMessage(),
-                "message", "Generation failed"
+                    "success", false,
+                    "error", e.getMessage(),
+                    "message", "Generation failed"
             );
         }
     }

@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 
 /**
@@ -47,7 +46,7 @@ public class EvaluationAssistantController {
      * 学校综合评价提示词资源。
      */
     private final Resource evaluationSystemBySchoolResource = new ClassPathResource("prompts/evaluation/evaluation_system_by_school.st");
-    
+
     /**
      * 执行对话或文本生成的 Spring AI 模型。
      */
@@ -65,7 +64,7 @@ public class EvaluationAssistantController {
      */
     @Autowired
     public EvaluationAssistantController(OllamaChatModel chatModel,
-            @Value("${OLLAMA_CHAT_MODEL:qwen3:8b}") String model) {
+                                         @Value("${OLLAMA_CHAT_MODEL:qwen3:8b}") String model) {
         this.model = model;
         this.chatModel = chatModel;
     }
@@ -87,7 +86,7 @@ public class EvaluationAssistantController {
             // 2. 用户提示词
             UserMessage userMessage = new UserMessage(message);
 
-            List<Message> messages  = List.of(systemMessage, userMessage);
+            List<Message> messages = List.of(systemMessage, userMessage);
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
@@ -101,7 +100,7 @@ public class EvaluationAssistantController {
             throw new RuntimeException(e);
         }
     }
-    
+
     /**
      * 家长寄语生成
      *
@@ -119,7 +118,7 @@ public class EvaluationAssistantController {
             // 2. 用户提示词
             UserMessage userMessage = new UserMessage(message);
 
-            List<Message> messages  = List.of(systemMessage, userMessage);
+            List<Message> messages = List.of(systemMessage, userMessage);
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
@@ -151,7 +150,7 @@ public class EvaluationAssistantController {
             // 2. 用户提示词
             UserMessage userMessage = new UserMessage(message);
 
-            List<Message> messages  = List.of(systemMessage, userMessage);
+            List<Message> messages = List.of(systemMessage, userMessage);
 
             // 3. 提示词对象
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()

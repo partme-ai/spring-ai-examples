@@ -60,7 +60,7 @@ public class EdgeTtsRateLimit implements RateLimit {
      * @param tokensReset       token 配额重置时间
      */
     public EdgeTtsRateLimit(Long requestsLimit, Long requestsRemaining, Duration requestsReset, Long tokensLimit,
-                           Long tokensRemaining, Duration tokensReset) {
+                            Long tokensRemaining, Duration tokensReset) {
 
         this.requestsLimit = requestsLimit;
         this.requestsRemaining = requestsRemaining;

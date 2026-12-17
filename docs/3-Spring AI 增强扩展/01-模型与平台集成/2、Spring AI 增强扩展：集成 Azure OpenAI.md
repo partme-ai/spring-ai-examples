@@ -2,12 +2,14 @@
 
 ## 一、项目概述
 
-Azure OpenAI 是 Microsoft Azure 提供的一项服务，让开发者可以在 Azure 企业级环境中使用 OpenAI 的强大模型。Spring AI 提供了对 Azure OpenAI 的完整集成支持，使得开发者可以在 Spring 应用中轻松使用 Azure OpenAI 的各种功能，包括文本生成、嵌入、图像生成等。
+Azure OpenAI 是 Microsoft Azure 提供的一项服务，让开发者可以在 Azure 企业级环境中使用 OpenAI 的强大模型。这里我们使用
+Spring AI 调用 Azure OpenAI 的兼容接口，完成文本生成和嵌入计算。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-azure-openai
-**本地路径**：`spring-ai-azure-openai/`
+
+**本地路径**：[`spring-ai-azure-openai/`](../../../spring-ai-azure-openai/)
 
 ### 1.2 核心功能
 
@@ -20,11 +22,15 @@ Azure OpenAI 是 Microsoft Azure 提供的一项服务，让开发者可以在 A
 
 ## 二、技术栈
 
-确保已安装：
-- JDK 17+
-- Maven 3.8+
-- IntelliJ IDEA 或 Eclipse
-- Azure 订阅（已开通 Azure OpenAI 服务）
+| 技术栈                         | 版本  | 说明                                      |
+|--------------------------------|-------|-------------------------------------------|
+| Java                           | 17+   | 编程语言                                  |
+| Spring Boot                    | 4.2.0 | 应用框架                                  |
+| Spring AI                      | 2.1.0 | AI 集成框架                               |
+| Maven                          | 3.8+  | 项目构建和依赖管理                        |
+| IDE                            | -     | IntelliJ IDEA 或 Eclipse                  |
+| spring-ai-starter-model-openai | 2.1.0 | 接入 Azure OpenAI                         |
+| Azure OpenAI                   | -     | 需要已开通 Azure OpenAI 服务的 Azure 订阅 |
 
 ## 三、核心架构
 
@@ -34,22 +40,22 @@ Azure OpenAI Service 提供了与 OpenAI API 兼容的 REST API，同时带来�
 
 ### 3.2 可用模型对比
 
-| 模型类别 | 模型名称 | 特点 | 适用场景 |
-|---------|---------|------|---------|
-| 对话模型 | GPT-4 Turbo | 最新、最强大 | 复杂推理、长文档 |
-| 对话模型 | GPT-4 | 高质量输出 | 企业应用 |
-| 对话模型 | GPT-3.5 Turbo | 平衡性能与成本 | 通用对话 |
-| 嵌入模型 | text-embedding-3 | 高质量嵌入 | RAG、语义搜索 |
-| 图像模型 | DALL-E 3 | 图像生成 | 创意内容 |
+| 模型类别 | 模型名称         | 特点           | 适用场景         |
+|----------|------------------|----------------|------------------|
+| 对话模型 | GPT-4 Turbo      | 最新、最强大   | 复杂推理、长文档 |
+| 对话模型 | GPT-4            | 高质量输出     | 企业应用         |
+| 对话模型 | GPT-3.5 Turbo    | 平衡性能与成本 | 通用对话         |
+| 嵌入模型 | text-embedding-3 | 高质量嵌入     | RAG、语义搜索    |
+| 图像模型 | DALL-E 3         | 图像生成       | 创意内容         |
 
 ### 3.3 核心特性
 
-| 特性 | 说明 |
-|------|------|
+| 特性     | 说明                                   |
+|----------|----------------------------------------|
 | 企业安全 | Azure Active Directory、VNet、私有端点 |
-| 内容过滤 | 内置内容安全检测 |
-| 监控告警 | Azure Monitor 集成 |
-| 容量规划 | 可配置的配额和限制 |
+| 内容过滤 | 内置内容安全检测                       |
+| 监控告警 | Azure Monitor 集成                     |
+| 容量规划 | 可配置的配额和限制                     |
 
 ### 3.4 项目结构
 
@@ -57,20 +63,21 @@ Azure OpenAI Service 提供了与 OpenAI API 兼容的 REST API，同时带来�
 spring-ai-azure-openai/
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── io/
-│   │   │       └── github/
-│   │   │           └── partmeai/
-│   │   │               └── azureopenai/
-│   │   │                   ├── SpringAiAzureOpenAiApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   ├── ChatController.java
-│   │   │                   │   └── EmbeddingController.java
-│   │   │                   └── service/
-│   │   │                       └── ChatService.java
+│   │   ├── java/io/github/partmeai/azure/openai/
+│   │   │   ├── SpringAiAzureOpenaiApplication.java
+│   │   │   ├── controller/
+│   │   │   │   ├── ChatController.java
+│   │   │   │   └── EmbeddingController.java
+│   │   │   ├── functions/
+│   │   │   │   ├── FunctionConfig.java
+│   │   │   │   ├── GetWeatherFunction.java
+│   │   │   │   └── PconlineRegionFunction.java
+│   │   │   └── router/
+│   │   │       └── RouterFunctionConfig.java
 │   │   └── resources/
-│   │       └── application.yml
-│   └── test/
+│   │       └── application.properties
+│   └── test/java/io/github/partmeai/azure/openai/
+│       └── SpringAiAzureOpenaiApplicationTests.java
 └── pom.xml
 ```
 
@@ -80,132 +87,38 @@ spring-ai-azure-openai/
 
 1. **登录 Azure 门户**：https://portal.azure.com/
 2. **创建 OpenAI 资源**：
-   - 选择区域（推荐 East US、West Europe 等）
-   - 创建资源名称
-   - 选择定价层
+    - 选择区域（推荐 East US、West Europe 等）
+    - 创建资源名称
+    - 选择定价层
 3. **部署模型**：
-   - 在 Azure OpenAI Studio 中部署需要的模型
-   - 记录部署名称（deployment name）
+    - 在 Azure OpenAI Studio 中部署需要的模型
+    - 记录部署名称（deployment name）
 4. **获取凭证**：
-   - 获取 API 密钥和端点 URL
+    - 获取 API 密钥和端点 URL
 
 ### 4.2 Maven 依赖
 
+项目使用 Spring Boot 4.2.0 和 Spring AI 2.1.0，版本由父工程统一管理。下面是 `spring-ai-azure-openai/pom.xml` 中的依赖。
+
 ```xml
 <dependencies>
-    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-    <!-- For Chat Completion & Embedding -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-azure-openai</artifactId>
-        <exclusions>
-            <exclusion>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-logging</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
-    <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -221,10 +134,9 @@ spring-ai-azure-openai/
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -236,54 +148,53 @@ spring-ai-azure-openai/
         <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-typesense</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-openai</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-azure-openai
-  
-  ai:
-    azure:
-      openai:
-        api-key: ${AZURE_OPENAI_API_KEY:your-api-key}
-        endpoint: ${AZURE_OPENAI_ENDPOINT:https://your-resource.openai.azure.com}
-        chat:
-          enabled: true
-          deployment-name: gpt-35-turbo
-          options:
-            temperature: 0.7
-        embedding:
-          enabled: true
-          deployment-name: text-embedding-ada-002
+在 `src/main/resources/application.properties` 中配置模型。
 
-server:
-  port: 8080
+```properties
+spring.ai.openai.api-key=${AZURE_OPENAI_API_KEY:}
+spring.ai.openai.base-url=${AZURE_OPENAI_BASE_URL:http://localhost:8000/v1}
+spring.ai.openai.chat.options.model=${AZURE_OPENAI_MODEL:default}
+spring.ai.openai.embedding.options.model=${AZURE_OPENAI_EMBED_MODEL:default}
 ```
+
+这里用 OpenAI Starter 访问 Azure 的兼容接口。`AZURE_OPENAI_BASE_URL` 要填完整的兼容基地址，`AZURE_OPENAI_MODEL` 和
+`AZURE_OPENAI_EMBED_MODEL` 分别填对话和嵌入的部署名。配置里的 `localhost:8000/v1` 和 `default` 是占位值，运行前要换成自己的地址和部署名。
 
 ### 4.4 对话服务
 
+项目里的 `ChatController` 和 `EmbeddingController` 分别调用 `ChatModel` 和 `EmbeddingModel`。下面我们用 `ChatClient`
+把对话和嵌入封装到一个服务中，第 4.4、4.5 节是扩展示例。直接运行项目可以跳到第 4.7 节。
+
 ```java
-package io.github.partmeai.azureopenai.service;
+package io.github.partmeai.azure.openai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -295,51 +206,51 @@ import java.util.Map;
 
 @Service
 public class ChatService {
-    
+
     private final ChatClient chatClient;
     private final EmbeddingModel embeddingModel;
-    
+
     public ChatService(ChatClient chatClient, EmbeddingModel embeddingModel) {
         this.chatClient = chatClient;
         this.embeddingModel = embeddingModel;
     }
-    
+
     public Map<String, Object> chat(String message) {
         String response = chatClient.prompt()
                 .user(message)
                 .call()
                 .content();
-        
+
         return Map.of(
                 "message", message,
                 "response", response
         );
     }
-    
+
     public Map<String, Object> chatWithSystemPrompt(String systemPrompt, String userMessage) {
         String response = chatClient.prompt()
                 .system(systemPrompt)
                 .user(userMessage)
                 .call()
                 .content();
-        
+
         return Map.of(
                 "systemPrompt", systemPrompt,
                 "message", userMessage,
                 "response", response
         );
     }
-    
+
     public Map<String, Object> embed(String text) {
         float[] embedding = embeddingModel.embed(text);
-        
+
         return Map.of(
                 "text", text,
                 "dimension", embedding.length,
                 "embedding", embedding
         );
     }
-    
+
     public Flux<String> streamingChat(String message) {
         return chatClient.prompt()
                 .user(message)
@@ -352,9 +263,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package io.github.partmeai.azureopenai.controller;
+package io.github.partmeai.azure.openai.controller;
 
-import io.github.partmeai.azureopenai.service.ChatService;
+import io.github.partmeai.azure.openai.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -362,33 +273,33 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-public class ChatController {
-    
+public class ChatExtensionController {
+
     private final ChatService chatService;
-    
-    public ChatController(ChatService chatService) {
+
+    public ChatExtensionController(ChatService chatService) {
         this.chatService = chatService;
     }
-    
+
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody Map<String, String> request) {
         String message = request.get("message");
         return chatService.chat(message);
     }
-    
+
     @PostMapping("/chat/system")
     public Map<String, Object> chatWithSystemPrompt(@RequestBody Map<String, String> request) {
         String systemPrompt = request.getOrDefault("systemPrompt", "你是一个有帮助的助手。");
         String message = request.get("message");
         return chatService.chatWithSystemPrompt(systemPrompt, message);
     }
-    
+
     @PostMapping("/embed")
     public Map<String, Object> embed(@RequestBody Map<String, String> request) {
         String text = request.get("text");
         return chatService.embed(text);
     }
-    
+
     @GetMapping(value = "/chat/stream", produces = "text/event-stream")
     public Flux<String> streamingChat(@RequestParam String message) {
         return chatService.streamingChat(message);
@@ -399,16 +310,24 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package io.github.partmeai.azureopenai;
+package io.github.partmeai.azure.openai;
 
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class SpringAiAzureOpenAiApplication {
-    
+public class SpringAiAzureOpenaiApplication {
+
     public static void main(String[] args) {
-        SpringApplication.run(SpringAiAzureOpenAiApplication.class, args);
+        SpringApplication.run(SpringAiAzureOpenaiApplication.class, args);
+    }
+
+    @Bean
+    ChatClient chatClient(ChatModel chatModel) {
+        return ChatClient.builder(chatModel).build();
     }
 }
 ```
@@ -419,7 +338,11 @@ public class SpringAiAzureOpenAiApplication {
 
 ```bash
 export AZURE_OPENAI_API_KEY=your-api-key
-export AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
+export AZURE_OPENAI_BASE_URL=https://your-gateway.example/v1
+export AZURE_OPENAI_MODEL=your-chat-deployment
+export AZURE_OPENAI_EMBED_MODEL=your-embedding-deployment
+# 在仓库根目录执行
+mvn -pl spring-ai-common -am install -DskipTests
 cd spring-ai-azure-openai
 mvn spring-boot:run
 ```
@@ -427,22 +350,33 @@ mvn spring-boot:run
 #### 4.7.2 部署到 Azure App Service
 
 ```bash
-mvn clean package -DskipTests
-az webapp deploy --name your-app-name --resource-group your-rg --target-path target/spring-ai-azure-openai-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-azure-openai -am package
+az webapp deploy --name your-app-name --resource-group your-rg --type jar --src-path spring-ai-azure-openai/target/spring-ai-azure-openai-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
 
 ### 5.1 API 接口说明
 
+先测试项目自带的对话和嵌入接口。`/ai/generate` 成功时返回 `success` 和 `generation`，`/v1/embedding` 返回 `embeddings`
+。还有一个使用 `ChatClient` 的 `GET /ask`，参数名是 `question`。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+curl -fsS -G 'http://localhost:8080/v1/embedding' --data-urlencode 'message=春天来了'
+```
+
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单对话 | POST | `/api/chat` | 简单的单次对话 |
+下面的 `/api` 接口和客户端示例配合前面手写的 `ChatExtensionController` 使用。
+
+| 接口         | 方法 | 路径               | 说明             |
+|--------------|------|--------------------|------------------|
+| 简单对话     | POST | `/api/chat`        | 简单的单次对话   |
 | 系统提示对话 | POST | `/api/chat/system` | 带系统提示的对话 |
-| 文本嵌入 | POST | `/api/embed` | 生成文本嵌入向量 |
-| 流式响应 | GET | `/api/chat/stream` | 流式输出响应 |
+| 文本嵌入     | POST | `/api/embed`       | 生成文本嵌入向量 |
+| 流式响应     | GET  | `/api/chat/stream` | 流式输出响应     |
 
 #### 5.1.2 接口使用示例
 
@@ -476,7 +410,7 @@ curl -X POST http://localhost:8080/api/embed \
 ##### 流式响应
 
 ```bash
-curl -N "http://localhost:8080/api/chat/stream?message=详细解释什么是人工智能"
+curl -N -G "http://localhost:8080/api/chat/stream" --data-urlencode "message=详细解释什么是人工智能"
 ```
 
 ### 5.2 Python 客户端
@@ -487,21 +421,21 @@ import requests
 class AzureOpenAIClient:
     def __init__(self, base_url="http://localhost:8080"):
         self.base_url = base_url
-    
+
     def chat(self, message):
         response = requests.post(
             f"{self.base_url}/api/chat",
             json={"message": message}
         )
         return response.json()
-    
+
     def chat_with_system(self, system_prompt, message):
         response = requests.post(
             f"{self.base_url}/api/chat/system",
             json={"systemPrompt": system_prompt, "message": message}
         )
         return response.json()
-    
+
     def embed(self, text):
         response = requests.post(
             f"{self.base_url}/api/embed",
@@ -593,12 +527,23 @@ public class AzureOpenAIClient {
 
 ```bash
 export AZURE_OPENAI_API_KEY=your-api-key
-export AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
-cd spring-ai-azure-openai
-mvn spring-boot:run
+export AZURE_OPENAI_BASE_URL=https://your-gateway.example/v1
+export AZURE_OPENAI_MODEL=your-chat-deployment
+export AZURE_OPENAI_EMBED_MODEL=your-embedding-deployment
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-azure-openai -am package
+java -jar spring-ai-azure-openai/target/spring-ai-azure-openai-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ### 6.2 简单测试
+
+只运行项目时，先调用已有接口。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+```
+
+添加了扩展控制器后，还可以这样测试。
 
 ```bash
 curl -X POST http://localhost:8080/api/chat \
@@ -608,32 +553,34 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 6.3 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Azure OpenAI 官方文档](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/) 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
+> ⚠️
+> 注：性能基准数据待补充。如需性能数据，请参考 [Azure OpenAI 官方文档](https://learn.microsoft.com/en-us/azure/cognitive-services/openai/)
+> 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
 
 ## 七、最佳实践
 
 1. **模型部署选择**：
-   - 通用任务：gpt-35-turbo
-   - 复杂任务：gpt-4
-   - 成本优化：gpt-35-turbo-instruct
+    - 通用任务：gpt-35-turbo
+    - 复杂任务：gpt-4
+    - 成本优化：gpt-35-turbo-instruct
 
 2. **安全配置**：
-   - 使用 Azure Active Directory 认证
-   - 配置 VNet 和私有端点
-   - 启用内容安全过滤
+    - 使用 Azure Active Directory 认证
+    - 配置 VNet 和私有端点
+    - 启用内容安全过滤
 
 3. **监控和运维**：
-   - 配置 Azure Monitor 告警
-   - 跟踪使用量和成本
-   - 设置合理的配额限制
+    - 配置 Azure Monitor 告警
+    - 跟踪使用量和成本
+    - 设置合理的配额限制
 
 ### 7.1 模型推荐表
 
-| 场景 | 推荐模型 |
-|------|----------|
+| 场景     | 推荐模型      |
+|----------|---------------|
 | 通用对话 | GPT-3.5 Turbo |
-| 复杂推理 | GPT-4 Turbo |
-| 企业应用 | GPT-4 |
+| 复杂推理 | GPT-4 Turbo   |
+| 企业应用 | GPT-4         |
 | 成本敏感 | GPT-3.5 Turbo |
 
 ### 7.2 认证和权限问题
@@ -668,17 +615,18 @@ curl -X POST http://localhost:8080/api/chat \
 ## 八、相关资源
 
 - Azure OpenAI 官方文档：https://learn.microsoft.com/en-us/azure/cognitive-services/openai/
-- Spring AI Azure OpenAI：https://docs.spring.io/spring-ai/reference/api/chat/azure-openai-chat.html
+- [本例的 Spring AI 依赖](../../../spring-ai-azure-openai/pom.xml)
 - Azure OpenAI Studio：https://oai.azure.com/
 - 示例模块：spring-ai-azure-openai
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../../README.md#-许可证)。
 
 ### 8.2 致谢
 
-感谢 Microsoft Azure 团队在 Azure OpenAI 服务方面的企业级创新，为生产环境 AI 应用提供了强大的安全、合规和可扩展性保障。感谢 Spring AI 团队提供的统一抽象接口，简化了 Azure OpenAI 模型的集成工作。
+感谢 Microsoft Azure 团队在 Azure OpenAI 服务方面的企业级创新，为生产环境 AI 应用提供了强大的安全、合规和可扩展性保障。感谢
+Spring AI 团队提供的统一抽象接口，简化了 Azure OpenAI 模型的集成工作。
 
 ## 九、扩展场景
 
@@ -692,38 +640,38 @@ curl -X POST http://localhost:8080/api/chat \
 
 - **业务场景**：大型企业 7×24 小时客户服务，处理客户咨询、技术支持、售后问题
 - **性能指标**：
-  - 平均响应时间：600-1500ms
-  - 并发支持：200+ 请求/秒（企业级）
-  - 问答准确率：90-96%
-  - 系统可用性：99.9%
+    - 平均响应时间：600-1500ms
+    - 并发支持：200+ 请求/秒（企业级）
+    - 问答准确率：90-96%
+    - 系统可用性：99.9%
 - **技术方案**：
-  - 使用 GPT-4 模型确保服务质量
-  - Azure VNet 确保数据安全隔离
-  - 结合 Azure Cosmos DB 实现对话历史存储
-  - Azure Monitor 实时监控服务质量
+    - 使用 GPT-4 模型确保服务质量
+    - Azure VNet 确保数据安全隔离
+    - 结合 Azure Cosmos DB 实现对话历史存储
+    - Azure Monitor 实时监控服务质量
 
 ### 9.2 企业文档分析与摘要
 
 - **业务场景**：企业合同、报告、技术文档的智能分析和摘要
 - **性能指标**：
-  - 文档处理速度：5000-10000 字/分钟
-  - 摘要准确率：88-94%
-  - 支持文档格式：PDF、DOCX、TXT 等
+    - 文档处理速度：5000-10000 字/分钟
+    - 摘要准确率：88-94%
+    - 支持文档格式：PDF、DOCX、TXT 等
 - **技术方案**：
-  - 使用 GPT-4 Turbo 处理长文档
-  - 结合 Azure Blob Storage 存储文档
-  - Azure AD 集成实现权限控制
-  - 流式响应提升用户体验
+    - 使用 GPT-4 Turbo 处理长文档
+    - 结合 Azure Blob Storage 存储文档
+    - Azure AD 集成实现权限控制
+    - 流式响应提升用户体验
 
 ### 9.3 企业知识库 RAG 系统
 
 - **业务场景**：企业内部知识管理和智能问答系统
 - **性能指标**：
-  - 检索准确率：92-97%
-  - 响应时间：800-1800ms
-  - 知识库容量：百万级文档
+    - 检索准确率：92-97%
+    - 响应时间：800-1800ms
+    - 知识库容量：百万级文档
 - **技术方案**：
-  - 使用 Azure AI Search 实现向量检索
-  - GPT-4 生成准确答案
-  - Azure OpenAI Embedding 生成文档向量
-  - 支持多轮对话上下文管理
+    - 使用 Azure AI Search 实现向量检索
+    - GPT-4 生成准确答案
+    - Azure OpenAI Embedding 生成文档向量
+    - 支持多轮对话上下文管理

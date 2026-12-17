@@ -15,14 +15,14 @@
 
 **Maven模块分类**：
 
-| 分类  | 模块数量 | 说明  |
-| ------------ | ------------ | ------------ |
-| **AI模型集成** | 15个 | 集成各种AI模型提供商，包括OpenAI、Anthropic、Azure OpenAI、Ollama、智谱AI、百度千帆、华为AI等 |
-| **Ollama核心功能** | 8个 | 基于Ollama的文本生成、对话、图像识别、函数调用、Embedding、微调等核心功能 |
-| **RAG检索增强** | 15个 | 支持多种向量数据库的RAG实现，包括Chroma、Elasticsearch、MongoDB、Neo4j、Pinecone、Redis等 |
-| **语音处理** | 6个 | 支持语音识别、语音合成、语音助手等功能，集成Whisper、ChatTTS、EdgeTTS等 |
-| **监控与日志** | 2个 | 集成Prometheus监控和Langfuse日志追踪 |
-| **应用示例** | 4个 | 提供SQL查询、命名服务、Agent代理、MVP客户端/服务器等应用示例 |
+| 分类               | 模块数量 | 说明                                                                                          |
+|--------------------|----------|-----------------------------------------------------------------------------------------------|
+| **AI模型集成**     | 15个     | 集成各种AI模型提供商，包括OpenAI、Anthropic、Azure OpenAI、Ollama、智谱AI、百度千帆、华为AI等 |
+| **Ollama核心功能** | 8个      | 基于Ollama的文本生成、对话、图像识别、函数调用、Embedding、微调等核心功能                     |
+| **RAG检索增强**    | 15个     | 支持多种向量数据库的RAG实现，包括Chroma、Elasticsearch、MongoDB、Neo4j、Pinecone、Redis等     |
+| **语音处理**       | 6个      | 支持语音识别、语音合成、语音助手等功能，集成Whisper、ChatTTS、EdgeTTS等                       |
+| **监控与日志**     | 2个      | 集成Prometheus监控和Langfuse日志追踪                                                          |
+| **应用示例**       | 4个      | 提供SQL查询、命名服务、Agent代理、MVP客户端/服务器等应用示例                                  |
 
 **注意事项**：
 

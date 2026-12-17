@@ -4,13 +4,8 @@ import io.github.partmeai.ollama.api.UnifiedTtsAudioApi;
 import io.github.partmeai.ollama.util.MarkdownUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
-import org.springframework.http.ResponseEntity;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
+import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -20,11 +15,17 @@ import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.utils.AudioPlayer;
+import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 /**
  * 演示或验证语音服务的文本合成能力。
@@ -41,6 +42,17 @@ public class OllamaUnifiedTtsTest {
      * 执行对话或文本生成的 Spring AI 模型。
      */
     private OllamaChatModel chatModel;
+
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     */
+    public static void main(String[] args) {
+        OllamaUnifiedTtsTest example = new OllamaUnifiedTtsTest();
+        example.setUp();
+        example.playAudio();
+    }
 
     /**
      * 准备当前测试用例需要的依赖和测试数据。
@@ -73,17 +85,6 @@ public class OllamaUnifiedTtsTest {
         given(api.createSpeech(any())).willReturn(ResponseEntity.ok(
                 new UnifiedTtsAudioApi.SpeechResponse(true, "ok", 1L, file)));
         assertEquals(file, new UnifiedTtsAudioSpeechModel(api).call("你好"));
-    }
-
-    /**
-     * 运行本类提供的命令行演示。
-     *
-     * @param args 传给应用入口的命令行参数
-     */
-    public static void main(String[] args) {
-        OllamaUnifiedTtsTest example = new OllamaUnifiedTtsTest();
-        example.setUp();
-        example.playAudio();
     }
 
     /**
@@ -121,10 +122,10 @@ public class OllamaUnifiedTtsTest {
             try {
                 System.out.println(">>> 生成音频中...");
                 String text = MarkdownUtils.removeMarkdownTags(MarkdownUtils.convertChinesePunctuationToEnglish(resp));
-                       text = text.replace("\"", "");
-                       text = text.replace("'", "");
+                text = text.replace("\"", "");
+                text = text.replace("'", "");
                 UnifiedTtsAudioApi.SpeechResponse.AudioFile audioFile = unifiedTtsModl.call(text);
-                if(Objects.nonNull(audioFile)){
+                if (Objects.nonNull(audioFile)) {
                     System.out.println("<<< 拉取音频文件到本地...");
                     byte[] audioData = unifiedTtsAudioApi.fetchAudio(audioFile.audioUrl());
                     System.out.println("<<< 音频开始播放...");

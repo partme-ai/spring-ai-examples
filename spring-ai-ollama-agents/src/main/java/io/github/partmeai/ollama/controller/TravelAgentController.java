@@ -76,7 +76,9 @@ public class TravelAgentController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Task(String goal) {}
+    public record Task(String goal) {
+    }
+
     /**
      * 承载行程规划的草案与审阅结果。
      *
@@ -87,5 +89,6 @@ public class TravelAgentController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Plan(String draft, String reviewed) {}
+    public record Plan(String draft, String reviewed) {
+    }
 }

@@ -1,18 +1,14 @@
 package io.github.partmeai.ollama.controller;
 
 import io.github.partmeai.ollama.config.ReReadingAdvisor;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.UserMessage;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
 import java.util.Map;
@@ -88,17 +84,28 @@ public class GenerationController {
         try {
             String response = chatModel.call(message);
             return Map.of(
-                "success", true,
-                "generation", response,
-                "message", "Generated successfully"
+                    "success", true,
+                    "generation", response,
+                    "message", "Generated successfully"
             );
         } catch (Exception e) {
             return Map.of(
-                "success", false,
-                "error", e.getMessage(),
-                "message", "Generation failed"
+                    "success", false,
+                    "error", e.getMessage(),
+                    "message", "Generation failed"
             );
         }
+    }
+
+    /**
+     * 调用对话模型并流式返回生成内容。对应路径片段为 {@code /ai/generateStream}。
+     *
+     * @param message 提交给当前处理流程的消息，未传入时使用 {@code "Tell me a joke"}
+     * @return 按生成顺序发出的模型响应流
+     */
+    @GetMapping(value = "/ai/generateStream", produces = MediaType.TEXT_PLAIN_VALUE)
+    public Flux<String> generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
+        return this.chatModel.stream(message);
     }
 
     /**
@@ -111,17 +118,6 @@ public class GenerationController {
      * @since 2026-04-05
      */
     public record GenerationBody(@NotBlank String message) {
-    }
-
-    /**
-     * 调用对话模型并流式返回生成内容。对应路径片段为 {@code /ai/generateStream}。
-     *
-     * @param message 提交给当前处理流程的消息，未传入时使用 {@code "Tell me a joke"}
-     * @return 按生成顺序发出的模型响应流
-     */
-    @GetMapping(value = "/ai/generateStream", produces = MediaType.TEXT_PLAIN_VALUE)
-    public Flux<String> generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
-        return this.chatModel.stream(message);
     }
 
 }

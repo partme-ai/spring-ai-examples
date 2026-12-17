@@ -56,7 +56,7 @@ public class Ollama_Kuakua_Prompt_Test2 {
         // 系统提示消息
 
         Resource systemResource = new ClassPathResource("prompts/kuakua-prompt.st");
-        String systemPrompt =  systemResource.getContentAsString(StandardCharsets.UTF_8);
+        String systemPrompt = systemResource.getContentAsString(StandardCharsets.UTF_8);
         historyList.add(new SystemMessage(systemPrompt));
         String firstText = "今天工作很累呢～";
         System.out.println("<<< " + firstText);
@@ -70,7 +70,7 @@ public class Ollama_Kuakua_Prompt_Test2 {
                     .temperature(0.7d)
                     .lowVRAM(Boolean.TRUE)
                     .seed(ThreadLocalRandom.current().nextInt()).build()
-                );
+            );
             Flux<ChatResponse> chatResponse = chatModel.stream(prompt);
             System.out.print(">>> ");
             StringBuilder sb = new StringBuilder();

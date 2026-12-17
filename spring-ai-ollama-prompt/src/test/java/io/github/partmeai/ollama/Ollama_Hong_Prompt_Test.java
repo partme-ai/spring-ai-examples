@@ -17,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * [哄哄模拟器](https://hong.greatdk.com/)基于 AI 技术，你需要使用语言技巧和沟通能力，在限定次数内让对方原谅你，这并不容易
@@ -56,7 +55,7 @@ public class Ollama_Hong_Prompt_Test {
         List<Message> historyList = new ArrayList<>();
         // 系统提示消息
         Resource systemResource = new ClassPathResource("prompts/hong-prompt.st");
-        String systemPrompt =  systemResource.getContentAsString(StandardCharsets.UTF_8);
+        String systemPrompt = systemResource.getContentAsString(StandardCharsets.UTF_8);
         historyList.add(new SystemMessage(systemPrompt));
         historyList.add(new UserMessage("因为玩游戏，惹女朋友生气了"));
         // 生成对话
@@ -66,7 +65,7 @@ public class Ollama_Hong_Prompt_Test {
             Flux<ChatResponse> flux = chatModel.stream(prompt);
             System.out.print(">>> ");
             flux.doFinally(e -> {
-               // System.out.println();
+                // System.out.println();
             }).toStream().forEach(res -> {
                 historyList.add(res.getResult().getOutput());
                 String resp = res.getResult().getOutput().getText();

@@ -46,7 +46,7 @@ public class CodeGenerateController {
      * @param reasoner  推理请求使用的模型名称
      */
     public CodeGenerateController(DeepSeekChatModel chatModel,
-            @Value("${DEEPSEEK_REASONER_MODEL:deepseek-v4-pro}") String reasoner) {
+                                  @Value("${DEEPSEEK_REASONER_MODEL:deepseek-v4-pro}") String reasoner) {
         this.reasoner = reasoner;
         this.chatModel = chatModel;
     }

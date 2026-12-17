@@ -45,10 +45,10 @@ public class OllamaEmbeddingTest4 {
         VectorStore vectorStore = SimpleVectorStore.builder(embeddingModel).build();
         // 将嵌入存储在 VectorStore
         vectorStore.add(List.of(
-            new Document("床前明月光，疑是地上霜。举头望明月，低头思故乡。"),
-            new Document("李白乘舟将欲行，忽闻岸上踏歌声。桃花潭水深千尺，不及汪伦送我情。"),
-            new Document("日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。"),
-            new Document("独在异乡为异客，每逢佳节倍思亲。遥知兄弟登高处，遍插茱萸少一人。")
+                new Document("床前明月光，疑是地上霜。举头望明月，低头思故乡。"),
+                new Document("李白乘舟将欲行，忽闻岸上踏歌声。桃花潭水深千尺，不及汪伦送我情。"),
+                new Document("日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。"),
+                new Document("独在异乡为异客，每逢佳节倍思亲。遥知兄弟登高处，遍插茱萸少一人。")
         ));
         /*
          * 2、简单的相似度搜索
@@ -63,11 +63,11 @@ public class OllamaEmbeddingTest4 {
             System.out.print("Embedding Query: " + embeddingModel.embed(query));
             // Retrieve embeddings
             SearchRequest request = SearchRequest.builder().query(query).topK(4).similarityThreshold(0.4d).build();
-            List<Document> similarDocuments  = vectorStore.similaritySearch(request);
+            List<Document> similarDocuments = vectorStore.similaritySearch(request);
             System.out.println("查询结果: ");
-            for (Document document : similarDocuments ) {
+            for (Document document : similarDocuments) {
                 document.getMetadata().put("similarity", document.getMetadata().get("similarity"));
-                System.out.println( JSONObject.of( "id", document.getId(), "content", document.getText(),"metadata", document.getMetadata(), "embedding", document.getScore()));
+                System.out.println(JSONObject.of("id", document.getId(), "content", document.getText(), "metadata", document.getMetadata(), "embedding", document.getScore()));
             }
         }
     }

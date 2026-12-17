@@ -1,6 +1,8 @@
 # spring-ai-ollama-ocr-glm
 
-> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `GLM-OCR` OCR 功能示例。
+>
+基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/)
+的 `GLM-OCR` OCR 功能示例。
 
 > 通过 Ollama 运行 GLM-OCR 模型，实现本地化的高精度文档 OCR 识别能力。
 
@@ -66,12 +68,12 @@ POST /v1/ocr/chart
 
 ## Prompt 说明
 
-| 任务类型 | Prompt |
-|---------|--------|
-| 文本识别 | `Text Recognition:` |
-| 表格识别 | `Table Recognition:` |
-| 公式识别 | `Formula Recognition:` |
-| 图表识别 | `Chart Recognition:` |
+| 任务类型     | Prompt                        |
+|--------------|-------------------------------|
+| 文本识别     | `Text Recognition:`           |
+| 表格识别     | `Table Recognition:`          |
+| 公式识别     | `Formula Recognition:`        |
+| 图表识别     | `Chart Recognition:`          |
 | 关键信息提取 | `Key Information Extraction:` |
 
 ## 使用示例
@@ -120,5 +122,6 @@ http://localhost:8080/swagger-ui.html
 
 ## 参考资源
 
-- **GLM-OCR 文档**：[31　GLM-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/31、Spring%20AI%20增强扩展：GLM-OCR%20本地部署与集成.md)
+- **GLM-OCR
+  文档**：[31　GLM-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/31、Spring%20AI%20增强扩展：GLM-OCR%20本地部署与集成.md)
 - **HuggingFace 模型**：https://huggingface.co/zai-org/GLM-OCR

@@ -6,43 +6,49 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本项目是 Spring AI 框架下集成 Ollama 与 Whisper 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和
+OpenAI 开源的自动语音识别（ASR）模型 Whisper，构建完整的语音交互应用，实现语音识别、文字对话的端到端解决方案。
 
-本项目是 Spring AI 框架下集成 Ollama 与 Whisper 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和 OpenAI 开源的自动语音识别（ASR）模型 Whisper，构建完整的语音交互应用，实现语音识别、文字对话的端到端解决方案。
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-audio-whisper
+
+**本地路径**：[`spring-ai-ollama-audio-whisper/`](../../../spring-ai-ollama-audio-whisper/)
 
 ### 1.2 核心功能
 
 - ✅ 本地模型：使用 Ollama 运行本地大语言模型
-- ✅ 语音识别：使用 Whisper 进行自动语音识别
+- ✅ 语音识别：调用 `whisper-cli` 将不超过 10 MiB 的 WAV 音频转录为文本
 - ✅ 多语言支持：支持多语言语音识别
-- ✅ 语音对话：语音输入 → 文字 → Ollama 对话
-- ✅ 离线运行：完全离线运行，无需网络
+- ✅ 语音对话（扩展示例）：语音输入 → 文字 → Ollama 对话
+- ✅ 离线运行：模型和依赖准备好后可在本地运行
 - ✅ 多种模型：支持多种模型大小（tiny、base、small、medium、large）
-- ✅ 结果缓存：支持识别结果缓存优化性能
+- ✅ 结果缓存（扩展方向）：可以缓存重复音频的识别结果
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama | - | 本地大语言模型 |
-| Whisper | - | OpenAI 语音识别 |
-| Python | 3.7+ | Whisper 运行环境 |
+| 技术栈      | 版本  | 说明                                             |
+|-------------|-------|--------------------------------------------------|
+| Java        | 17+   | 编程语言                                         |
+| Spring Boot | 4.2.0 | 基础框架                                         |
+| Spring AI   | 2.1.0 | AI 能力集成                                      |
+| Ollama      | -     | 本地大语言模型                                   |
+| whisper.cpp | -     | 使用 `whisper-cli` 调用 Whisper 模型进行语音识别 |
+| Python      | 3.7+  | 可选，用于 Python 版 Whisper 示例                |
 
 ### 2.1 Whisper 模型选择
 
 Whisper 提供多种模型大小，从快速的 tiny 模型到高精度的 large 模型：
 
-| 模型 | 参数量 | 相对速度 | 适用场景 |
-|------|--------|----------|----------|
-| tiny | 39M | 最快 | 快速识别，精度较低 |
-| base | 74M | 快 | 一般场景 |
-| small | 244M | 中等 | 平衡性能和精度 |
-| medium | 769M | 慢 | 高精度需求 |
-| large | 1550M | 最慢 | 最高精度 |
+| 模型   | 参数量 | 相对速度 | 适用场景           |
+|--------|--------|----------|--------------------|
+| tiny   | 39M    | 最快     | 快速识别，精度较低 |
+| base   | 74M    | 快       | 一般场景           |
+| small  | 244M   | 中等     | 平衡性能和精度     |
+| medium | 769M   | 慢       | 高精度需求         |
+| large  | 1550M  | 最慢     | 最高精度           |
 
 ---
 
@@ -50,19 +56,20 @@ Whisper 提供多种模型大小，从快速的 tiny 模型到高精度的 large
 
 ### 3.1 Whisper 介绍
 
-Whisper 是 OpenAI 开源的自动语音识别（ASR）模型，支持多语言语音转文字，具有出色的语音识别质量。它支持多种语言和多种模型大小，从快速的 tiny 模型到高精度的 large 模型，可以根据需求选择合适的模型，是一个优秀的语音识别解决方案。
+Whisper 是 OpenAI 开源的自动语音识别（ASR）模型，支持多语言语音转文字，具有出色的语音识别质量。它支持多种语言和多种模型大小，从快速的
+tiny 模型到高精度的 large 模型，可以根据需求选择合适的模型，是一个优秀的语音识别解决方案。
 
 ### 3.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **高质量识别** | 出色的语音识别质量 |
-| **多语言支持** | 支持多语言语音识别 |
-| **开源免费** | 完全开源，免费使用 |
-| **多种模型** | 支持多种模型大小 |
-| **GPU 加速** | 支持 GPU 加速 |
-| **易于部署** | 易于部署和集成 |
-| **离线运行** | 完全离线运行，无需网络 |
+| 特性           | 说明                           |
+|----------------|--------------------------------|
+| **高质量识别** | 出色的语音识别质量             |
+| **多语言支持** | 支持多语言语音识别             |
+| **开源免费**   | 完全开源，免费使用             |
+| **多种模型**   | 支持多种模型大小               |
+| **GPU 加速**   | 支持 GPU 加速                  |
+| **易于部署**   | 易于部署和集成                 |
+| **离线运行**   | 模型和依赖准备好后可在本地运行 |
 
 ---
 
@@ -78,13 +85,10 @@ spring-ai-ollama-audio-whisper/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
-│   │   │                   ├── SpringAiOllamaAudioWhisperApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   ├── WhisperController.java
-│   │   │                   │   ├── VoiceChatController.java
-│   │   │                   │   └── MultiLanguageSTTController.java
-│   │   │                   └── service/
-│   │   │                       └── WhisperService.java
+│   │   │                   ├── SpringAiOllamaApplication.java
+│   │   │                   ├── controller/ChatController.java
+│   │   │                   ├── controller/EmbeddingController.java
+│   │   │                   └── controller/TranscriptionController.java
 │   │   └── resources/
 │   │       └── application.properties
 ```
@@ -92,25 +96,36 @@ spring-ai-ollama-audio-whisper/
 #### 3.3.1 文件说明
 
 - `pom.xml` - Maven 依赖配置
-- `SpringAiOllamaAudioWhisperApplication.java` - Spring Boot 应用入口
+- `SpringAiOllamaApplication.java` - Spring Boot 应用入口
+- `TranscriptionController.java` - 接收音频文件，调用本地转录程序
+- `application.properties` - 应用配置文件
+
+下面的类是第 4 节手写示例中新增的，放在 `io.github.partmeai.ollama` 包下即可。
+
 - `WhisperController.java` - 语音识别 API 控制器
 - `VoiceChatController.java` - 语音对话 API 控制器
 - `MultiLanguageSTTController.java` - 多语言语音识别 API 控制器
 - `WhisperService.java` - Whisper 服务
-- `application.properties` - 应用配置文件
 
 ---
 
 ## 四、实现步骤
 
+项目里，[TranscriptionController](../../../spring-ai-ollama-audio-whisper/src/main/java/io/github/partmeai/ollama/controller/TranscriptionController.java)
+调用 whisper.cpp 的 `whisper-cli` 转录 WAV。想直接试一下语音识别，可以准备好可执行文件和模型后跳到第 6 节。下面第 4.1～4.4
+节安装的是 Python 版 `whisper`，供第 4.9～4.12 节的手写示例使用。
+
 ### 4.1 安装 Python
+
+如果只使用仓库的转录接口，准备好 `whisper-cli` 和对应模型文件即可。
 
 确保安装 Python 3.7+ 版本。
 
 ### 4.2 安装 CUDA（可选，用于 GPU 加速）
 
 ```bash
-pip install cuda
+# 这里检查本机 GPU 驱动。Python 示例还需要匹配 CUDA 的 PyTorch 环境。
+nvidia-smi
 ```
 
 ### 4.3 安装 Whisper
@@ -132,15 +147,16 @@ whisper audio.mp3 --language Chinese --model large
 ### 4.6 拉取模型
 
 ```bash
-ollama pull qwen3.5
-ollama pull llama3
+ollama pull qwen3:0.6b
+# 也可以选择其他模型，例如 llama3
+# ollama pull llama3
 ```
 
 ---
 
 ### 4.7 依赖配置
 
-在 `pom.xml` 中添加：
+项目的 [pom.xml](../../../spring-ai-ollama-audio-whisper/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -148,7 +164,23 @@ ollama pull llama3
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
+       <version>${revision}</version>
+    </dependency>
+    <!-- For Whisper CPP -->
+    <dependency>
+        <groupId>io.github.ggerganov</groupId>
+        <artifactId>whispercpp</artifactId>
+        <version>${whispercpp.version}</version>
+    </dependency>
+    <!-- For Mp3 Play -->
+    <dependency>
+        <groupId>javazoom</groupId>
+        <artifactId>jlayer</artifactId>
+    </dependency>
+    <!-- For Markdown -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -165,91 +197,9 @@ ollama pull llama3
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
+        <groupId>org.springframework.retry</groupId>
+        <artifactId>spring-retry</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -272,10 +222,20 @@ ollama pull llama3
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -290,36 +250,34 @@ ollama pull llama3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.8 配置文件
 
-在 `application.properties` 中添加：
+项目的 [application.properties](../../../spring-ai-ollama-audio-whisper/src/main/resources/application.properties) 中配置了
+Ollama。应用默认使用 8080 端口。
 
 ```properties
-# 应用配置
-spring.application.name=spring-ai-ollama-audio-whisper
-server.port=8080
-
-# Ollama 配置
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=qwen3.5
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.enabled=true
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 
+# 下面是手写示例的配置
 # Whisper 配置
 whisper.model=base
 whisper.language=auto
@@ -332,8 +290,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -355,50 +311,54 @@ public class WhisperService {
         try {
             // 保存临时文件
             Path tempFile = Files.createTempFile("whisper_", ".wav");
-            Files.copy(file.getInputStream(), tempFile, StandardCopyOption.REPLACE_EXISTING);
+            Path output = tempFile.resolveSibling(tempFile.getFileName().toString().replace(".wav", ".txt"));
+            try {
+                try (java.io.InputStream input = file.getInputStream()) {
+                    Files.copy(input, tempFile, StandardCopyOption.REPLACE_EXISTING);
+                }
 
-            // 构建 Whisper 命令
-            String[] command;
-            if ("auto".equals(language)) {
-                command = new String[]{
-                    "whisper",
-                    tempFile.toString(),
-                    "--model", whisperModel,
-                    "--output-format", "txt"
-                };
-            } else {
-                command = new String[]{
-                    "whisper",
-                    tempFile.toString(),
-                    "--model", whisperModel,
-                    "--language", language,
-                    "--output-format", "txt"
-                };
+                // 构建 Whisper 命令
+                String[] command;
+                if ("auto".equals(language)) {
+                    command = new String[]{
+                        "whisper",
+                        tempFile.toString(),
+                        "--model", whisperModel,
+                        "--output_format", "txt", "--output_dir", tempFile.getParent().toString()
+                    };
+                } else {
+                    command = new String[]{
+                        "whisper",
+                        tempFile.toString(),
+                        "--model", whisperModel,
+                        "--language", language,
+                        "--output_format", "txt", "--output_dir", tempFile.getParent().toString()
+                    };
+                }
+
+                // 执行命令
+                ProcessBuilder processBuilder = new ProcessBuilder(command);
+                Process process = processBuilder.inheritIO().start();
+                try {
+                    if (!process.waitFor(90, java.util.concurrent.TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("Whisper 转录超时");
+                    }
+                    if (process.exitValue() != 0) {
+                        throw new IllegalStateException("Whisper 转录失败：" + process.exitValue());
+                    }
+                    return Files.readString(output).trim();
+                } finally {
+                    if (process.isAlive()) {
+                        process.destroyForcibly();
+                    }
+                }
+            } finally {
+                Files.deleteIfExists(output);
+                Files.deleteIfExists(tempFile);
             }
-
-            // 执行命令
-            ProcessBuilder processBuilder = new ProcessBuilder(command);
-            Process process = processBuilder.start();
-
-            // 读取输出
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            StringBuilder result = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                result.append(line).append("\n");
-            }
-
-            // 等待命令完成
-            int exitCode = process.waitFor();
-
-            // 删除临时文件
-            Files.deleteIfExists(tempFile);
-
-            if (exitCode == 0) {
-                return result.toString().trim();
-            } else {
-                throw new RuntimeException("Whisper command failed with exit code: " + exitCode);
-            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("转录中断", e);
         } catch (Exception e) {
             throw new RuntimeException("Failed to transcribe audio with Whisper", e);
         }
@@ -499,12 +459,15 @@ public class MultiLanguageSTTController {
 
 ### 5.1 API 接口说明
 
+项目已有 `POST /v1/audio/transcriptions`，接收表单字段 `file`，返回 `{"text":"识别出的文字"}`。下面的接口和客户端示例要加上第
+4 节手写的服务和控制器后才能调用。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/stt/whisper` | 语音识别 |
-| `POST` | `/voice/chat` | 语音对话 |
+| 方法   | 路径             | 说明           |
+|--------|------------------|----------------|
+| `POST` | `/stt/whisper`   | 语音识别       |
+| `POST` | `/voice/chat`    | 语音对话       |
 | `POST` | `/stt/multilang` | 多语言语音识别 |
 
 #### 5.1.2 请求/响应示例
@@ -512,6 +475,7 @@ public class MultiLanguageSTTController {
 ##### 语音识别
 
 **请求：**
+
 ```
 POST /stt/whisper
 Content-Type: multipart/form-data
@@ -520,6 +484,7 @@ file: [音频文件]
 ```
 
 **响应：**
+
 ```
 Content-Type: text/plain
 
@@ -529,6 +494,7 @@ Content-Type: text/plain
 ##### 语音对话
 
 **请求：**
+
 ```
 POST /voice/chat
 Content-Type: multipart/form-data
@@ -537,6 +503,7 @@ file: [音频文件]
 ```
 
 **响应：**
+
 ```
 Content-Type: text/plain
 
@@ -546,6 +513,7 @@ Content-Type: text/plain
 ##### 多语言语音识别
 
 **请求：**
+
 ```
 POST /stt/multilang?language=Chinese
 Content-Type: multipart/form-data
@@ -554,6 +522,7 @@ file: [音频文件]
 ```
 
 **响应：**
+
 ```
 Content-Type: text/plain
 
@@ -603,17 +572,33 @@ curl -X POST "http://localhost:8080/stt/multilang?language=Chinese" \
 ### 6.1 编译
 
 ```bash
-mvn clean compile
+# 在仓库根目录打包
+mvn -pl spring-ai-ollama-audio-whisper -am package
 ```
 
 ### 6.2 运行
 
+把下面的路径换成本机 whisper.cpp 模型文件的实际路径。`WHISPER_CLI` 默认是 `whisper-cli`，`WHISPER_MODEL`
+必须指向文件。若要上传较大音频，还要让 Spring 的 multipart 限额允许这个大小。
+
 ```bash
-cd spring-ai-ollama-audio-whisper
-mvn spring-boot:run
+export WHISPER_CLI=whisper-cli
+export WHISPER_MODEL=/path/to/ggml-base.bin
+java -jar spring-ai-ollama-audio-whisper/target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar \
+  --spring.servlet.multipart.max-file-size=10MB \
+  --spring.servlet.multipart.max-request-size=11MB
 ```
 
 ---
+
+另开一个终端，上传一段 16 kHz 单声道 WAV 音频。
+
+```bash
+curl -fsS http://localhost:8080/v1/audio/transcriptions -F "file=@audio.wav"
+```
+
+控制器检查 RIFF/WAVE 文件头，音频上限为 10 MiB。格式错误返回 400，文件超限返回 413，模型文件或可执行程序不可用返回
+503，转录失败或结果为空返回 422，超过 90 秒返回 504。
 
 ## 七、最佳实践
 
@@ -625,7 +610,8 @@ Whisper 提供多种模型大小，从快速的 tiny 模型（39M 参数）到�
 
 #### Q2: 如何选择合适的 Whisper 模型？
 
-根据精度和速度需求选择合适的模型，一般场景可以选择 base 或 small 模型，高精度需求可以选择 medium 或 large 模型，快速识别可以选择 tiny 模型。
+根据精度和速度需求选择合适的模型，一般场景可以选择 base 或 small 模型，高精度需求可以选择 medium 或 large 模型，快速识别可以选择
+tiny 模型。
 
 #### Q3: 如何提高 Whisper 的识别速度？
 

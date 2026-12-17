@@ -28,13 +28,13 @@ import java.util.stream.Collectors;
 @Component
 public class OrderTools {
     /**
-     * JSON 媒体类型或格式标记。
-     */
-    private static final JsonHelper JSON = new JsonHelper();
-    /**
      * 演示账号可查询的订单引用集合。
      */
     static final Set<String> DEMO_ORDERS = Set.of("A", "B");
+    /**
+     * JSON 媒体类型或格式标记。
+     */
+    private static final JsonHelper JSON = new JsonHelper();
     /**
      * 是否启用模拟查询失败。
      */
@@ -56,19 +56,6 @@ public class OrderTools {
     }
 
     /**
-     * 演示订单的实际查询结果，FAILED 代表上游暂不可用。
-     *
-     * <p>保存一次只读工具查询得到的订单状态和可用于答复的文本，供客服服务处理成功与失败分支。
-     *
-     * @param state   本轮模型可见的订单或工具状态
-     * @param message 提交给当前处理流程的消息
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    public record Snapshot(String state, String message) {
-    }
-
-    /**
      * 通过 Spring AI 回调进行参数反序列化和调用，禁止外部请求动态注册或选择工具。
      *
      * @param name     当前条目或上游模型的名称
@@ -81,6 +68,19 @@ public class OrderTools {
         String result = callback.call(JSON.toJson(Map.of("orderRef", orderRef)),
                 new ToolContext(Map.of("allowedOrders", allowed)));
         return JSON.fromJson(result, Snapshot.class);
+    }
+
+    /**
+     * 演示订单的实际查询结果，FAILED 代表上游暂不可用。
+     *
+     * <p>保存一次只读工具查询得到的订单状态和可用于答复的文本，供客服服务处理成功与失败分支。
+     *
+     * @param state   本轮模型可见的订单或工具状态
+     * @param message 提交给当前处理流程的消息
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    public record Snapshot(String state, String message) {
     }
 
     /**

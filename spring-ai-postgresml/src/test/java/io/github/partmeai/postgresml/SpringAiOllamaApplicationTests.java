@@ -4,11 +4,13 @@ import io.github.partmeai.postgresml.controller.JdbcController;
 import io.github.partmeai.postgresml.service.JdbcExampleService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verifyNoInteractions;
-import org.springframework.boot.test.context.SpringBootTest;
 
 /**
  * 验证 {@code postgresml} 示例的 Spring Bean 能够正常装配。

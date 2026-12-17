@@ -32,7 +32,7 @@ public class MusicPlayer {
      */
     public static void playMusic(InputStream stream) {
         try (Clip clip = AudioSystem.getClip()) {
-            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(stream)){
+            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(stream)) {
                 clip.open(inputStream);
                 clip.start();
                 // 等待音乐播放完成
@@ -54,7 +54,7 @@ public class MusicPlayer {
      */
     public static void playMusic(URL url) {
         try (Clip clip = AudioSystem.getClip()) {
-            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(url)){
+            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(url)) {
                 clip.open(inputStream);
                 clip.start();
                 // 等待音乐播放完成
@@ -77,7 +77,7 @@ public class MusicPlayer {
      */
     public static void playMusic(String musicFilePath) {
         try (Clip clip = AudioSystem.getClip()) {
-            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(new File(musicFilePath))){
+            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(new File(musicFilePath))) {
                 clip.open(inputStream);
                 clip.start();
                 // 等待音乐播放完成

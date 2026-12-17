@@ -6,25 +6,31 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
-
 本项目是 Spring AI 框架下集成 Mistral AI 的示例，展示了如何在 Java/Spring Boot 应用中使用 Mistral 系列模型进行文本生成和对话。
 
-### 1.2 代码地址
+### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-mistralai
-**本地路径**：`spring-ai-mistralai/`
+
+**本地路径**：[`spring-ai-mistralai/`](../../../spring-ai-mistralai/)
+
+### 1.2 核心功能
+
+- **文本生成**：通过 `/ai/generate` 调用 Mistral 模型
+- **流式响应**：通过 `/ai/generateStream` 逐段获取回答
+- **文本嵌入**：调用嵌入模型，将文本转换为向量
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Mistral AI | - | 开源大语言模型 |
-| spring-ai-starter-model-mistral-ai | - | Spring AI Mistral 集成 |
+| 技术栈                             | 版本  | 说明                   |
+|------------------------------------|-------|------------------------|
+| Java                               | 17+   | 编程语言               |
+| Spring Boot                        | 4.2.0 | 基础框架               |
+| Spring AI                          | 2.1.0 | AI 能力集成            |
+| Mistral AI                         | -     | 开源大语言模型         |
+| spring-ai-starter-model-mistral-ai | -     | Spring AI Mistral 集成 |
 
 ---
 
@@ -54,7 +60,8 @@
 
 ### 4.2 添加依赖
 
-在 `pom.xml` 文件中添加以下依赖：
+下面列出 `pom.xml` 中与本例有关的依赖。项目由父工程管理 Spring Boot 4.2.0 和 Spring AI 2.1.0，单独建项目时再引入下面的
+Spring AI BOM。
 
 ```xml
 <dependencies>
@@ -64,7 +71,7 @@
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 
@@ -73,7 +80,7 @@
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>1.1.4</version>
+            <version>2.1.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -86,18 +93,22 @@
 在 `application.properties` 文件中配置 Mistral AI 相关设置：
 
 ```properties
-# Mistral AI 配置
-spring.ai.mistralai.api-key=你的API密钥
-spring.ai.mistralai.chat.enabled=true
-spring.ai.mistralai.chat.options.model=mistral-large-latest
+spring.ai.mistralai.api-key=${MISTRALAI_API_KEY:}
+spring.ai.mistralai.chat.options.model=${MISTRALAI_MODEL:mistral-small-latest}
 ```
+
+将密钥放在 `MISTRALAI_API_KEY` 中，默认先用 `mistral-small-latest`。想比较大模型的回答，可把 `MISTRALAI_MODEL` 改为账号可用的
+`mistral-large-latest`。
 
 ### 4.4 文本生成
 
 使用 Mistral AI 进行文本生成：
 
 ```java
-import org.springframework.ai.chat.model.ChatModel;
+package io.github.partmeai.ollama.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.ai.mistralai.MistralAiChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -108,16 +119,35 @@ import java.util.Map;
 @RestController
 public class ChatController {
 
-    private final ChatModel chatModel;
+    private final MistralAiChatModel chatModel;
 
     @Autowired
-    public ChatController(ChatModel chatModel) {
+    public ChatController(MistralAiChatModel chatModel) {
         this.chatModel = chatModel;
     }
 
-    @GetMapping("/v1/generate")
-    public Map<String, Object> generate(@RequestParam(value = "message", defaultValue = "Hello") String message) {
-        return Map.of("generation", chatModel.call(message));
+    /**
+     * 文本生成
+     * @param message
+     * @return
+     */
+    @GetMapping("/ai/generate")
+    @Operation(summary = "文本生成")
+    public Map<String, Object> generate(@RequestParam(value = "message", defaultValue = "你好！") String message) {
+        try {
+            String response = chatModel.call(message);
+            return Map.of(
+                    "success", true,
+                    "generation", response,
+                    "message", "Generated successfully"
+            );
+        } catch (Exception e) {
+            return Map.of(
+                    "success", false,
+                    "error", e.getMessage(),
+                    "message", "Generation failed"
+            );
+        }
     }
 }
 ```
@@ -130,26 +160,24 @@ public class ChatController {
 
 ```java
 import org.springframework.web.client.RestTemplate;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import java.util.Map;
 
 public class MistralClient {
 
-    private static final String BASE_URL = "http://localhost:8080/api/mistral";
+    private static final String BASE_URL = "http://localhost:8080";
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String chat(String message) {
-        String url = BASE_URL + "/chat?message={message}";
-        return restTemplate.getForObject(url, String.class, message);
+        Map<String, Object> result = chatCompletion(Map.of("message", message));
+        if (!Boolean.TRUE.equals(result.get("success"))) {
+            throw new IllegalStateException(String.valueOf(result.get("error")));
+        }
+        return (String) result.get("generation");
     }
 
     public Map<String, Object> chatCompletion(Map<String, Object> request) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
-        return restTemplate.postForObject(BASE_URL + "/completions", entity, Map.class);
+        String url = BASE_URL + "/ai/generate?message={message}";
+        return restTemplate.getForObject(url, Map.class, request.get("message"));
     }
 }
 ```
@@ -158,20 +186,31 @@ public class MistralClient {
 
 ### 6.1 运行应用
 
-1. 配置好 `application.properties` 中的 API Key
+1. 按前面的配置设置环境变量 `MISTRALAI_API_KEY`
 2. 启动应用：
 
 ```bash
-cd spring-ai-mistralai
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-mistralai -am package
+java -jar spring-ai-mistralai/target/spring-ai-mistralai-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 3. 访问 API 端点：
-   - `GET /v1/generate?message=Hello` - 文本生成
+    - `GET /ai/generate?message=Hello` - 文本生成
+
+`SpringAiOllamaApplication` 是这个模块现有的启动类，实际注入的是 Mistral 的模型。先看 `success` 和 `generation`
+，再比较流式输出和嵌入结果。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+curl -fsSN -H "Accept: text/event-stream" -G 'http://localhost:8080/ai/generateStream' --data-urlencode 'message=讲个故事'
+curl -fsS -G 'http://localhost:8080/v1/embedding' --data-urlencode 'message=春天来了'
+```
 
 ### 6.2 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Mistral AI 官方文档](https://docs.mistral.ai/) 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Mistral AI 官方文档](https://docs.mistral.ai/)
+> 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
 
 ---
 

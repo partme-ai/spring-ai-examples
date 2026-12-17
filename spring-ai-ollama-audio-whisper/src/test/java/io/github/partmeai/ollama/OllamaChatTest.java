@@ -23,7 +23,7 @@ public class OllamaChatTest {
      */
     public static void main(String[] args) {
 
-         var ollamaApi = OllamaApi.builder().build();
+        var ollamaApi = OllamaApi.builder().build();
         var chatModel = OllamaChatModel.builder()
                 .ollamaApi(ollamaApi)
                 .options(OllamaChatOptions.builder()

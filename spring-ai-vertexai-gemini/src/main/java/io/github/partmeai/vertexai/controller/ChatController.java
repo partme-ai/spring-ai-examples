@@ -2,9 +2,9 @@ package io.github.partmeai.vertexai.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -51,15 +51,15 @@ public class ChatController {
         try {
             String response = chatModel.call(message);
             return Map.of(
-                "success", true,
-                "generation", response,
-                "message", "Generated successfully"
+                    "success", true,
+                    "generation", response,
+                    "message", "Generated successfully"
             );
         } catch (Exception e) {
             return Map.of(
-                "success", false,
-                "error", e.getMessage(),
-                "message", "Generation failed"
+                    "success", false,
+                    "error", e.getMessage(),
+                    "message", "Generation failed"
             );
         }
     }

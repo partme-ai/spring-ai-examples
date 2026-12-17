@@ -1,9 +1,9 @@
 package io.github.partmeai.ollama;
 
 import io.github.partmeai.examples.rag.RagConfiguration;
-import org.springframework.context.annotation.Import;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Import;
 
 /**
  * 启动使用 typesense 向量存储的检索增强问答示例。

@@ -1,6 +1,5 @@
 package io.github.partmeai.ollama;
 
-import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.exec.CommandLine;
 import org.apache.commons.exec.DefaultExecutor;
@@ -9,7 +8,6 @@ import org.apache.commons.exec.ExecuteResultHandler;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
-import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -69,27 +67,27 @@ public class TTSUtils {
                 "-20%",
                 "+50%",
                 "E://t1.mp3", new ExecuteResultHandler() {
-            /**
-             * 接收并处理语音任务成功回调。
-             *
-             * @param exitValue 子进程的退出码
-             */
-            @Override
-            public void onProcessComplete(int exitValue) {
-                System.out.println("音频转换成功!");
-                AudioPlayer.playMP3("E://t1.mp3");
-            }
+                    /**
+                     * 接收并处理语音任务成功回调。
+                     *
+                     * @param exitValue 子进程的退出码
+                     */
+                    @Override
+                    public void onProcessComplete(int exitValue) {
+                        System.out.println("音频转换成功!");
+                        AudioPlayer.playMP3("E://t1.mp3");
+                    }
 
-            /**
-             * 接收并处理语音任务失败回调。
-             *
-             * @param e 当前捕获的异常
-             */
-            @Override
-            public void onProcessFailed(ExecuteException e) {
-                System.out.println("音频转换失败!");
-            }
-        });
+                    /**
+                     * 接收并处理语音任务失败回调。
+                     *
+                     * @param e 当前捕获的异常
+                     */
+                    @Override
+                    public void onProcessFailed(ExecuteException e) {
+                        System.out.println("音频转换失败!");
+                    }
+                });
 
     }
 
@@ -217,7 +215,7 @@ public class TTSUtils {
         cmdLine.addArgument(output);
         System.out.println(cmdLine.getExecutable() + " " + String.join(" ", cmdLine.getArguments()));
         // 执行命令
-        if(Objects.nonNull(resultHandler)){
+        if (Objects.nonNull(resultHandler)) {
             executor.execute(cmdLine, resultHandler);
         } else {
             executor.execute(cmdLine, DEFAULT_RESULT_HANDLER);

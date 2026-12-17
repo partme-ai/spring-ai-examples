@@ -26,7 +26,7 @@ public class SoundInfo {
     public static void getAudioInfo(String path) throws IOException {
         File f = new File(path);
         RandomAccessFile rdf = null;
-        rdf = new RandomAccessFile(f,"r");
+        rdf = new RandomAccessFile(f, "r");
 
         System.out.println("声音尺寸: " + toInt(read(rdf, 4, 4))); // 声音尺寸
 
@@ -63,7 +63,7 @@ public class SoundInfo {
      * @return 由输入字节计算得到的短整数值
      */
     public static short toShort(byte[] b) {
-        return (short)((b[1] << 8) + (b[0] << 0));
+        return (short) ((b[1] << 8) + (b[0] << 0));
     }
 
     /**

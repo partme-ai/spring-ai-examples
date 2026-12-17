@@ -46,7 +46,7 @@ public class OllamaEmbeddingTest2 {
             // 尝试使用正则表达式将内容分割成段落
             String[] paragraphs = content.split("\\n\\s*\\n");
             for (String paragraph : paragraphs) {
-                System.out.println( JSONObject.of( "id", document.getId(),"content", paragraph, "metadata", document.getMetadata()));
+                System.out.println(JSONObject.of("id", document.getId(), "content", paragraph, "metadata", document.getMetadata()));
             }
         }
     }

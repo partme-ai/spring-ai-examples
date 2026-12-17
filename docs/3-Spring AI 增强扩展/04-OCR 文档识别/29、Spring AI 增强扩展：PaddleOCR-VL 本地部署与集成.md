@@ -1,32 +1,39 @@
 # 29、Spring AI 增强扩展：PaddleOCR-VL 本地部署与集成
 
-> 基于 Spring AI + Ollama/vLLM 实现 PaddleOCR-VL 的本地化文档解析服务，提供 RESTful API 接口，支持文本识别、表格提取、公式识别、图表理解和多语言文档处理等功能。
+> 基于 Spring AI + Ollama/vLLM 实现 PaddleOCR-VL 的本地化文档解析服务，提供 RESTful API
+> 接口，支持文本识别、表格提取、公式识别、图表理解和多语言文档处理等功能。
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本项目是 Spring AI 框架下集成 PaddleOCR-VL 视觉语言模型的示例，展示了如何在 Java/Spring Boot 应用中实现本地化的文档解析服务。PaddleOCR-VL
+是百度 PaddlePaddle 团队发布的超紧凑视觉语言模型，专门针对文档解析任务优化。
 
-本项目是 Spring AI 框架下集成 PaddleOCR-VL 视觉语言模型的示例，展示了如何在 Java/Spring Boot 应用中实现本地化的文档解析服务。PaddleOCR-VL 是百度 PaddlePaddle 团队发布的超紧凑视觉语言模型，专门针对文档解析任务优化。
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-ocr-paddleocr
+
+**本地路径**：[`spring-ai-ollama-ocr-paddleocr/`](../../../spring-ai-ollama-ocr-paddleocr/)
 
 ### 1.2 核心功能
 
-- ✅ **文档解析**：复杂文档转 Markdown、JSON、HTML
+- ✅ **文档解析**：识别文档并输出 Markdown，JSON、HTML 可通过后续处理生成
 - ✅ **多元素识别**：文本、表格、公式、图表等元素识别
 - ✅ **多语言支持**：支持 109 种语言文档处理
 - ✅ **动态分辨率**：NaViT 风格的动态高分辨率视觉编码器
-- ✅ **RESTful API**：标准化接口设计，支持批量处理
+- ✅ **RESTful API**：标准化接口设计，每次提交一张图片
 - ✅ **Swagger 文档**：在线 API 文档和交互式测试
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama / vLLM | - | 模型推理服务 |
-| PaddleOCR-VL | 0.9B/1.5B | 超紧凑视觉语言模型 |
+| 技术栈        | 版本      | 说明               |
+|---------------|-----------|--------------------|
+| Java          | 17+       | 编程语言           |
+| Spring Boot   | 4.2.0     | 基础框架           |
+| Spring AI     | 2.1.0     | AI 能力集成        |
+| Ollama / vLLM | -         | 模型推理服务       |
+| PaddleOCR-VL  | 0.9B/1.5B | 超紧凑视觉语言模型 |
 
 ## 三、核心架构
 
@@ -38,46 +45,53 @@
 
 **PaddleOCR-VL-1.5: 0.9B 参数 SOTA 文档解析模型，全球首个支持异形框定位**
 
-> **发布日期**：2026年1月29日，百度 PaddlePaddle 团队发布了 PaddleOCR-VL-1.5，这是一个多任务的 0.9B 视觉语言模型，专为鲁棒的真实世界文档解析而设计。
+> **发布日期**：2026年1月29日，百度 PaddlePaddle 团队发布了 PaddleOCR-VL-1.5，这是一个多任务的 0.9B
+> 视觉语言模型，专为鲁棒的真实世界文档解析而设计。
 
-PaddleOCR-VL-1.5 是百度 PaddlePaddle 团队发布的新一代超紧凑视觉语言模型（VLM），在仅 0.9B 参数下实现了多项 SOTA 性能。该模型创新性地支持文档元素的异形框定位，解决了传统 OCR 模型在移动拍照、扫描件变形、复杂光照等真实场景中因文档形变导致的识别失败问题。
+PaddleOCR-VL-1.5 是百度 PaddlePaddle 团队发布的新一代超紧凑视觉语言模型（VLM），在仅 0.9B 参数下实现了多项 SOTA
+性能。该模型创新性地支持文档元素的异形框定位，解决了传统 OCR 模型在移动拍照、扫描件变形、复杂光照等真实场景中因文档形变导致的识别失败问题。
 
 模型核心特性包括：
+
 - **0.9B 超紧凑架构**：参数极少，资源消耗极低，适合边缘设备部署
 - **异形框定位**：全球首个支持异形框定位的文档解析模型，攻克曲面文档识别难题
 - **多场景适应**：在扫描、弯折、屏幕拍照、光线变化、倾斜等 5 大场景表现卓越
 - **多元素识别**：支持文本、表格、公式、图表、印章等复杂元素识别
 - **多语言支持**：支持 109 种语言，包括中、英、日、韩、俄、阿拉伯语等
 
-PaddleOCR-VL-1.5 集成了 NaViT 风格的动态分辨率视觉编码器和 ERNIE-4.5-0.3B 语言模型，在保持轻量化的同时实现了全面的 SOTA 性能。
+PaddleOCR-VL-1.5 集成了 NaViT 风格的动态分辨率视觉编码器和 ERNIE-4.5-0.3B 语言模型，在保持轻量化的同时实现了全面的 SOTA
+性能。
 
 #### 3.1.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **超紧凑架构** | 仅 0.9B 参数，资源消耗极低，适合边缘设备部署 |
+| 特性           | 说明                                                       |
+|----------------|------------------------------------------------------------|
+| **超紧凑架构** | 仅 0.9B 参数，资源消耗极低，适合边缘设备部署               |
 | **异形框定位** | 全球首个支持异形框定位的文档解析模型，攻克曲面文档识别难题 |
-| **多场景适应** | 在扫描、弯折、屏幕拍照、光线变化、倾斜等 5 大场景表现卓越 |
-| **多语言支持** | 支持 109 种语言，包括中、英、日、韩、俄、阿拉伯语等 |
-| **动态分辨率** | NaViT 风格的动态高分辨率视觉编码器，适应不同尺寸文档 |
-| **多元素识别** | 支持文本、表格、公式、图表、印章等复杂元素识别 |
-| **SOTA 性能** | 在 OmniDocBench、Real5-OmniDocBench 等基准测试中表现 SOTA |
+| **多场景适应** | 在扫描、弯折、屏幕拍照、光线变化、倾斜等 5 大场景表现卓越  |
+| **多语言支持** | 支持 109 种语言，包括中、英、日、韩、俄、阿拉伯语等        |
+| **动态分辨率** | NaViT 风格的动态高分辨率视觉编码器，适应不同尺寸文档       |
+| **多元素识别** | 支持文本、表格、公式、图表、印章等复杂元素识别             |
+| **SOTA 性能**  | 在 OmniDocBench、Real5-OmniDocBench 等基准测试中表现 SOTA  |
 
 #### 3.1.3 支持模式
 
 PaddleOCR-VL 系列提供多个版本以满足不同场景需求：
 
 **PaddleOCR-VL-1.5 (0.9B 参数)**
+
 - **模型大小**: ~2GB (FP16)，~1.2GB (INT8 量化)
 - **推理速度**: 快速，适合实时应用和边缘设备
 - **主要特性**: 异形框定位、多场景适应、SOTA 性能
 - **适用场景**: 移动端部署、边缘计算、实时文档解析
 
 **PaddleOCR-VL-0.9B (原版)**
+
 - **模型大小**: ~2GB，快速推理
 - **适用场景**: 资源受限环境，基础文档解析需求
 
 **PaddleOCR-VL-1.5B (1.5B 参数)**
+
 - **模型大小**: ~3GB，中等精度
 - **适用场景**: 通用文档解析，需要更高精度的场景
 
@@ -100,6 +114,7 @@ PROMPTS = {
 #### 3.1.5 使用要求
 
 **环境要求**：
+
 - **GPU 推理**：CUDA 11.8+ / CUDA 12.6+
 - **Python 版本**：Python 3.8+
 - **PaddlePaddle 框架**：3.2.1 或更高版本
@@ -158,6 +173,7 @@ for res in output:
 **方法一：[PaddleOCR 官方方法](#432-通过优化的推理服务器加速-vlm-推理)**
 
 **方法二：vLLM 原生方法**
+
 ```bash
 # 参考 vLLM 官方文档：PaddleOCR-VL Usage Guide
 ```
@@ -214,35 +230,37 @@ output = pipeline.predict("https://paddle-model-ecology.bj.bcebos.com/paddlex/im
 ### 3.2 项目结构
 
 ```
-spring-ai-examples/spring-ai-ollama-ocr-paddleocr/
-├── src/main/java/com/example/paddleocr/
-│   ├── controller/
-│   │   └── PaddleOcrController.java      # REST API 控制器
-│   ├── service/
-│   │   └── PaddleOcrService.java         # 业务逻辑服务
-│   ├── config/
-│   │   └── PaddleOcrConfig.java          # Spring AI 配置
-│   └── model/
-│       ├── request/
-│       │   ├── OcrRequest.java           # OCR 请求
-│       │   └── ProcessRequest.java       # 处理请求
-│       └── response/
-│           ├── OcrResponse.java          # OCR 响应
-│           └── ProcessResponse.java      # 处理响应
-├── src/main/resources/
-│   ├── application.yml                   # 主配置文件
-│   └── static/                           # 静态资源
-├── pom.xml                               # Maven 配置
-└── README.md                             # 项目说明
+spring-ai-ollama-ocr-paddleocr/
+├── pom.xml                                    # Maven 配置
+├── README.md                                  # 项目说明
+├── .gitignore
+└── src/main/
+    ├── java/io/github/partmeai/ollama/
+    │   ├── SpringAiOllamaOcrPaddleocrApplication.java  # 启动类
+    │   ├── config/
+    │   │   ├── SwaggerConfig.java             # Swagger 配置
+    │   │   └── WebConfig.java                 # Web 配置
+    │   ├── controller/
+    │   │   └── OcrController.java             # REST 控制器
+    │   ├── service/
+    │   │   └── PaddleOcrService.java        # OCR 服务
+    │   ├── request/
+    │   │   └── OcrRequest.java                # 请求对象
+    │   └── response/
+    │       └── OcrResponse.java               # 响应对象
+    └── resources/
+        ├── application.properties             # 应用配置
+        └── conf/
+            └── log4j2-dev.xml                 # 日志配置
 ```
 
 #### 3.2.1 文件说明
 
-- `controller/PaddleOcrController.java` - REST API 控制器，提供文档解析接口
+- `controller/OcrController.java` - REST API 控制器，提供文档解析接口
 - `service/PaddleOcrService.java` - 业务逻辑服务，集成 OllamaChatModel
-- `config/PaddleOcrConfig.java` - Spring AI Ollama 配置
-- `model/request/*.java` - 请求数据模型
-- `model/response/*.java` - 响应数据模型
+- `config/SwaggerConfig.java`、`config/WebConfig.java` - API 文档和 Web 配置
+- `request/OcrRequest.java` - 请求数据模型
+- `response/OcrResponse.java` - 响应数据模型
 
 ---
 
@@ -252,16 +270,20 @@ spring-ai-examples/spring-ai-ollama-ocr-paddleocr/
 
 #### 4.1.1 application.yml
 
+项目使用 [application.properties](../../../spring-ai-ollama-ocr-paddleocr/src/main/resources/application.properties)
+。下面把主要配置写成 YAML，最后的 `paddleocr.prompt` 是第 4.2
+节手写示例用到的配置。运行原项目时，提示词直接定义在 [PaddleOcrService](../../../spring-ai-ollama-ocr-paddleocr/src/main/java/io/github/partmeai/ollama/service/PaddleOcrService.java)
+中。
+
 ```yaml
 spring:
   ai:
     ollama:
-      base-url: http://localhost:8000/v1
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       chat:
         options:
-          model: MedAIBase/PaddleOCR-VL  # 对应 ModelScope 的 PaddleOCR-VL-1.5 模型
-          temperature: 0
-          max_tokens: 4096
+          model: ${OLLAMA_CHAT_MODEL:MedAIBase/PaddleOCR-VL}
+          temperature: 0.1
 server:
   port: 8080
 
@@ -276,15 +298,19 @@ paddleocr:
 
 #### 4.1.2 pom.xml 依赖
 
+项目的 [pom.xml](../../../spring-ai-ollama-ocr-paddleocr/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
+
 ```xml
 <dependencies>
-    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-    <!-- For Chat Completion & Embedding -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
+    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-ollama</artifactId>
@@ -299,98 +325,10 @@ paddleocr:
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -406,10 +344,9 @@ paddleocr:
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -421,21 +358,9 @@ paddleocr:
         <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
@@ -444,33 +369,51 @@ paddleocr:
 
 ### 4.2 代码实现详解
 
+项目中，`recognizeText`、`recognizeTable`、`recognizeFormula`、`recognizeChart` 和 `convertToMarkdown` 分别对应五种识别任务。这里我们再用
+`language`、`taskType` 和 `outputFormat` 把它们组合成两个接口。下面的类放在启动类能扫描到的包中，直接运行项目请看第 5.1.1
+节。
+
 #### 4.2.1 控制器实现
 
 ```java
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 @RestController
 @RequestMapping("/v1/paddleocr")
 @Tag(name = "PaddleOCR-VL API", description = "PaddleOCR-VL 文档解析接口")
 public class PaddleOcrController {
 
+    public record OcrRequest(String imageBase64, String language) {}
+    public record OcrResponse(boolean success, String result, long processingTime) {}
+    public record ProcessRequest(String imageBase64, String taskType, String outputFormat) {}
+    public record ProcessResponse(boolean success, String result, long processingTime) {}
+
+
     @Autowired
-    private PaddleOcrService paddleOcrService;
+    private PaddleExtensionService paddleOcrService;
 
     @PostMapping("/ocr")
     @Operation(summary = "文本识别", description = "识别图片中的文本内容")
     public ResponseEntity<OcrResponse> ocr(@RequestBody OcrRequest request) {
-        String result = paddleOcrService.ocr(request.getImageBase64(), request.getLanguage());
-        return ResponseEntity.ok(new OcrResponse(true, result, System.currentTimeMillis()));
+        long start = System.currentTimeMillis();
+        String result = paddleOcrService.ocr(request.imageBase64(), request.language());
+        return ResponseEntity.ok(new OcrResponse(true, result, System.currentTimeMillis() - start));
     }
 
     @PostMapping("/process")
     @Operation(summary = "文档解析", description = "解析文档并转换为指定格式")
     public ResponseEntity<ProcessResponse> process(@RequestBody ProcessRequest request) {
+        long start = System.currentTimeMillis();
         String result = paddleOcrService.process(
-            request.getImageBase64(),
-            request.getTaskType(),
-            request.getOutputFormat()
+            request.imageBase64(),
+            request.taskType(),
+            request.outputFormat()
         );
-        return ResponseEntity.ok(new ProcessResponse(true, result, System.currentTimeMillis()));
+        return ResponseEntity.ok(new ProcessResponse(true, result, System.currentTimeMillis() - start));
     }
 }
 ```
@@ -478,8 +421,17 @@ public class PaddleOcrController {
 #### 4.2.2 服务层实现
 
 ```java
+import io.github.partmeai.examples.media.ImageInput;
+import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
 @Service
-public class PaddleOcrService {
+public class PaddleExtensionService {
 
     @Autowired
     private OllamaChatModel chatModel;
@@ -507,16 +459,17 @@ public class PaddleOcrService {
     public String process(String imageBase64, String taskType, String outputFormat) {
         String prompt = getPromptByTaskType(taskType);
         if ("markdown".equals(outputFormat)) {
-            prompt = markdownPrompt;
+            prompt = prompt + " " + markdownPrompt;
+        } else if (outputFormat != null) {
+            prompt = prompt + " Output format: " + outputFormat;
         }
         return callModel(imageBase64, prompt);
     }
 
     private String callModel(String imageBase64, String prompt) {
-        UserMessage userMessage = new UserMessage(prompt, 
-            List.of(new Media(MimeTypeUtils.IMAGE_PNG, imageBase64)));
-        ChatResponse response = chatModel.call(new Prompt(List.of(userMessage)));
-        return response.getResult().getOutput().getContent();
+        UserMessage userMessage = UserMessage.builder().text(prompt)
+                .media(ImageInput.decode(imageBase64)).build();
+        return chatModel.call(new Prompt(List.of(userMessage))).getResult().getOutput().getText();
     }
 
     private String getPromptByTaskType(String taskType) {
@@ -534,6 +487,10 @@ public class PaddleOcrService {
 
 ### 4.3 部署方式
 
+项目的 `OllamaChatModel` 访问 Ollama 原生接口。模型名 `MedAIBase/PaddleOCR-VL` 是配置默认值，请用 `ollama list`
+核对本机支持图片输入的模型标签，名称不同时设置 `OLLAMA_CHAT_MODEL`。以下其他推理服务可以单独实验，不能直接把 OpenAI 兼容的
+`/v1` 地址填到 `spring.ai.ollama.base-url`。
+
 #### 4.3.1 Ollama 部署（推荐）
 
 ##### 安装 Ollama
@@ -545,7 +502,8 @@ curl -fsSL https://ollama.com/install.sh | sh
 ##### 拉取 PaddleOCR-VL 模型
 
 ```bash
-ollama pull MedAIBase/PaddleOCR-VL  # 对应 ModelScope 的 PaddleOCR-VL-1.5 模型
+# 仅当 Ollama 源中有这个标签时执行
+ollama pull MedAIBase/PaddleOCR-VL
 ```
 
 ##### 启动 Ollama 服务
@@ -573,7 +531,7 @@ docker run \
 
 ```bash
 # 安装 vLLM
-pip install vllm>=0.10.2
+pip install "vllm>=0.10.2"
 
 # 启动 vLLM 服务（具体参数请参考 vLLM 官方文档：PaddleOCR-VL Usage Guide）
 # vllm serve [model_path] --dtype half --trust-remote-code --port 8000
@@ -584,6 +542,7 @@ pip install vllm>=0.10.2
 启动 vLLM 服务器后，可以通过以下方式调用：
 
 **CLI 调用**：
+
 ```bash
 paddleocr doc_parser \
     -i https://paddle-model-ecology.bj.bcebos.com/paddlex/imgs/demo_image/paddleocr_vl_demo.png \
@@ -592,6 +551,7 @@ paddleocr doc_parser \
 ```
 
 **Python API 调用**：
+
 ```python
 from paddleocr import PaddleOCRVL
 
@@ -624,26 +584,44 @@ python -m pip install -U "paddleocr[doc-parser]"
 
 ### 5.1 API 接口说明
 
+[ImageInput](../../../spring-ai-common/src/main/java/io/github/partmeai/examples/media/ImageInput.java)
+会根据图片内容判断格式。每次传一张 JPEG 或 PNG，解码后不超过 8 MiB，宽乘高不超过 1600 万像素。PDF 需要先转成图片。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/v1/paddleocr/ocr` | 文本识别，支持多语言 |
+项目中的 [OcrController](../../../spring-ai-ollama-ocr-paddleocr/src/main/java/io/github/partmeai/ollama/controller/OcrController.java)
+使用 `POST /v1/ocr` 加上 `/text`、`/table`、`/formula`、`/chart`、`/markdown`、`/custom`。其中 `/markdown` 将文档转成
+Markdown。准备好本地图片后，可以直接这样调用。
+
+```bash
+{ printf '%s' '{"imageBase64":"'; base64 < document.png | tr -d '\r\n'; printf '%s' '"}'; } | \
+  curl -sS http://localhost:8080/v1/ocr/text \
+    -H "Content-Type: application/json" --data-binary @-
+{ printf '%s' '{"imageBase64":"'; base64 < table.png | tr -d '\r\n'; printf '%s' '"}'; } | \
+  curl -sS http://localhost:8080/v1/ocr/table \
+    -H "Content-Type: application/json" --data-binary @-
+```
+
+下表和第 5.2 节的客户端配合第 4.2 节手写的控制器使用。
+
+| 方法   | 路径                    | 说明                       |
+|--------|-------------------------|----------------------------|
+| `POST` | `/v1/paddleocr/ocr`     | 文本识别，支持多语言       |
 | `POST` | `/v1/paddleocr/process` | 文档解析，支持多种任务类型 |
-| `GET` | `/v1/paddleocr/health` | 服务健康检查 |
 
 #### 5.1.2 请求/响应示例
 
 **OCR 请求**：
+
 ```json
 {
   "imageBase64": "base64编码的图片数据",
-  "language": "zh-CN",
-  "taskType": "ocr"
+  "language": "zh-CN"
 }
 ```
 
 **OCR 响应**：
+
 ```json
 {
   "success": true,
@@ -653,6 +631,7 @@ python -m pip install -U "paddleocr[doc-parser]"
 ```
 
 **文档解析请求**：
+
 ```json
 {
   "imageBase64": "base64编码的图片数据",
@@ -662,6 +641,7 @@ python -m pip install -U "paddleocr[doc-parser]"
 ```
 
 **文档解析响应**：
+
 ```json
 {
   "success": true,
@@ -676,7 +656,10 @@ python -m pip install -U "paddleocr[doc-parser]"
 
 #### 5.2.1 cURL 调用
 
+将下列请求中的 `base64编码的图片数据` 替换成实际 Base64 字符串。大图建议参照第 5.1.1 节通过标准输入传入，避免超出命令行长度限制。
+
 **文本识别**：
+
 ```bash
 curl -X POST http://localhost:8080/v1/paddleocr/ocr \
   -H "Content-Type: application/json" \
@@ -687,6 +670,7 @@ curl -X POST http://localhost:8080/v1/paddleocr/ocr \
 ```
 
 **表格提取**：
+
 ```bash
 curl -X POST http://localhost:8080/v1/paddleocr/process \
   -H "Content-Type: application/json" \
@@ -700,16 +684,23 @@ curl -X POST http://localhost:8080/v1/paddleocr/process \
 #### 5.2.2 Java 客户端
 
 ```java
-RestTemplate restTemplate = new RestTemplate();
-String url = "http://localhost:8080/v1/paddleocr/process";
+import org.springframework.web.client.RestTemplate;
+import java.util.Base64;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-ProcessRequest request = new ProcessRequest();
-request.setImageBase64(imageBase64);
-request.setTaskType("formula");
-request.setOutputFormat("latex");
-
-ProcessResponse response = restTemplate.postForObject(url, request, ProcessResponse.class);
-System.out.println("公式识别结果: " + response.getResult());
+public class PaddleOcrClient {
+    public static void main(String[] args) throws Exception {
+        RestTemplate restTemplate = new RestTemplate();
+        String url = "http://localhost:8080/v1/paddleocr/process";
+        String imageBase64 = Base64.getEncoder().encodeToString(Files.readAllBytes(Path.of(args[0])));
+        PaddleOcrController.ProcessRequest request =
+                new PaddleOcrController.ProcessRequest(imageBase64, "formula", "latex");
+        PaddleOcrController.ProcessResponse response = restTemplate.postForObject(
+                url, request, PaddleOcrController.ProcessResponse.class);
+        System.out.println("公式识别结果: " + response.result());
+    }
+}
 ```
 
 #### 5.2.3 Python 客户端
@@ -746,15 +737,19 @@ print(result)
 #### 6.1.1 编译
 
 ```bash
-cd spring-ai-examples/spring-ai-ollama-ocr-paddleocr
-mvn clean package -DskipTests
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-ocr-paddleocr -am package
 ```
 
 #### 6.1.2 运行
 
 ```bash
-java -Xmx4g -jar target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
+java -Xmx4g -jar spring-ai-ollama-ocr-paddleocr/target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
 ```
+
+项目的 [PaddleOcrServiceTest](../../../spring-ai-ollama-ocr-paddleocr/src/test/java/io/github/partmeai/ollama/service/PaddleOcrServiceTest.java)
+用模拟模型检查了 PNG、提示词、非法输入和空结果。可以故意把 `imageBase64` 传成 `!`，检查响应里的 `success` 是否为 `false`
+。HTTP 200 只表示控制器返回了结果，失败原因要看 `error`。
 
 #### 6.1.3 访问 API 文档
 
@@ -766,9 +761,11 @@ java -Xmx4g -jar target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
 
 #### 6.2.1 Real5-OmniDocBench 性能
 
-为了严格评估模型在真实世界物理变形（包括扫描伪影、倾斜、弯曲、屏幕拍照和光照变化）下的鲁棒性，百度 PaddlePaddle 团队提出了 Real5-OmniDocBench 基准。实验结果表明，PaddleOCR-VL-1.5 在这一新基准上实现了 SOTA 性能。
+为了严格评估模型在真实世界物理变形（包括扫描伪影、倾斜、弯曲、屏幕拍照和光照变化）下的鲁棒性，百度 PaddlePaddle 团队提出了
+Real5-OmniDocBench 基准。实验结果表明，PaddleOCR-VL-1.5 在这一新基准上实现了 SOTA 性能。
 
 **Real5-OmniDocBench 测试场景**：
+
 1. **扫描伪影 (Scanning Artifacts)**：传统扫描件识别
 2. **倾斜文档 (Skew)**：角度倾斜的文档识别
 3. **弯曲文档 (Warping)**：曲面、折叠文档识别
@@ -779,15 +776,17 @@ PaddleOCR-VL-1.5 在以上五种真实场景中均表现出卓越性能，超越
 
 #### 6.2.2 OmniDocBench v1.5 性能
 
-PaddleOCR-VL-1.5 在 OmniDocBench v1.5 基准测试中取得了 **94.5%** 的准确率，创造了新的最先进（SOTA）性能记录，超越了之前的 SOTA 模型 PaddleOCR-VL。
+PaddleOCR-VL-1.5 在 OmniDocBench v1.5 基准测试中取得了 **94.5%** 的准确率，创造了新的最先进（SOTA）性能记录，超越了之前的
+SOTA 模型 PaddleOCR-VL。
 
-| 模型 | 参数量 | OmniDocBench v1.5 | 性能提升 |
-|------|--------|-------------------|----------|
-| **PaddleOCR-VL-1.5** | **0.9B** | **94.5%** | **新的 SOTA** |
-| PaddleOCR-VL (前版本) | 0.9B | 92.05% | 被超越 |
-| 主流开源模型 | 0.9B-7B | < 90% | 被显著超越 |
+| 模型                  | 参数量   | OmniDocBench v1.5 | 性能提升      |
+|-----------------------|----------|-------------------|---------------|
+| **PaddleOCR-VL-1.5**  | **0.9B** | **94.5%**         | **新的 SOTA** |
+| PaddleOCR-VL (前版本) | 0.9B     | 92.05%            | 被超越        |
+| 主流开源模型          | 0.9B-7B  | < 90%             | 被显著超越    |
 
 **关键改进领域**：
+
 - **表格识别**：在复杂表格识别任务上取得显著改进
 - **公式识别**：在数学公式识别任务上表现突出
 - **文本识别**：在多语言和多种文本类型上表现优异
@@ -802,24 +801,24 @@ PaddleOCR-VL-1.5 在保持 0.9B 超紧凑架构的同时，引入了多项创新
 - **印章识别 (Seal Recognition)**：支持印章检测和文字提取，在印章识别任务上实现 SOTA 性能
 - **异形框定位 (Irregular-shaped Localization)**：全球首个支持多边形检测的文档解析模型，能够在倾斜和弯曲的文档条件下进行准确定位
 - **跨页内容处理**：
-  - **自动跨页表格合并**：有效缓解长文档解析中的内容碎片问题
-  - **跨页段落标题识别**：识别跨页的段落标题结构
+    - **自动跨页表格合并**：有效缓解长文档解析中的内容碎片问题
+    - **跨页段落标题识别**：识别跨页的段落标题结构
 - **多语言增强**：
-  - 扩展语言覆盖范围，包括中国的藏文和孟加拉语
-  - 改进罕见字符、古文字、多语言表格、下划线和复选框的识别性能
+    - 扩展语言覆盖范围，包括中国的藏文和孟加拉语
+    - 改进罕见字符、古文字、多语言表格、下划线和复选框的识别性能
 - **传统元素识别**：
-  - **表格识别**：在复杂表格识别任务上取得显著改进
-  - **公式识别**：在数学公式识别任务上表现突出
-  - **文本识别**：在多语言和多种文本类型上表现优异
-  - **图表识别**：支持 11 种图表类型，包括柱状图、折线图、饼图等
+    - **表格识别**：在复杂表格识别任务上取得显著改进
+    - **公式识别**：在数学公式识别任务上表现突出
+    - **文本识别**：在多语言和多种文本类型上表现优异
+    - **图表识别**：支持 11 种图表类型，包括柱状图、折线图、饼图等
 
 #### 6.2.4 推理速度对比
 
-| 模型 | 参数量 | 模型大小 | 推理速度 | 量化支持 | 适用场景 |
-|------|--------|----------|----------|----------|----------|
-| **PaddleOCR-VL-1.5** | 0.9B | ~2GB (FP16) | 快速 | INT8/INT4 | 移动端、边缘设备、实时应用 |
-| PaddleOCR-VL-0.9B | 0.9B | ~2GB | 快速 | INT8 | 资源受限环境 |
-| PaddleOCR-VL-1.5B | 1.5B | ~3GB | 中等 | INT8 | 通用场景，需要更高精度 |
+| 模型                 | 参数量 | 模型大小    | 推理速度 | 量化支持  | 适用场景                   |
+|----------------------|--------|-------------|----------|-----------|----------------------------|
+| **PaddleOCR-VL-1.5** | 0.9B   | ~2GB (FP16) | 快速     | INT8/INT4 | 移动端、边缘设备、实时应用 |
+| PaddleOCR-VL-0.9B    | 0.9B   | ~2GB        | 快速     | INT8      | 资源受限环境               |
+| PaddleOCR-VL-1.5B    | 1.5B   | ~3GB        | 中等     | INT8      | 通用场景，需要更高精度     |
 
 ---
 
@@ -842,7 +841,7 @@ ollama list
 增加 JVM 内存：
 
 ```bash
-java -Xmx8g -jar target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
+java -Xmx8g -jar spring-ai-ollama-ocr-paddleocr/target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
 ```
 
 #### 7.1.3 模型加载失败？
@@ -850,22 +849,26 @@ java -Xmx8g -jar target/spring-ai-ollama-ocr-paddleocr-1.0.0-SNAPSHOT.jar
 检查模型是否已拉取：
 
 ```bash
-ollama pull MedAIBase/PaddleOCR-VL  # 对应 ModelScope 的 PaddleOCR-VL-1.5 模型
+# 仅当 Ollama 源中有这个标签时执行
+ollama pull MedAIBase/PaddleOCR-VL
 ```
 
 #### 7.1.4 如何输出 Markdown 格式？
 
-使用 `outputFormat: "markdown"` 参数，或在 Prompt 中使用 `"Convert to markdown:"`。
+项目中直接调用 `POST /v1/ocr/markdown`。使用第 4.2 节的扩展示例时，可以传 `outputFormat: "markdown"`，或在 Prompt 中使用
+`"Convert to markdown:"`。
 
 #### 7.1.5 处理多页 PDF？
 
-先将 PDF 转换为图片，然后逐页处理：
+先将 PDF 转换为图片，然后逐页处理。下面的 `convertPdfToImages` 需要自己实现，返回每页图片的 Base64 字符串。
 
 ```java
 // 使用 PDFBox 或 pdf2image 库转换 PDF
 List<String> pageImages = convertPdfToImages("document.pdf");
 for (String imageBase64 : pageImages) {
     // 调用 PaddleOCR-VL API
+    OcrResponse page = paddleOcrService.convertToMarkdown(imageBase64);
+    System.out.println(page.isSuccess() ? page.getResult() : page.getError());
 }
 ```
 

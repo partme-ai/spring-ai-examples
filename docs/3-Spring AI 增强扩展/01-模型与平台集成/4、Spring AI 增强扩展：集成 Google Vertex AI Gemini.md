@@ -1,21 +1,20 @@
 # 4、Spring AI 增强扩展：集成 Google Vertex AI Gemini
 
-> 基于 Spring AI 框架实现与 Google Vertex AI Gemini 的集成，提供多模态大语言模型、文本生成、图像理解、音频处理等功能，支持企业级多模态应用。
+> 基于 Spring AI 框架实现与 Google Vertex AI Gemini 的集成，演示文本生成和嵌入计算，介绍图像理解、音频处理等多模态能力。
 
 ---
 
 ## 一、项目概述
 
-### 1.1 项目定位
-
 本项目是 Spring AI 框架下集成 Google Vertex AI Gemini 的示例，展示了如何在 Java/Spring Boot 应用中使用 Gemini 系列多模态模型。
 
-### 1.2 代码地址
+### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-vertexai-gemini
-**本地路径**：`spring-ai-vertexai-gemini/`
 
-### 1.3 核心功能
+**本地路径**：[`spring-ai-vertexai-gemini/`](../../../spring-ai-vertexai-gemini/)
+
+### 1.2 核心功能
 
 - **Gemini 系列模型**：Gemini Pro、Gemini Ultra 等多种模型
 - **强大多模态能力**：支持文本、图像、音频等多模态交互
@@ -26,16 +25,18 @@
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Google Vertex AI | - | Google Cloud AI 平台 |
-| spring-ai-starter-model-vertex-ai-gemini | - | Spring AI Vertex AI 集成 |
+| 技术栈                               | 版本  | 说明                     |
+|--------------------------------------|-------|--------------------------|
+| Java                                 | 17+   | 编程语言                 |
+| Spring Boot                          | 4.2.0 | 基础框架                 |
+| Spring AI                            | 2.1.0 | AI 能力集成              |
+| Google Vertex AI                     | -     | Google Cloud AI 平台     |
+| spring-ai-starter-model-google-genai | -     | Spring AI Vertex AI 集成 |
 
 ### 2.1 开发环境
 
 确保已安装：
+
 - JDK 17+
 - Maven 3.8+
 - IntelliJ IDEA 或 Eclipse
@@ -49,19 +50,19 @@ Google Vertex AI 是 Google Cloud 提供的企业级 AI 平台，包含 Gemini �
 
 ### 3.2 可用模型对比
 
-| 模型 | 特点 | 适用场景 |
-|------|------|---------|
-| Gemini Pro | 综合能力强，支持多模态 | 通用对话、多模态任务 |
-| Gemini Ultra | 能力最强，支持复杂任务 | 复杂任务、专业应用 |
+| 模型         | 特点                   | 适用场景             |
+|--------------|------------------------|----------------------|
+| Gemini Pro   | 综合能力强，支持多模态 | 通用对话、多模态任务 |
+| Gemini Ultra | 能力最强，支持复杂任务 | 复杂任务、专业应用   |
 
 ### 3.3 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| 多模态 | 支持文本、图像、音频等多模态 |
-| 企业级 | Google Cloud 稳定可靠的服务 |
-| 工具调用 | 原生支持函数调用 |
-| Google 生态 | 与 Google Cloud 生态集成 |
+| 特性        | 说明                         |
+|-------------|------------------------------|
+| 多模态      | 支持文本、图像、音频等多模态 |
+| 企业级      | Google Cloud 稳定可靠的服务  |
+| 工具调用    | 原生支持函数调用             |
+| Google 生态 | 与 Google Cloud 生态集成     |
 
 ### 3.4 项目结构
 
@@ -69,19 +70,28 @@ Google Vertex AI 是 Google Cloud 提供的企业级 AI 平台，包含 Gemini �
 spring-ai-vertexai-gemini/
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── io/
-│   │   │       └── github/
-│   │   │           └── partmeai/
-│   │   │               └── vertexai/
-│   │   │                   ├── SpringAiVertexAiApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   └── ChatController.java
-│   │   │                   └── service/
-│   │   │                       └── ChatService.java
+│   │   ├── java/io/github/partmeai/vertexai/
+│   │   │   ├── SpringAiVertexAiApplication.java
+│   │   │   ├── aisql/
+│   │   │   │   ├── Answer.java
+│   │   │   │   └── SqlController.java
+│   │   │   ├── controller/
+│   │   │   │   ├── ChatController.java
+│   │   │   │   └── EmbeddingController.java
+│   │   │   ├── exception/
+│   │   │   │   ├── SqlGenerationException.java
+│   │   │   │   └── SqlGenerationExceptionHandler.java
+│   │   │   └── functions/
+│   │   │       ├── FunctionConfig.java
+│   │   │       ├── GetWeatherFunction.java
+│   │   │       └── PconlineRegionFunction.java
 │   │   └── resources/
-│   │       └── application.yml
-│   └── test/
+│   │       ├── application.properties
+│   │       ├── data.sql
+│   │       ├── schema.sql
+│   │       └── sql-prompt-template.st
+│   └── test/java/io/github/partmeai/vertexai/
+│       └── SpringAiZhipuAiApplicationTests.java
 └── pom.xml
 ```
 
@@ -97,125 +107,27 @@ spring-ai-vertexai-gemini/
 
 ### 4.2 Maven 依赖
 
+版本由父工程统一管理。下面是 `spring-ai-vertexai-gemini/pom.xml` 中的依赖。
+
 ```xml
 <dependencies>
-    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-    <!-- For Chat Completion & Embedding -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-vertex-ai-gemini</artifactId>
-        <exclusions>
-            <exclusion>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-logging</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-vertex-ai-embedding</artifactId>
-    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
-    <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -231,10 +143,9 @@ spring-ai-vertexai-gemini/
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -246,49 +157,70 @@ spring-ai-vertexai-gemini/
         <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-typesense</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-google-genai</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <scope>runtime</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jdbc</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.github.jsqlparser</groupId>
+        <artifactId>jsqlparser</artifactId>
+        <version>5.4</version>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-vertexai-gemini
-  
-  ai:
-    vertexai:
-      gemini:
-        project-id: ${GCP_PROJECT_ID:your-project-id}
-        location: ${GCP_LOCATION:us-central1}
-        credentials-location: ${GCP_CREDENTIALS_LOCATION:file:/path/to/credentials.json}
-        chat:
-          enabled: true
-          options:
-            model: gemini-pro
-            temperature: 0.7
+在 `src/main/resources/application.properties` 中配置模型。
 
-server:
-  port: 8080
+```properties
+spring.ai.google.genai.project-id=${GOOGLE_CLOUD_PROJECT:}
+spring.ai.google.genai.location=${GOOGLE_CLOUD_LOCATION:us-central1}
+spring.ai.google.genai.chat.options.model=${GEMINI_MODEL:gemini-2.5-flash}
+spring.ai.google.genai.embedding.project-id=${GOOGLE_CLOUD_PROJECT:}
+spring.ai.google.genai.embedding.location=${GOOGLE_CLOUD_LOCATION:us-central1}
+spring.ai.google.genai.embedding.options.model=${GEMINI_EMBED_MODEL:gemini-embedding-001}
 ```
 
+项目保留了 Vertex AI 的模块名，对话和嵌入分别由 Google GenAI 的两个 Starter 提供。两处配置共用项目 ID 和区域。使用服务账号时，把
+JSON 文件路径放到 `GOOGLE_APPLICATION_CREDENTIALS` 中，已经配置应用默认凭证的可以跳过这一步。
+
 ### 4.4 对话服务
+
+项目里的 `ChatController` 接收文本消息。下面我们再用 `ChatClient` 封装对话和流式输出，第 4.4、4.5
+节是扩展示例。图片和音频实验还需要另外传入媒体内容。直接运行项目可以跳到第 4.7 节。
 
 ```java
 package io.github.partmeai.vertexai.service;
@@ -301,25 +233,25 @@ import java.util.Map;
 
 @Service
 public class ChatService {
-    
+
     private final ChatClient chatClient;
-    
+
     public ChatService(ChatClient chatClient) {
         this.chatClient = chatClient;
     }
-    
+
     public Map<String, Object> chat(String message) {
         String response = chatClient.prompt()
                 .user(message)
                 .call()
                 .content();
-        
+
         return Map.of(
                 "message", message,
                 "response", response
         );
     }
-    
+
     public Flux<String> streamingChat(String message) {
         return chatClient.prompt()
                 .user(message)
@@ -342,20 +274,20 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-public class ChatController {
-    
+public class ChatExtensionController {
+
     private final ChatService chatService;
-    
-    public ChatController(ChatService chatService) {
+
+    public ChatExtensionController(ChatService chatService) {
         this.chatService = chatService;
     }
-    
+
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody Map<String, String> request) {
         String message = request.get("message");
         return chatService.chat(message);
     }
-    
+
     @GetMapping(value = "/chat/stream", produces = "text/event-stream")
     public Flux<String> streamingChat(@RequestParam String message) {
         return chatService.streamingChat(message);
@@ -368,14 +300,37 @@ public class ChatController {
 ```java
 package io.github.partmeai.vertexai;
 
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.RouterFunctions;
+import org.springframework.web.servlet.function.ServerResponse;
 
 @SpringBootApplication
 public class SpringAiVertexAiApplication {
-    
+
     public static void main(String[] args) {
         SpringApplication.run(SpringAiVertexAiApplication.class, args);
+    }
+
+    @Bean
+    RouterFunction<ServerResponse> routes(ChatClient chatClient) {
+        return RouterFunctions.route()
+            .GET("/ask", req ->
+                ServerResponse.ok().body(
+                    chatClient.prompt(req.param("question")
+                            .orElse("tell me a joke"))
+                            .call()
+                            .content()))
+            .build();
+    }
+
+
+    @Bean
+    ChatClient chatClient(ChatClient.Builder builder) {
+        return builder.build();
     }
 }
 ```
@@ -385,9 +340,11 @@ public class SpringAiVertexAiApplication {
 #### 4.7.1 本地运行
 
 ```bash
-export GCP_PROJECT_ID=your-project-id
-export GCP_LOCATION=us-central1
-export GCP_CREDENTIALS_LOCATION=file:/path/to/credentials.json
+export GOOGLE_CLOUD_PROJECT=your-project-id
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json
+# 在仓库根目录执行
+mvn -pl spring-ai-common -am install -DskipTests
 cd spring-ai-vertexai-gemini
 mvn spring-boot:run
 ```
@@ -395,11 +352,12 @@ mvn spring-boot:run
 #### 4.7.2 打包部署
 
 ```bash
-export GCP_PROJECT_ID=your-project-id
-export GCP_LOCATION=us-central1
-export GCP_CREDENTIALS_LOCATION=file:/path/to/credentials.json
-mvn clean package -DskipTests
-java -jar target/spring-ai-vertexai-gemini-1.0.0-SNAPSHOT.jar
+export GOOGLE_CLOUD_PROJECT=your-project-id
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-vertexai-gemini -am package
+java -jar spring-ai-vertexai-gemini/target/spring-ai-vertexai-gemini-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ---
@@ -408,12 +366,22 @@ java -jar target/spring-ai-vertexai-gemini-1.0.0-SNAPSHOT.jar
 
 ### 5.1 API 接口说明
 
+先试一下项目的文本生成和嵌入接口，分别查看 `success`、`generation` 和 `embeddings`。项目还提供了 `GET /ask?question=Hello`
+和 `POST /sql`，后者接收带 `question` 的 JSON 对象。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+curl -fsS -G 'http://localhost:8080/v1/embedding' --data-urlencode 'message=春天来了'
+```
+
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单对话 | POST | `/api/chat` | 简单的单次对话 |
-| 流式响应 | GET | `/api/chat/stream` | 流式输出响应 |
+下面的 `/api` 接口和客户端示例配合前面手写的 `ChatExtensionController` 使用。
+
+| 接口     | 方法 | 路径               | 说明           |
+|----------|------|--------------------|----------------|
+| 简单对话 | POST | `/api/chat`        | 简单的单次对话 |
+| 流式响应 | GET  | `/api/chat/stream` | 流式输出响应   |
 
 #### 5.1.2 接口使用示例
 
@@ -436,19 +404,19 @@ import java.util.Map;
 
 public class VertexAIClient {
 
-    private static final String BASE_URL = "http://localhost:8080/api/vertexai";
+    private static final String BASE_URL = "http://localhost:8080";
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String chat(String message) {
-        String url = BASE_URL + "/chat?message={message}";
-        return restTemplate.getForObject(url, String.class, message);
+        Map<String, Object> result = chatCompletion(Map.of("message", message));
+        return (String) result.get("response");
     }
 
     public Map<String, Object> chatCompletion(Map<String, Object> request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
-        return restTemplate.postForObject(BASE_URL + "/completions", entity, Map.class);
+        return restTemplate.postForObject(BASE_URL + "/api/chat", entity, Map.class);
     }
 }
 ```
@@ -458,14 +426,23 @@ public class VertexAIClient {
 ### 6.1 启动应用
 
 ```bash
-export GCP_PROJECT_ID=your-project-id
-export GCP_LOCATION=us-central1
-export GCP_CREDENTIALS_LOCATION=file:/path/to/credentials.json
-cd spring-ai-vertexai-gemini
-mvn spring-boot:run
+export GOOGLE_CLOUD_PROJECT=your-project-id
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/credentials.json
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-vertexai-gemini -am package
+java -jar spring-ai-vertexai-gemini/target/spring-ai-vertexai-gemini-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ### 6.2 简单测试
+
+只运行项目时，先调用已有接口。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+```
+
+添加了扩展控制器后，还可以这样测试。
 
 ```bash
 curl -X POST http://localhost:8080/api/chat \
@@ -475,13 +452,14 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 6.3 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Google Vertex AI 官方文档](https://cloud.google.com/vertex-ai) 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Google Vertex AI 官方文档](https://cloud.google.com/vertex-ai)
+> 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
 
 ## 七、最佳实践
 
 1. **模型选择**：
-   - 通用对话：gemini-pro
-   - 复杂任务：gemini-ultra
+    - 通用对话：gemini-pro
+    - 复杂任务：gemini-ultra
 
 2. **多模态应用**：充分利用 Gemini 的多模态能力
 
@@ -489,9 +467,9 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 7.1 模型推荐表
 
-| 场景 | 推荐模型 |
-|------|----------|
-| 通用对话 | gemini-pro |
+| 场景     | 推荐模型     |
+|----------|--------------|
+| 通用对话 | gemini-pro   |
 | 复杂任务 | gemini-ultra |
 
 ### 7.2 凭证配置问题
@@ -508,12 +486,12 @@ curl -X POST http://localhost:8080/api/chat \
 ## 八、相关资源
 
 - Google Vertex AI 官方文档：https://cloud.google.com/vertex-ai
-- Spring AI Vertex AI Gemini：参考官方文档
+- [本例的 Google GenAI 依赖](../../../spring-ai-vertexai-gemini/pom.xml)
 - 示例模块：spring-ai-vertexai-gemini
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../../README.md#-许可证)。
 
 ### 8.2 致谢
 

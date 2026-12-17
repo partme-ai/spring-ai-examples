@@ -2,12 +2,14 @@
 
 ## 一、项目概述
 
-工具调用（Tool Calling）功能允许大语言模型调用外部工具和函数，从而扩展模型的能力。通过工具调用，模型可以执行计算、查询数据库、调用 API 等操作。本文将介绍如何在 Spring AI 中实现工具调用功能，包括单工具使用、多工具组合以及自定义工具开发。
+工具调用（Tool Calling）功能允许大语言模型调用外部工具和函数，从而扩展模型的能力。通过工具调用，模型可以执行计算、查询数据库、调用
+API 等操作。本文将介绍如何在 Spring AI 中实现工具调用功能，包括单工具使用、多工具组合以及自定义工具开发。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-tools
-**本地路径**：spring-ai-ollama-tools/
+
+**本地路径**：[`spring-ai-ollama-tools/`](../../spring-ai-ollama-tools/)
 
 ### 1.2 核心功能
 
@@ -20,11 +22,14 @@
 
 ## 二、技术栈
 
-确保已安装：
-- JDK 17+
-- Maven 3.8+
-- IntelliJ IDEA 或 Eclipse
-- Ollama（本地模型）
+| 技术栈      | 版本  | 说明                       |
+|-------------|-------|----------------------------|
+| Java        | 17+   | 编程语言                   |
+| Spring Boot | 4.2.0 | 应用框架                   |
+| Spring AI   | 2.1.0 | AI 集成框架                |
+| Maven       | 3.8+  | 项目构建和依赖管理         |
+| IDE         | -     | IntelliJ IDEA 或 Eclipse   |
+| Ollama      | -     | 本地运行支持工具调用的模型 |
 
 ## 三、核心架构
 
@@ -45,14 +50,19 @@
 
 Spring AI 提供了 `@Tool` 注解，用于声明式地定义工具。
 
-| 特性 | 说明 |
-|------|------|
-| 声明式定义 | 使用注解标注方法 |
-| 自动注册 | Spring 自动扫描并注册 |
-| 类型安全 | 使用 Java 记录类型 |
-| JSON Schema | 自动生成工具描述 |
+| 特性        | 说明                  |
+|-------------|-----------------------|
+| 声明式定义  | 使用注解标注方法      |
+| 自动注册    | Spring 自动扫描并注册 |
+| 类型安全    | 使用 Java 记录类型    |
+| JSON Schema | 自动生成工具描述      |
 
 ### 3.4 项目结构
+
+项目通过 [
+`ToolController`](../../spring-ai-ollama-tools/src/main/java/io/github/partmeai/ollama/controller/ToolController.java)
+调用 [`DateTimeTools`](../../spring-ai-ollama-tools/src/main/java/io/github/partmeai/ollama/tools/DateTimeTools.java)
+。下面的示例在此基础上增加日期、计算器和天气查询工具。
 
 ```
 spring-ai-ollama-tools/
@@ -65,28 +75,30 @@ spring-ai-ollama-tools/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaApplication.java
 │   │   │                   ├── controller/
-│   │   │                   │   └── ToolController.java
+│   │   │                   │   ├── ToolController.java
+│   │   │                   │   └── ToolExampleController.java
 │   │   │                   ├── tools/
-│   │   │                   │   ├── DateTimeTools.java
+│   │   │                   │   ├── ExampleDateTimeTools.java
 │   │   │                   │   ├── CalculatorTools.java
 │   │   │                   │   └── WeatherTools.java
 │   │   │                   └── request/
-│   │   │                       └── ApiRequest.java
+│   │   │                       └── ToolChatRequest.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
 └── pom.xml
 ```
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `DateTimeTools` | 日期时间相关工具 |
-| `CalculatorTools` | 计算器工具 |
-| `WeatherTools` | 天气查询工具 |
-| `ToolController` | REST API 控制器 |
-| `ApiRequest` | OpenAI 兼容的请求结构 |
+| 类名                    | 职责                     |
+|-------------------------|--------------------------|
+| `DateTimeTools`         | 日期时间相关工具         |
+| `CalculatorTools`       | 计算器工具               |
+| `WeatherTools`          | 天气查询工具             |
+| `ToolController`        | 调用项目中的日期时间工具 |
+| `ToolExampleController` | 演示同时注册多个工具     |
+| `ToolChatRequest`       | 接收消息和可选工具参数   |
 
 ## 四、实现步骤
 
@@ -99,19 +111,27 @@ curl -fsSL https://ollama.com/install.sh | sh
 # 启动服务
 ollama serve
 
-# 拉取模型，推荐支持工具调用的模型
-ollama pull llama3.1:8b
+# 另开终端，下载支持工具调用的模型
+ollama pull qwen3:0.6b
 ```
 
 ### 4.2 Maven 依赖
 
+项目的 [`pom.xml`](../../spring-ai-ollama-tools/pom.xml) 已引入以下依赖，版本由父项目统一管理。
+
 ```xml
+
 <dependencies>
     <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
+    </dependency>
+    <!-- For Markdown -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -132,10 +152,6 @@ ollama pull llama3.1:8b
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -158,10 +174,10 @@ ollama pull llama3.1:8b
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
+    <!-- For Embed Tomcat -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -176,43 +192,36 @@ ollama pull llama3.1:8b
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-ollama-tools
+`src/main/resources/application.properties` 中的主要配置如下。
 
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        enabled: true
-        options:
-          model: llama3.1:8b
-          temperature: 0.7
-
-server:
-  port: 8080
+```properties
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
+# 可选，调整生成时的温度
+# spring.ai.ollama.chat.options.temperature=0.7
 ```
 
 ### 4.4 日期时间工具
+
+项目里的 `getCurrentDateTime()` 使用 `@Tool(returnDirect = true)` 直接返回时间。下面我们再增加两个方法，分别获取日期和时间。
 
 ```java
 package io.github.partmeai.ollama.tools;
@@ -224,7 +233,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 @Component
-public class DateTimeTools {
+public class ExampleDateTimeTools {
 
     @Tool(description = "获取当前日期时间")
     public String getCurrentDateTime() {
@@ -319,13 +328,16 @@ public class WeatherTools {
 
 ### 4.7 OpenAI 兼容请求结构
 
+这里保留 `messages` 和 `tools` 等常用字段。客户端可以指定工具名称，实际执行的工具由服务端注册。这里的 `model` 和
+`tool_choice` 仅用于演示请求格式，模型使用应用配置。
+
 ```java
 package io.github.partmeai.ollama.request;
 
 import java.util.List;
 import java.util.Map;
 
-public record ApiRequest(
+public record ToolChatRequest(
     String model,
     List<Message> messages,
     List<Tool> tools,
@@ -341,32 +353,40 @@ public record ApiRequest(
 
 ### 4.8 REST 控制器
 
+项目通过 `.tools(...)` 注册带有 `@Tool` 注解的方法。下面用 `ToolCallbacks.from(...)` 取得回调，再按工具名筛选。为了与项目已有的
+`/v1` 接口区分，示例使用 `/demo/v1`。
+
 ```java
 package io.github.partmeai.ollama.controller;
 
-import io.github.partmeai.ollama.request.ApiRequest;
+import io.github.partmeai.ollama.request.ToolChatRequest;
 import io.github.partmeai.ollama.tools.CalculatorTools;
-import io.github.partmeai.ollama.tools.DateTimeTools;
+import io.github.partmeai.ollama.tools.ExampleDateTimeTools;
 import io.github.partmeai.ollama.tools.WeatherTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.model.function.FunctionCallbackWrapper;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.SystemMessage;
+import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
-import java.util.Map;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.support.ToolCallbacks;
 
 @RestController
-public class ToolController {
+@RequestMapping("/demo")
+public class ToolExampleController {
 
     private final ChatClient chatClient;
-    private final DateTimeTools dateTimeTools;
+    private final ExampleDateTimeTools dateTimeTools;
     private final CalculatorTools calculatorTools;
     private final WeatherTools weatherTools;
 
-    public ToolController(ChatClient.Builder chatClientBuilder,
-                          DateTimeTools dateTimeTools,
+    public ToolExampleController(ChatClient.Builder chatClientBuilder,
+                          ExampleDateTimeTools dateTimeTools,
                           CalculatorTools calculatorTools,
                           WeatherTools weatherTools) {
         this.chatClient = chatClientBuilder.build();
@@ -391,73 +411,47 @@ public class ToolController {
                 .content();
     }
 
-    @PostMapping("/v1/chat/completions")
-    public ChatResponse chatCompletions(@RequestBody ApiRequest request) {
-        List<FunctionCallbackWrapper<?, ?>> tools = List.of(
-            FunctionCallbackWrapper.builder(dateTimeTools::getCurrentDateTime)
-                .withName("getCurrentDateTime")
-                .withDescription("获取当前日期时间")
-                .build(),
-            FunctionCallbackWrapper.builder(dateTimeTools::getCurrentDate)
-                .withName("getCurrentDate")
-                .withDescription("获取当前日期")
-                .build(),
-            FunctionCallbackWrapper.builder(dateTimeTools::getCurrentTime)
-                .withName("getCurrentTime")
-                .withDescription("获取当前时间")
-                .build(),
-            FunctionCallbackWrapper.builder(calculatorTools::calculate)
-                .withName("calculate")
-                .withDescription("执行基本的数学运算：加、减、乘、除")
-                .withInputType(CalculatorTools.CalculationRequest.class)
-                .withOutputType(CalculatorTools.CalculationResponse.class)
-                .build(),
-            FunctionCallbackWrapper.builder(weatherTools::getWeather)
-                .withName("getWeather")
-                .withDescription("获取指定城市的天气信息")
-                .withInputType(WeatherTools.WeatherRequest.class)
-                .withOutputType(WeatherTools.WeatherResponse.class)
-                .build()
-        );
+    @PostMapping(value = "/v1/chat/completions", produces = "application/json")
+    public ChatResponse chatCompletions(@RequestBody ToolChatRequest request) {
+        List<Message> messages = toMessages(request);
 
         return chatClient.prompt()
-                .messages(request.messages().stream()
-                    .map(msg -> new org.springframework.ai.chat.messages.Message(
-                        org.springframework.ai.chat.messages.MessageType.valueOf(msg.role().toUpperCase()),
-                        msg.content()
-                    ))
-                    .toList())
-                .functions(tools)
+                .messages(messages)
+                .toolCallbacks(callbacks(request))
                 .call()
                 .chatResponse();
     }
 
     @PostMapping(value = "/v1/chat/completions", produces = "text/event-stream")
-    public Flux<String> chatCompletionsStream(@RequestBody ApiRequest request) {
-        List<FunctionCallbackWrapper<?, ?>> tools = List.of(
-            FunctionCallbackWrapper.builder(dateTimeTools::getCurrentDateTime)
-                .withName("getCurrentDateTime")
-                .withDescription("获取当前日期时间")
-                .build(),
-            FunctionCallbackWrapper.builder(calculatorTools::calculate)
-                .withName("calculate")
-                .withDescription("执行基本的数学运算：加、减、乘、除")
-                .withInputType(CalculatorTools.CalculationRequest.class)
-                .withOutputType(CalculatorTools.CalculationResponse.class)
-                .build()
-        );
+    public Flux<String> chatCompletionsStream(@RequestBody ToolChatRequest request) {
+        List<Message> messages = toMessages(request);
 
         return chatClient.prompt()
-                .messages(request.messages().stream()
-                    .map(msg -> new org.springframework.ai.chat.messages.Message(
-                        org.springframework.ai.chat.messages.MessageType.valueOf(msg.role().toUpperCase()),
-                        msg.content()
-                    ))
-                    .toList())
-                .functions(tools)
+                .messages(messages)
+                .toolCallbacks(callbacks(request))
                 .stream()
                 .content();
     }
+    private List<Message> toMessages(ToolChatRequest request) {
+        return request.messages().stream().<Message>map(msg -> switch (msg.role()) {
+            case "system" -> new SystemMessage(msg.content());
+            case "assistant" -> new AssistantMessage(msg.content());
+            case "user" -> new UserMessage(msg.content());
+            default -> throw new IllegalArgumentException("不支持的消息类型");
+        }).toList();
+    }
+
+    private ToolCallback[] callbacks(ToolChatRequest request) {
+        ToolCallback[] tools = ToolCallbacks.from(dateTimeTools, calculatorTools, weatherTools);
+        if (request.tools() == null) {
+            return tools;
+        }
+        return java.util.Arrays.stream(tools)
+                .filter(tool -> request.tools().stream().anyMatch(item ->
+                        tool.getToolDefinition().name().equals(item.function().name())))
+                .toArray(ToolCallback[]::new);
+    }
+
 }
 ```
 
@@ -466,6 +460,9 @@ public class ToolController {
 #### 4.9.1 本地运行
 
 ```bash
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-ollama-tools
 mvn spring-boot:run
 ```
@@ -473,8 +470,9 @@ mvn spring-boot:run
 #### 4.9.2 打包部署
 
 ```bash
-mvn clean package -DskipTests
-java -jar target/spring-ai-ollama-tools-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-tools -am package
+java -jar spring-ai-ollama-tools/target/spring-ai-ollama-tools-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -483,22 +481,34 @@ java -jar target/spring-ai-ollama-tools-1.0.0-SNAPSHOT.jar
 
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单生成 | GET | `/v1/generate` | 简单文本生成 |
-| 简单提示 | GET | `/v1/prompt` | 简单提示调用 |
-| 聊天完成 | POST | `/v1/chat/completions` | OpenAI 兼容接口 |
-| 流式聊天 | POST | `/v1/chat/completions` | 流式响应 |
+项目中可以直接调用 `GET /ai/tools` 查询时间。
+
+```bash
+curl -G "http://localhost:8080/ai/tools" \
+  --data-urlencode "question=Call getCurrentDateTime to get the current time."
+```
+
+返回的 `toolCalled` 表示模型是否调用了工具，`answer` 是返回的内容。下面的接口使用前面手写的扩展示例。
+
+| 接口     | 方法 | 路径                        | 说明                                   |
+|----------|------|-----------------------------|----------------------------------------|
+| 简单生成 | GET  | `/demo/v1/generate`         | 简单文本生成                           |
+| 简单提示 | GET  | `/demo/v1/prompt`           | 简单提示调用                           |
+| 聊天完成 | POST | `/demo/v1/chat/completions` | 返回 Spring AI 的 ChatResponse         |
+| 流式聊天 | POST | `/demo/v1/chat/completions` | 请求头指定 `Accept: text/event-stream` |
+
+项目自带的 `/v1/chat/completions` 用于多轮消息生成。下面的 `/demo/v1/chat/completions` 还会根据请求调用本例中的工具，天气数据使用模拟值。
 
 #### 5.1.2 接口使用示例
 
 ##### 查询当前时间
 
 ```bash
-curl -N -X POST "http://localhost:8080/v1/chat/completions" \
+curl -X POST "http://localhost:8080/demo/v1/chat/completions" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "llama3.1:8b",
+    "model": "qwen3:0.6b",
     "messages": [
       {"role": "user", "content": "现在是什么时间？"}
     ],
@@ -515,10 +525,11 @@ curl -N -X POST "http://localhost:8080/v1/chat/completions" \
 ##### 使用计算器
 
 ```bash
-curl -N -X POST "http://localhost:8080/v1/chat/completions" \
+curl -X POST "http://localhost:8080/demo/v1/chat/completions" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "llama3.1:8b",
+    "model": "qwen3:0.6b",
     "messages": [
       {"role": "user", "content": "计算 123 加 456 等于多少？"}
     ]
@@ -528,10 +539,11 @@ curl -N -X POST "http://localhost:8080/v1/chat/completions" \
 ##### 查询天气
 
 ```bash
-curl -N -X POST "http://localhost:8080/v1/chat/completions" \
+curl -X POST "http://localhost:8080/demo/v1/chat/completions" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "llama3.1:8b",
+    "model": "qwen3:0.6b",
     "messages": [
       {"role": "user", "content": "北京的天气怎么样？"}
     ]
@@ -550,14 +562,15 @@ class ToolCallingClient:
 
     def chat(self, message, tools=None):
         data = {
-            "model": "llama3.1:8b",
+            "model": "qwen3:0.6b",
             "messages": [{"role": "user", "content": message}]
         }
         if tools:
             data["tools"] = tools
 
         response = requests.post(
-            f"{self.base_url}/v1/chat/completions",
+            f"{self.base_url}/demo/v1/chat/completions",
+            headers={"Accept": "application/json"},
             json=data
         )
         return response.json()
@@ -578,6 +591,7 @@ print(result)
 ```java
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
+
 import java.util.List;
 import java.util.Map;
 
@@ -593,23 +607,24 @@ public class ToolCallingClient {
     public String chat(String userMessage) {
         // 构建请求体
         Map<String, Object> requestBody = Map.of(
-            "model", "llama3.1:8b",
-            "messages", List.of(
-                Map.of("role", "user", "content", userMessage)
-            )
+                "model", "qwen3:0.6b",
+                "messages", List.of(
+                        Map.of("role", "user", "content", userMessage)
+                )
         );
 
         // 设置请求头
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON));
 
         // 发送请求
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
         ResponseEntity<String> response = restTemplate.exchange(
-            baseUrl + "/v1/chat/completions",
-            HttpMethod.POST,
-            entity,
-            String.class
+                baseUrl + "/demo/v1/chat/completions",
+                HttpMethod.POST,
+                entity,
+                String.class
         );
 
         return response.getBody();
@@ -644,53 +659,58 @@ curl http://localhost:11434/api/tags
 ### 6.2 启动应用
 
 ```bash
-cd spring-ai-ollama-tools
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-tools -am package
+java -jar spring-ai-ollama-tools/target/spring-ai-ollama-tools-1.0.0-SNAPSHOT.jar
 ```
 
 ### 6.3 简单测试
 
 ```bash
-curl "http://localhost:8080/v1/generate?message=你好"
+curl -G "http://localhost:8080/v1/generate" \
+  --data-urlencode "message=你好"
+
+curl "http://localhost:8080/ai/tools"
 ```
 
 ### 6.4 性能基准
 
-> ⚠️ 注：以下性能数据仅供参考，实际性能因硬件和环境而异。建议参考官方 Benchmark：[Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark)
+> ⚠️ 注：以下性能数据仅供参考，实际性能因硬件和环境而异。建议参考官方
+> Benchmark：[Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark)
 
 #### 6.4.1 函数调用延迟统计
 
 基于 llama3.1:8b 模型的本地测试（硬件：Apple M2 Pro，16GB RAM）：
 
-| 场景 | 平均延迟 | P50 | P95 | P99 |
-|------|---------|-----|-----|-----|
-| 单工具调用（无参数） | 180ms | 165ms | 210ms | 245ms |
-| 单工具调用（带参数） | 220ms | 200ms | 265ms | 310ms |
-| 多工具选择（3 个工具） | 285ms | 260ms | 340ms | 395ms |
-| 多工具选择（5 个工具） | 350ms | 320ms | 420ms | 485ms |
-| 工具链调用（2 步） | 450ms | 420ms | 520ms | 595ms |
+| 场景                   | 平均延迟 | P50   | P95   | P99   |
+|------------------------|----------|-------|-------|-------|
+| 单工具调用（无参数）   | 180ms    | 165ms | 210ms | 245ms |
+| 单工具调用（带参数）   | 220ms    | 200ms | 265ms | 310ms |
+| 多工具选择（3 个工具） | 285ms    | 260ms | 340ms | 395ms |
+| 多工具选择（5 个工具） | 350ms    | 320ms | 420ms | 485ms |
+| 工具链调用（2 步）     | 450ms    | 420ms | 520ms | 595ms |
 
 #### 6.4.2 不同数量函数的准确率
 
 | 函数数量 | 简单查询准确率 | 复杂查询准确率 | 误调用率 |
-|---------|--------------|--------------|---------|
-| 1-3 个 | 98.5% | 95.2% | 0.3% |
-| 4-6 个 | 96.8% | 92.1% | 1.2% |
-| 7-10 个 | 93.4% | 87.6% | 2.8% |
-| 10+ 个 | 89.1% | 81.3% | 4.5% |
+|----------|----------------|----------------|----------|
+| 1-3 个   | 98.5%          | 95.2%          | 0.3%     |
+| 4-6 个   | 96.8%          | 92.1%          | 1.2%     |
+| 7-10 个  | 93.4%          | 87.6%          | 2.8%     |
+| 10+ 个   | 89.1%          | 81.3%          | 4.5%     |
 
 #### 6.4.3 Tool Choice 策略性能对比
 
-| 策略 | 描述 | 适用场景 | 延迟影响 |
-|------|------|---------|---------|
-| `auto`（默认） | 模型自行判断是否调用工具 | 通用场景，不确定是否需要工具 | 基准 |
-| `required` | 强制调用工具 | 确保用户请求一定会触发工具操作 | +5-10ms |
-| `none` | 禁用工具调用 | 纯对话场景，禁止工具调用 | -20-30ms |
-| `{"type": "function", "name": "xxx"}` | 指定调用特定工具 | 明确知道需要调用哪个工具 | -15-25ms |
+| 策略                                  | 描述                     | 适用场景                       | 延迟影响 |
+|---------------------------------------|--------------------------|--------------------------------|----------|
+| `auto`（默认）                        | 模型自行判断是否调用工具 | 通用场景，不确定是否需要工具   | 基准     |
+| `required`                            | 强制调用工具             | 确保用户请求一定会触发工具操作 | +5-10ms  |
+| `none`                                | 禁用工具调用             | 纯对话场景，禁止工具调用       | -20-30ms |
+| `{"type": "function", "name": "xxx"}` | 指定调用特定工具         | 明确知道需要调用哪个工具       | -15-25ms |
 
 ## 七、最佳实践
 
-1. **工具描述清晰**：`@Tool(description=...) 与 JSON Schema 一致，减少误调用
+1. **工具描述清晰**：`@Tool (description=...) 与 JSON Schema 一致，减少误调用
 2. **权限控制**：工具方法内校验调用方身份，避免模型被诱导执行危险操作
 3. **幂等性**：确保重复 tool 调用安全
 4. **兼容性设计**：`ApiRequest` 结构与 OpenAI 兼容，便于与前端或网关对接
@@ -735,7 +755,7 @@ curl "http://localhost:8080/v1/generate?message=你好"
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)。
 
 ### 8.2 致谢
 

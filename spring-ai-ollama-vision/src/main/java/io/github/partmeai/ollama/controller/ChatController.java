@@ -4,15 +4,11 @@ import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
@@ -53,15 +49,15 @@ public class ChatController {
         try {
             String response = chatModel.call(message);
             return Map.of(
-                "success", true,
-                "generation", response,
-                "message", "Generated successfully"
+                    "success", true,
+                    "generation", response,
+                    "message", "Generated successfully"
             );
         } catch (Exception e) {
             return Map.of(
-                "success", false,
-                "error", e.getMessage(),
-                "message", "Generation failed"
+                    "success", false,
+                    "error", e.getMessage(),
+                    "message", "Generation failed"
             );
         }
     }
@@ -95,5 +91,6 @@ public class ChatController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record ImageRequest(String imageBase64, String prompt) {}
+    public record ImageRequest(String imageBase64, String prompt) {
+    }
 }

@@ -6,16 +6,15 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
-
 本项目是 Spring AI 框架下集成 MiniMax 的示例，展示了如何在 Java/Spring Boot 应用中使用 MiniMax 系列模型进行文本生成和对话。
 
-### 1.2 代码地址
+### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-minimax
-**本地路径**：`spring-ai-minimax/`
 
-### 1.3 核心功能
+**本地路径**：[`spring-ai-minimax/`](../../../spring-ai-minimax/)
+
+### 1.2 核心功能
 
 - **MiniMax 系列模型**：提供强大的大语言模型
 - **强大中文能力**：在中文理解和生成方面表现出色
@@ -25,16 +24,18 @@
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| MiniMax API | - | MiniMax 大语言模型 |
-| spring-ai-autoconfigure-model-minimax | - | Spring AI MiniMax 集成 |
+| 技术栈                         | 版本  | 说明                   |
+|--------------------------------|-------|------------------------|
+| Java                           | 17+   | 编程语言               |
+| Spring Boot                    | 4.2.0 | 基础框架               |
+| Spring AI                      | 2.1.0 | AI 能力集成            |
+| MiniMax API                    | -     | MiniMax 大语言模型     |
+| spring-ai-starter-model-openai | -     | Spring AI MiniMax 集成 |
 
 ### 2.1 开发环境
 
 确保已安装：
+
 - JDK 17+
 - Maven 3.8+
 - IntelliJ IDEA 或 Eclipse
@@ -48,12 +49,12 @@ MiniMax 是中国的人工智能公司，提供强大的大语言模型。
 
 ### 3.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
+| 特性     | 说明                     |
+|----------|--------------------------|
 | 中文能力 | 强大的中文理解和生成能力 |
-| 工具调用 | 原生支持函数调用 |
-| 本地优化 | 针对中文场景优化 |
-| 快速响应 | 响应速度快 |
+| 工具调用 | 原生支持函数调用         |
+| 本地优化 | 针对中文场景优化         |
+| 快速响应 | 响应速度快               |
 
 ### 3.3 项目结构
 
@@ -61,19 +62,17 @@ MiniMax 是中国的人工智能公司，提供强大的大语言模型。
 spring-ai-minimax/
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── io/
-│   │   │       └── github/
-│   │   │           └── partmeai/
-│   │   │               └── minimax/
-│   │   │                   ├── SpringAiMinimaxApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   └── ChatController.java
-│   │   │                   └── service/
-│   │   │                       └── ChatService.java
+│   │   ├── java/io/github/partmeai/zhipuai/
+│   │   │   ├── SpringAiZhipuAiApplication.java
+│   │   │   ├── controller/
+│   │   │   │   ├── ChatController.java
+│   │   │   │   └── EmbeddingController.java
+│   │   │   └── router/
+│   │   │       └── RouterFunctionConfig.java
 │   │   └── resources/
-│   │       └── application.yml
-│   └── test/
+│   │       └── application.properties
+│   └── test/java/io/github/partmeai/zhipuai/
+│       └── SpringAiZhipuAiApplicationTests.java
 └── pom.xml
 ```
 
@@ -88,121 +87,27 @@ spring-ai-minimax/
 
 ### 4.2 Maven 依赖
 
+版本由父工程统一管理。下面是 `spring-ai-minimax/pom.xml` 中的依赖。
+
 ```xml
 <dependencies>
-    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-    <!-- For Chat Completion & Embedding -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-minimax</artifactId>
-        <exclusions>
-            <exclusion>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-logging</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
-    <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -218,10 +123,9 @@ spring-ai-minimax/
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -233,48 +137,53 @@ spring-ai-minimax/
         <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-typesense</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-openai</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-minimax
-  
-  ai:
-    minimax:
-      api-key: ${MINIMAX_API_KEY:your-api-key}
-      chat:
-        enabled: true
-        options:
-          temperature: 0.7
+在 `src/main/resources/application.properties` 中配置模型。
 
-server:
-  port: 8080
+```properties
+spring.ai.openai.api-key=${MINIMAX_API_KEY:}
+spring.ai.openai.base-url=${MINIMAX_BASE_URL:https://api.minimax.io/v1}
+spring.ai.openai.chat.options.model=${MINIMAX_MODEL:MiniMax-Text-01}
+spring.ai.openai.embedding.options.model=${MINIMAX_EMBED_MODEL:default}
 ```
+
+这里使用 MiniMax 的 OpenAI 兼容接口。`MINIMAX_MODEL` 默认取 `MiniMax-Text-01`，请按账号开通的模型调整。测试嵌入前还需要确认服务提供此接口，并给
+`MINIMAX_EMBED_MODEL` 设置有效模型名。
 
 ### 4.4 对话服务
 
+项目里的 `ChatController` 直接调用 `ChatModel`。第 4.4、4.5 节我们再用 `ChatClient` 封装一套接收 JSON
+消息、返回文本或流式内容的接口。直接运行项目可以跳到第 4.7 节。
+
 ```java
-package io.github.partmeai.minimax.service;
+package io.github.partmeai.zhipuai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -284,25 +193,25 @@ import java.util.Map;
 
 @Service
 public class ChatService {
-    
+
     private final ChatClient chatClient;
-    
+
     public ChatService(ChatClient chatClient) {
         this.chatClient = chatClient;
     }
-    
+
     public Map<String, Object> chat(String message) {
         String response = chatClient.prompt()
                 .user(message)
                 .call()
                 .content();
-        
+
         return Map.of(
                 "message", message,
                 "response", response
         );
     }
-    
+
     public Flux<String> streamingChat(String message) {
         return chatClient.prompt()
                 .user(message)
@@ -315,9 +224,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package io.github.partmeai.minimax.controller;
+package io.github.partmeai.zhipuai.controller;
 
-import io.github.partmeai.minimax.service.ChatService;
+import io.github.partmeai.zhipuai.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -325,20 +234,20 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-public class ChatController {
-    
+public class ChatExtensionController {
+
     private final ChatService chatService;
-    
-    public ChatController(ChatService chatService) {
+
+    public ChatExtensionController(ChatService chatService) {
         this.chatService = chatService;
     }
-    
+
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody Map<String, String> request) {
         String message = request.get("message");
         return chatService.chat(message);
     }
-    
+
     @GetMapping(value = "/chat/stream", produces = "text/event-stream")
     public Flux<String> streamingChat(@RequestParam String message) {
         return chatService.streamingChat(message);
@@ -349,16 +258,24 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package io.github.partmeai.minimax;
+package io.github.partmeai.zhipuai;
 
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class SpringAiMinimaxApplication {
-    
+public class SpringAiZhipuAiApplication {
+
     public static void main(String[] args) {
-        SpringApplication.run(SpringAiMinimaxApplication.class, args);
+        SpringApplication.run(SpringAiZhipuAiApplication.class, args);
+    }
+
+    @Bean
+    ChatClient chatClient(ChatModel chatModel) {
+        return ChatClient.builder(chatModel).build();
     }
 }
 ```
@@ -369,6 +286,8 @@ public class SpringAiMinimaxApplication {
 
 ```bash
 export MINIMAX_API_KEY=your-api-key
+# 在仓库根目录执行
+mvn -pl spring-ai-common -am install -DskipTests
 cd spring-ai-minimax
 mvn spring-boot:run
 ```
@@ -377,8 +296,9 @@ mvn spring-boot:run
 
 ```bash
 export MINIMAX_API_KEY=your-api-key
-mvn clean package -DskipTests
-java -jar target/spring-ai-minimax-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-minimax -am package
+java -jar spring-ai-minimax/target/spring-ai-minimax-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ---
@@ -387,12 +307,22 @@ java -jar target/spring-ai-minimax-1.0.0-SNAPSHOT.jar
 
 ### 5.1 API 接口说明
 
+启动类保留了 `SpringAiZhipuAiApplication` 这个名字。通过下面两个接口，我们可以对比 `generation` 中的完整回答和
+`Flux<ChatResponse>` 中的分段结果。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+curl -fsSN -H "Accept: text/event-stream" -G 'http://localhost:8080/ai/generateStream' --data-urlencode 'message=讲个故事'
+```
+
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单对话 | POST | `/api/chat` | 简单的单次对话 |
-| 流式响应 | GET | `/api/chat/stream` | 流式输出响应 |
+下面的 `/api` 接口和客户端示例配合前面手写的 `ChatExtensionController` 使用。
+
+| 接口     | 方法 | 路径               | 说明           |
+|----------|------|--------------------|----------------|
+| 简单对话 | POST | `/api/chat`        | 简单的单次对话 |
+| 流式响应 | GET  | `/api/chat/stream` | 流式输出响应   |
 
 #### 5.1.2 接口使用示例
 
@@ -415,19 +345,19 @@ import java.util.Map;
 
 public class MiniMaxClient {
 
-    private static final String BASE_URL = "http://localhost:8080/api/minimax";
+    private static final String BASE_URL = "http://localhost:8080";
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String chat(String message) {
-        String url = BASE_URL + "/chat?message={message}";
-        return restTemplate.getForObject(url, String.class, message);
+        Map<String, Object> result = chatCompletion(Map.of("message", message));
+        return (String) result.get("response");
     }
 
     public Map<String, Object> chatCompletion(Map<String, Object> request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
-        return restTemplate.postForObject(BASE_URL + "/completions", entity, Map.class);
+        return restTemplate.postForObject(BASE_URL + "/api/chat", entity, Map.class);
     }
 }
 ```
@@ -438,11 +368,20 @@ public class MiniMaxClient {
 
 ```bash
 export MINIMAX_API_KEY=your-api-key
-cd spring-ai-minimax
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-minimax -am package
+java -jar spring-ai-minimax/target/spring-ai-minimax-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ### 6.2 简单测试
+
+只运行项目时，先调用已有接口。
+
+```bash
+curl -fsS -G 'http://localhost:8080/ai/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+```
+
+添加了扩展控制器后，还可以这样测试。
 
 ```bash
 curl -X POST http://localhost:8080/api/chat \
@@ -452,7 +391,8 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 6.3 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [MiniMax 官方文档](https://platform.minimaxi.com/document) 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [MiniMax 官方文档](https://platform.minimaxi.com/document)
+> 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
 
 ## 七、最佳实践
 
@@ -473,12 +413,12 @@ curl -X POST http://localhost:8080/api/chat \
 ## 八、相关资源
 
 - MiniMax 开放平台：https://platform.minimaxi.com/
-- Spring AI MiniMax：参考官方文档
+- [MiniMax 模块配置](../../../spring-ai-minimax/src/main/resources/application.properties)
 - 示例模块：spring-ai-minimax
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../../README.md#-许可证)。
 
 ### 8.2 致谢
 

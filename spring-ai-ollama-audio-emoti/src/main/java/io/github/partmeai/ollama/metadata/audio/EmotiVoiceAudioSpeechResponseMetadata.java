@@ -21,15 +21,35 @@ import org.springframework.util.Assert;
 public class EmotiVoiceAudioSpeechResponseMetadata extends AbstractResponseMetadata implements ResponseMetadata {
 
     /**
-     * 用于格式化模型元数据的模板，初始值为 {@code "{ @type: %1$s, requestsLimit: %2$s }"}。
-     */
-    protected static final String AI_METADATA_STRING = "{ @type: %1$s, requestsLimit: %2$s }";
-
-    /**
      * 缺省元数据或空值的共享实例。
      */
     public static final EmotiVoiceAudioSpeechResponseMetadata NULL = new EmotiVoiceAudioSpeechResponseMetadata() {
     };
+    /**
+     * 用于格式化模型元数据的模板，初始值为 {@code "{ @type: %1$s, requestsLimit: %2$s }"}。
+     */
+    protected static final String AI_METADATA_STRING = "{ @type: %1$s, requestsLimit: %2$s }";
+    /**
+     * 上游服务返回的限额和重置信息。
+     */
+    @Nullable
+    private RateLimit rateLimit;
+
+    /**
+     * 构造 {@code EmotiVoiceAudioSpeechResponseMetadata} 实例。
+     */
+    public EmotiVoiceAudioSpeechResponseMetadata() {
+        this(null);
+    }
+
+    /**
+     * 使用传入的参数初始化 {@code EmotiVoiceAudioSpeechResponseMetadata}。
+     *
+     * @param rateLimit 上游服务返回的限额和重置信息
+     */
+    public EmotiVoiceAudioSpeechResponseMetadata(@Nullable RateLimit rateLimit) {
+        this.rateLimit = rateLimit;
+    }
 
     /**
      * 使用参数提供的数据创建 {@code EmotiVoiceAudioSpeechResponseMetadata}。
@@ -53,28 +73,6 @@ public class EmotiVoiceAudioSpeechResponseMetadata extends AbstractResponseMetad
         Assert.notNull(result, "ChatTTS speech must not be null");
         EmotiVoiceAudioSpeechResponseMetadata speechResponseMetadata = new EmotiVoiceAudioSpeechResponseMetadata();
         return speechResponseMetadata;
-    }
-
-    /**
-     * 上游服务返回的限额和重置信息。
-     */
-    @Nullable
-    private RateLimit rateLimit;
-
-    /**
-     * 构造 {@code EmotiVoiceAudioSpeechResponseMetadata} 实例。
-     */
-    public EmotiVoiceAudioSpeechResponseMetadata() {
-        this(null);
-    }
-
-    /**
-     * 使用传入的参数初始化 {@code EmotiVoiceAudioSpeechResponseMetadata}。
-     *
-     * @param rateLimit 上游服务返回的限额和重置信息
-     */
-    public EmotiVoiceAudioSpeechResponseMetadata(@Nullable RateLimit rateLimit) {
-        this.rateLimit = rateLimit;
     }
 
     /**

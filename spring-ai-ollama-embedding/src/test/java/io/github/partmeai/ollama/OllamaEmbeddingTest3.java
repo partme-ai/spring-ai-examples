@@ -55,7 +55,7 @@ public class OllamaEmbeddingTest3 {
          */
         List<Document> documents = pdfReader.get();
         for (Document document : documents) {
-            System.out.println( JSONObject.of( "id", document.getId(), "embedding", embeddingModel.embed(document),"content", document.getFormattedContent(), "metadata", document.getMetadata()));
+            System.out.println(JSONObject.of("id", document.getId(), "embedding", embeddingModel.embed(document), "content", document.getFormattedContent(), "metadata", document.getMetadata()));
         }
     }
 

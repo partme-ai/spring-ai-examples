@@ -1,6 +1,7 @@
 # spring-ai-ollama-audio-whisper
 
-使用已安装的 `whisper-cli`。设置 `WHISPER_MODEL` 为本地模型文件，执行 `curl -F file=@speech.wav http://127.0.0.1:8080/v1/audio/transcriptions`，验证返回的 `text`。支持 10 MiB 以内 WAV。
+使用已安装的 `whisper-cli`。设置 `WHISPER_MODEL` 为本地模型文件，执行
+`curl -F file=@speech.wav http://127.0.0.1:8080/v1/audio/transcriptions`，验证返回的 `text`。支持 10 MiB 以内 WAV。
 
 在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 
@@ -17,7 +18,8 @@ java -jar spring-ai-ollama-audio-whisper/target/spring-ai-ollama-audio-whisper-1
 
 ### 项目介绍
 
-> 基于 Spring Boot 3.x 、Spring AI 和 [Ollama](https://ollama.com/)、[Whisper](https://github.com/openai/whisper) 的 Text-To-Speech (TTS) 功能示例。
+> 基于 Spring Boot 3.x 、Spring AI 和 [Ollama](https://ollama.com/)、[Whisper](https://github.com/openai/whisper) 的
+> Text-To-Speech (TTS) 功能示例。
 
 整合 Whisper 音频转录 与 本地 Ollama 服务器并输出 Speech-To-Text (STT) 语音识别
 
@@ -28,7 +30,8 @@ java -jar spring-ai-ollama-audio-whisper/target/spring-ai-ollama-audio-whisper-1
 
 ### 先决条件
 
-您首先需要在本地计算机上运行 Ollama。请参阅官方 [Ollama 项目自述文件](https://github.com/ollama/ollama "Ollama 项目自述文件")，开始在本地计算机上运行模型。
+您首先需要在本地计算机上运行
+Ollama。请参阅官方 [Ollama 项目自述文件](https://github.com/ollama/ollama "Ollama 项目自述文件")，开始在本地计算机上运行模型。
 
 Whisper 依赖 GPU 运行，因此在运行之前需要通过 `pip install` 安装 Cuda 。
 
@@ -43,27 +46,27 @@ Ollama Chat 模型是一个基于大型语言模型的对话系统，支持对�
 #### Qwen2
 
 > Qwen2 是阿里巴巴集团推出的全新系列大型语言模型。<br/>
-Qwen2基于29 种语言的数据进行训练，包括英语和中文。
+> Qwen2基于29 种语言的数据进行训练，包括英语和中文。
 
 **注意**: 安装 `ollama run qwen2` 将下载一个 4.4GB 的 docker 镜像。
 
 它有 4 种参数大小：0.5B、1.5B、7B、72B。
 在 7B 和 72B 模型中，上下文长度已扩展至128k 个 token。
 
-| Models       | Qwen2-0.5B | Qwen2-1.5B | Qwen2-7B | Qwen2-72B |
-|--------------|------------|------------|----------|-----------|
-| Params       | 0.49B      | 1.54B      | 7.07B    | 72.71B    |
-| Non-Emb Params | 0.35B    | 1.31B      | 5.98B    | 70.21B    |
-| GQA          | True       | True       | True     | True      |
-| Tie Embedding | True      | True       | False    | False     |
-| Context Length | 32K      | 32K        | 128K     | 128K      |
+| Models         | Qwen2-0.5B | Qwen2-1.5B | Qwen2-7B | Qwen2-72B |
+|----------------|------------|------------|----------|-----------|
+| Params         | 0.49B      | 1.54B      | 7.07B    | 72.71B    |
+| Non-Emb Params | 0.35B      | 1.31B      | 5.98B    | 70.21B    |
+| GQA            | True       | True       | True     | True      |
+| Tie Embedding  | True       | True       | False    | False     |
+| Context Length | 32K        | 32K        | 128K     | 128K      |
 
 - 文档地址：https://ollama.com/library/qwen2
 
 #### Llama 3
 
 > Meta Llama 3 是 Meta Inc. 开发的一系列模型，是最新推出的先进模型，具有8B和70B两种参数大小（预训练或指令调整）。<br/>
-Llama 3 指令调整模型针对对话/聊天用例进行了微调和优化，并且在常见基准测试中胜过许多可用的开源聊天模型。
+> Llama 3 指令调整模型针对对话/聊天用例进行了微调和优化，并且在常见基准测试中胜过许多可用的开源聊天模型。
 
 **注意**: 安装 `ollama run llama3` 将下载一个 4.7GB 的 docker 镜像。
 
@@ -89,23 +92,24 @@ ollama run llama3:70b-text
 
 #### Whisper
 
-> Whisper 是一种用于自动语音识别 (ASR) 和语音翻译的预训练模型。Whisper 模型基于 68 万小时的标记数据进行训练，表现出强大的泛化能力，可适用于许多数据集和领域，而无需进行微调。
+> Whisper 是一种用于自动语音识别 (ASR) 和语音翻译的预训练模型。Whisper 模型基于 68
+> 万小时的标记数据进行训练，表现出强大的泛化能力，可适用于许多数据集和领域，而无需进行微调。
 
 - Hugging Face：https://huggingface.co/openai/whisper-large-v3
 - GitHub：https://github.com/openai/whisper
 - Blog：https://openai.com/blog/whisper/
 
-
-下载耳语 模型并将其放在whisper子文件夹中（例如 https://openaipublic.azureedge.net/main/whisper/models/e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb/large-v3.pt）
+下载耳语
+模型并将其放在whisper子文件夹中（例如 https://openaipublic.azureedge.net/main/whisper/models/e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb/large-v3.pt）
 
 配置assistant.yaml设置。（默认情况下，设置为使用法语和 ollama mistral模型...）
 
 跑步assistant.py
- 
 
 #### Whisper API（方案1）
 
-> 此开源项目使用经过微调的 `Whisper ASR 模型` 提供了一个自托管 API，用于将语音转录为文本。此 API 允许您通过 HTTP 请求轻松将音频文件转换为文本。非常适合为您的应用程序添加语音识别功能。
+> 此开源项目使用经过微调的 `Whisper ASR 模型` 提供了一个自托管 API，用于将语音转录为文本。此 API 允许您通过 HTTP
+> 请求轻松将音频文件转换为文本。非常适合为您的应用程序添加语音识别功能。
 
 主要特征：
 
@@ -235,11 +239,13 @@ cd whisper.cpp/bindings/java
 ./gradlew build
 ```
 
-您需要在 [JNA library path](https://java-native-access.github.io/jna/4.2.1/com/sun/jna/NativeLibrary.html) 中包含 `whisper` 库。在 Windows 上，dll 包含在 jar 中，您可以更新它：
+您需要在 [JNA library path](https://java-native-access.github.io/jna/4.2.1/com/sun/jna/NativeLibrary.html) 中包含
+`whisper` 库。在 Windows 上，dll 包含在 jar 中，您可以更新它：
 
 ```bash
 copy /y ..\..\build\bin\Release\whisper.dll build\generated\resources\main\win32-x86-64\whisper.dll
 ```
+
 https://mvnrepository.com/artifact/io.github.ggerganov/whispercpp
 
 参考项目：

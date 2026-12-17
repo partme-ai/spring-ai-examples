@@ -18,8 +18,14 @@
         <!-- 定义应用名称 -->
         <property name="APP_NAME">spring-ai-qwen</property>
         <!-- 日志输出格式:什么时间（日志时间）?什么应用（应用标记）?什么位置（线程、类、方法）?发送了什么（日志内容）? -->
-        <Property name="LOG_CONSOLE_LAYOUT">%clr{%d{yyyy-MM-dd HH:mm:ss.SSS}}{faint} %clr{[${APP_NAME}]}{red} %clr{%5p} %clr{${sys:PID}}{magenta} %clr{---}{faint} %clr{[%15.15t]}{faint} %clr{%-40.40c{1.}}{cyan} %clr{:}{faint} %m%n%xwEx</Property>
-		<Property name="LOG_CONSOLE_LAYOUT">%clr{%d{yyyy-MM-dd HH:mm:ss.SSS}}{faint} %clr{[${APP_NAME}]}{red} [%clr{%p} %clr{${sys:PID}}{magenta}] %clr{---}{faint} %clr{[%t]}{faint} %clr{[%C:%M:%L]}{cyan} %clr{:}{faint} %m%n%xwEx</Property>
+        <Property name="LOG_CONSOLE_LAYOUT">%clr{%d{yyyy-MM-dd HH:mm:ss.SSS}}{faint} %clr{[${APP_NAME}]}{red} %clr{%5p}
+            %clr{${sys:PID}}{magenta} %clr{---}{faint} %clr{[%15.15t]}{faint} %clr{%-40.40c{1.}}{cyan} %clr{:}{faint}
+            %m%n%xwEx
+        </Property>
+        <Property name="LOG_CONSOLE_LAYOUT">%clr{%d{yyyy-MM-dd HH:mm:ss.SSS}}{faint} %clr{[${APP_NAME}]}{red} [%clr{%p}
+            %clr{${sys:PID}}{magenta}] %clr{---}{faint} %clr{[%t]}{faint} %clr{[%C:%M:%L]}{cyan} %clr{:}{faint}
+            %m%n%xwEx
+        </Property>
     </Properties>
 
     <!--先定义所有的appender-->
@@ -41,52 +47,53 @@
         </Root>
 
         <!-- 框架、依赖组件日志过滤 -->
-		<Logger name="com.alibaba.druid" level="ERROR" additivity="true"/>
-		<Logger name="com.alibaba.nacos" level="ERROR" additivity="true"/>
-		<Logger name="com.baomidou.mybatisplus" level="WARN" additivity="true"/>
+        <Logger name="com.alibaba.druid" level="ERROR" additivity="true"/>
+        <Logger name="com.alibaba.nacos" level="ERROR" additivity="true"/>
+        <Logger name="com.baomidou.mybatisplus" level="WARN" additivity="true"/>
         <Logger name="com.github.dozermapper" level="ERROR" additivity="true"/>
-		<Logger name="com.mongodb" level="WARN" additivity="true"/>
+        <Logger name="com.mongodb" level="WARN" additivity="true"/>
         <Logger name="com.netflix" level="WARN" additivity="true"/>
-		<Logger name="com.opensymphony.xwork2" level="WARN" additivity="true"/>
+        <Logger name="com.opensymphony.xwork2" level="WARN" additivity="true"/>
         <Logger name="com.xxl.job" level="INFO" additivity="true"/>
-		<Logger name="com.zaxxer.hikari" level="WARN" additivity="true"/>
-		<Logger name="de.codecentric.boot" level="WARN" additivity="true"/>
-		<Logger name="io.lettuce" level="WARN" additivity="true"/>
-		<Logger name="io.undertow" level="WARN" additivity="true"/>
+        <Logger name="com.zaxxer.hikari" level="WARN" additivity="true"/>
+        <Logger name="de.codecentric.boot" level="WARN" additivity="true"/>
+        <Logger name="io.lettuce" level="WARN" additivity="true"/>
+        <Logger name="io.undertow" level="WARN" additivity="true"/>
         <Logger name="io.netty" level="WARN" additivity="true"/>
-		<Logger name="net.sf.ehcache" level="WARN" additivity="true"/>
-		<Logger name="java.sql" level="DEBUG" additivity="true"/>
-		<Logger name="java.sql.Connection" level="WARN" additivity="true"/>
+        <Logger name="net.sf.ehcache" level="WARN" additivity="true"/>
+        <Logger name="java.sql" level="DEBUG" additivity="true"/>
+        <Logger name="java.sql.Connection" level="WARN" additivity="true"/>
         <Logger name="java.sql.Statement" level="WARN" additivity="true"/>
-		<Logger name="java.sql.PreparedStatement" level="WARN" additivity="true"/>
-		<Logger name="java.sql.ResultSet" level="WARN" additivity="true"/>
+        <Logger name="java.sql.PreparedStatement" level="WARN" additivity="true"/>
+        <Logger name="java.sql.ResultSet" level="WARN" additivity="true"/>
         <Logger name="org.apache.commons" level="ERROR" additivity="true"/>
         <Logger name="org.apache.catalina.startup.DigesterFactory" level="ERROR" additivity="true"/>
         <Logger name="org.apache.catalina.util.LifecycleBase" level="ERROR" additivity="true"/>
         <Logger name="org.apache.coyote.http11.Http11NioProtocol" level="WARN" additivity="true"/>
-        <Logger name="org.apache.http" level="WARN" additivity="true" />
-        <Logger name="org.apache.shiro" level="WARN" additivity="true" />
+        <Logger name="org.apache.http" level="WARN" additivity="true"/>
+        <Logger name="org.apache.shiro" level="WARN" additivity="true"/>
         <Logger name="org.apache.ibatis" level="DEBUG" additivity="true"/>
-		<Logger name="org.apache.ibatis.jdbc.ScriptRunner" level="DEBUG" additivity="true"/>
-		<Logger name="org.apache.rocketmq" level="WARN" additivity="true"/>
+        <Logger name="org.apache.ibatis.jdbc.ScriptRunner" level="DEBUG" additivity="true"/>
+        <Logger name="org.apache.rocketmq" level="WARN" additivity="true"/>
         <logger name="org.apache.sshd.common.util.SecurityUtils" level="WARN"/>
-		<Logger name="org.apache.struts2" level="WARN" additivity="true"/>
+        <Logger name="org.apache.struts2" level="WARN" additivity="true"/>
         <Logger name="org.apache.tomcat.util.net.NioSelectorPool" level="WARN" additivity="true"/>
         <Logger name="org.apache.zookeeper" level="WARN" additivity="true"/>
         <Logger name="org.dozer" level="WARN" additivity="true"/>
-        <Logger name="org.crsh.plugin" level="WARN" additivity="true" />
+        <Logger name="org.crsh.plugin" level="WARN" additivity="true"/>
         <logger name="org.crsh.ssh" level="WARN" additivity="true"/>
-        <Logger name="org.eclipse.jetty.util.component.AbstractLifeCycle" level="ERROR" additivity="true" />
+        <Logger name="org.eclipse.jetty.util.component.AbstractLifeCycle" level="ERROR" additivity="true"/>
         <Logger name="org.flywaydb" level="WARN" additivity="true"/>
-        <Logger name="org.hibernate.validator" level="WARN" additivity="true" />
-		<Logger name="org.mybatis" level="WARN" additivity="true"/>
-		<Logger name="org.pac4j" level="WARN" additivity="true"/>
-		<Logger name="org.quartz" level="WARN" additivity="true"/>
-		<Logger name="org.redisson" level="WARN" additivity="true"/>
-		<Logger name="org.springframework" level="WARN" additivity="true"/>
-		<Logger name="org.springframework.data.redis" level="WARN" additivity="true"/>
-		<Logger name="org.springframework.security" level="WARN" additivity="true"/>
-        <Logger name="org.springframework.boot.actuate.autoconfigure.CrshAutoConfiguration" level="WARN" additivity="true"/>
+        <Logger name="org.hibernate.validator" level="WARN" additivity="true"/>
+        <Logger name="org.mybatis" level="WARN" additivity="true"/>
+        <Logger name="org.pac4j" level="WARN" additivity="true"/>
+        <Logger name="org.quartz" level="WARN" additivity="true"/>
+        <Logger name="org.redisson" level="WARN" additivity="true"/>
+        <Logger name="org.springframework" level="WARN" additivity="true"/>
+        <Logger name="org.springframework.data.redis" level="WARN" additivity="true"/>
+        <Logger name="org.springframework.security" level="WARN" additivity="true"/>
+        <Logger name="org.springframework.boot.actuate.autoconfigure.CrshAutoConfiguration" level="WARN"
+                additivity="true"/>
         <Logger name="org.springframework.boot.actuate.endpoint.jmx" level="WARN" additivity="true"/>
         <Logger name="org.thymeleaf" level="WARN" additivity="true"/>
         <Logger name="org.xnio" level="WARN" additivity="true"/>
@@ -99,8 +106,8 @@
 
         <!--log4j2 自带过滤日志-->
 
-		<!-- 应用系统日志过滤 -->
-		<Logger name="io.github.partmeai" level="DEBUG" additivity="true"/>
+        <!-- 应用系统日志过滤 -->
+        <Logger name="io.github.partmeai" level="DEBUG" additivity="true"/>
 
     </Loggers>
 

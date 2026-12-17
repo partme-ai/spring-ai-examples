@@ -64,13 +64,13 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
      */
     public UnifiedTtsAudioSpeechModel(UnifiedTtsAudioApi audioApi) {
         this(audioApi, UnifiedTtsAudioSpeechOptions.builder()
-                    .model(UnifiedTtsAudioApi.TtsModel.EDGE_TTS)
-                    .voice(UnifiedTtsAudioApi.DEFAULT_VOICE)
-                    .speed(SPEED)
-                    .pitch(UnifiedTtsAudioApi.DEFAULT_PITCH)
-                    .volume(UnifiedTtsAudioApi.DEFAULT_VOLUME)
-                    .responseFormat(UnifiedTtsAudioApi.SpeechRequest.AudioResponseFormat.MP3)
-                    .build());
+                .model(UnifiedTtsAudioApi.TtsModel.EDGE_TTS)
+                .voice(UnifiedTtsAudioApi.DEFAULT_VOICE)
+                .speed(SPEED)
+                .pitch(UnifiedTtsAudioApi.DEFAULT_PITCH)
+                .volume(UnifiedTtsAudioApi.DEFAULT_VOLUME)
+                .responseFormat(UnifiedTtsAudioApi.SpeechRequest.AudioResponseFormat.MP3)
+                .build());
     }
 
     /**
@@ -95,7 +95,7 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
      * @param retryTemplate The retry template.
      */
     public UnifiedTtsAudioSpeechModel(UnifiedTtsAudioApi audioApi, UnifiedTtsAudioSpeechOptions options,
-                                  RetryTemplate retryTemplate) {
+                                      RetryTemplate retryTemplate) {
         Assert.notNull(audioApi, "UnifiedTtsAudioApi must not be null");
         Assert.notNull(options, "UnifiedTtsAudioSpeechOptions must not be null");
         Assert.notNull(options, "RetryTemplate must not be null");
@@ -153,8 +153,7 @@ public class UnifiedTtsAudioSpeechModel implements SpeechModel {
         if (Objects.nonNull(request.getOptions())) {
             if (request.getOptions() instanceof UnifiedTtsAudioSpeechOptions runtimeOptions) {
                 options = this.merge(runtimeOptions, options);
-            }
-            else {
+            } else {
                 throw new IllegalArgumentException("Prompt options are not of type SpeechOptions: "
                         + request.getOptions().getClass().getSimpleName());
             }

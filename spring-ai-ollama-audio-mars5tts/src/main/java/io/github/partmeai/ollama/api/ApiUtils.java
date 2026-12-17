@@ -73,7 +73,9 @@ public class ApiUtils {
             headers.setBearerAuth(apiKey);
             headers.setContentType(MediaType.APPLICATION_JSON);
         };
-    };
+    }
+
+    ;
 
     /**
      * 将当前数据转换为可携带多值的请求参数。

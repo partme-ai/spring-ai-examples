@@ -2,6 +2,7 @@ package io.github.partmeai;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+
 /**
  * 提供共享模块的简单命令行入口。
  *

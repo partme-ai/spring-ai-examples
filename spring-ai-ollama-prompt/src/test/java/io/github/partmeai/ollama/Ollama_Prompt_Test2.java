@@ -45,15 +45,15 @@ public class Ollama_Prompt_Test2 {
 
         // 系统提示消息
         SystemMessage systemMessage = new SystemMessage("你的任务是识别用户对手机流量套餐产品的选择条件。\n" +
-                        "每种流量套餐产品包含三个属性：名称，月费价格，月流量。\n" +
-                        "根据用户输入，识别用户在上述三种属性上的倾向。" +
-                        "以JSON格式输出。");
+                "每种流量套餐产品包含三个属性：名称，月费价格，月流量。\n" +
+                "根据用户输入，识别用户在上述三种属性上的倾向。" +
+                "以JSON格式输出。");
 
         String input_text = "办个100G以上的套餐";
 
         UserMessage userMessage = new UserMessage(input_text);
 
-        List<Message> messages  = List.of(systemMessage, userMessage);
+        List<Message> messages = List.of(systemMessage, userMessage);
 
         Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
                 .model("qwen3:8b")

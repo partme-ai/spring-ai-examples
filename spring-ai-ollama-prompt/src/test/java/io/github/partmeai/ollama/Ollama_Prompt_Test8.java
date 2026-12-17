@@ -1,11 +1,9 @@
 package io.github.partmeai.ollama;
 
-import org.slf4j.helpers.MessageFormatter;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
@@ -63,7 +61,7 @@ public class Ollama_Prompt_Test8 {
      * @param model     服务使用的模型名称或模型配置
      * @return 本次操作得到的 {@code String} 结果
      */
-    private static String getCompletion(OllamaChatModel chatModel, String promptStr, String model){
+    private static String getCompletion(OllamaChatModel chatModel, String promptStr, String model) {
 
         messages.add(new UserMessage(promptStr));
 
@@ -111,7 +109,7 @@ public class Ollama_Prompt_Test8 {
         String cot = "请一步一步分析以下对话后，输出Y或N\n";
 
         PromptTemplate promptTemplate = new PromptTemplate("{instruction} \n\n {output_format} \n\n {cot} \n\n 对话记录：{context}");
-       // Prompt prompt = promptTemplate.create(Map.of("instruction", instruction, "output_format", output_format, "cot", cot, "context", context));
+        // Prompt prompt = promptTemplate.create(Map.of("instruction", instruction, "output_format", output_format, "cot", cot, "context", context));
         String promptStr = promptTemplate.render(Map.of("instruction", instruction, "output_format", output_format, "cot", cot, "context", context));
 
         getCompletion(chatModel, promptStr, "qwen2:7b");

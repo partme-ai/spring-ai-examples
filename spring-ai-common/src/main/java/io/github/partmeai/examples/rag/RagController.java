@@ -9,12 +9,7 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -126,7 +121,9 @@ public class RagController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Input(String text) {}
+    public record Input(String text) {
+    }
+
     /**
      * 返回新写入文档的标识。
      *
@@ -136,7 +133,9 @@ public class RagController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Receipt(String id) {}
+    public record Receipt(String id) {
+    }
+
     /**
      * 描述被检索出的文档片段及相似度。
      *
@@ -148,7 +147,9 @@ public class RagController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Source(String id, String text, Double score) {}
+    public record Source(String id, String text, Double score) {
+    }
+
     /**
      * 承载检索增强问答的文本和可追溯来源。
      *
@@ -159,5 +160,6 @@ public class RagController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Answer(String answer, List<Source> sources) {}
+    public record Answer(String answer, List<Source> sources) {
+    }
 }

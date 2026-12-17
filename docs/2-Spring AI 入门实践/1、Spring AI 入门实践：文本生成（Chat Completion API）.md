@@ -2,13 +2,14 @@
 
 ## 一、项目概述
 
-Spring AI 的文本生成功能基于 Chat Completion API，允许开发者通过简单的 API 调用来生成文本内容。本文档将详细介绍如何使用 Spring AI 进行文本生成，包括基本文本生成、流式响应、自定义参数配置以及多轮对话等功能。
+Spring AI 的文本生成功能基于 Chat Completion API，允许开发者通过简单的 API 调用来生成文本内容。本文档将详细介绍如何使用
+Spring AI 进行文本生成，包括基本文本生成、流式响应、自定义参数配置以及多轮对话等功能。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-generation
 
-**本地路径**：`spring-ai-ollama-generation/`
+**本地路径**：[`spring-ai-ollama-generation/`](../../spring-ai-ollama-generation/)
 
 ### 1.2 核心功能
 
@@ -20,36 +21,37 @@ Spring AI 的文本生成功能基于 Chat Completion API，允许开发者通�
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 4.2.0 | 应用框架 |
-| Spring AI | 2.1.0 | AI 集成框架 |
-| Ollama | 本地或远程服务 | 运行大语言模型 |
-| Java | 17+ | 编程语言 |
+| 技术栈      | 版本           | 说明           |
+|-------------|----------------|----------------|
+| Java        | 17+            | 编程语言       |
+| Spring Boot | 4.2.0          | 应用框架       |
+| Spring AI   | 2.1.0          | AI 集成框架    |
+| Ollama      | 本地或远程服务 | 运行大语言模型 |
 
 ### 2.1 软件要求
 
-| 软件 | 版本要求 | 说明 |
-|------|---------|------|
-| JDK | 17+ | Spring Boot 4.x 要求 |
-| Maven | 3.8+ | 项目构建工具 |
-| IDE | IntelliJ IDEA / Eclipse | 推荐 IntelliJ IDEA |
-| Ollama | 服务可访问 | 使用远程服务时可跳过本地安装 |
+| 软件   | 版本要求                | 说明                         |
+|--------|-------------------------|------------------------------|
+| JDK    | 17+                     | Spring Boot 4.x 要求         |
+| Maven  | 3.8+                    | 项目构建工具                 |
+| IDE    | IntelliJ IDEA / Eclipse | 推荐 IntelliJ IDEA           |
+| Ollama | 服务可访问              | 使用远程服务时可跳过本地安装 |
 
 ### 2.2 推荐模型对比
 
-| 模型 | 特点 | 适用场景 |
-|------|------|---------|
-| Qwen3.5 | 阿里巴巴开源模型，中文支持好 | 中文文本生成 |
-| DeepSeek-R1 | 数学和推理能力强 | 复杂推理任务 |
-| Llama3.1 | Meta 开源，通用 | 通用文本生成 |
-| Mistral | 高效轻量，响应快 | 快速响应场景 |
+| 模型        | 特点                         | 适用场景     |
+|-------------|------------------------------|--------------|
+| Qwen3.5     | 阿里巴巴开源模型，中文支持好 | 中文文本生成 |
+| DeepSeek-R1 | 数学和推理能力强             | 复杂推理任务 |
+| Llama3.1    | Meta 开源，通用              | 通用文本生成 |
+| Mistral     | 高效轻量，响应快             | 快速响应场景 |
 
 ## 三、核心架构
 
 ### 3.1 Chat Completion API 简介
 
-Chat Completion API 是大语言模型的核心接口，用于完成对话式文本生成任务。Spring AI 对该 API 进行了封装，提供了统一的抽象层，使得开发者可以无缝切换不同的 LLM 提供商。
+Chat Completion API 是大语言模型的核心接口，用于完成对话式文本生成任务。Spring AI 对该 API 进行了封装，提供了统一的抽象层，使得开发者可以无缝切换不同的
+LLM 提供商。
 
 ### 3.2 工作原理
 
@@ -62,12 +64,12 @@ Chat Completion API 的工作流程如下：
 
 ### 3.3 消息类型
 
-| 消息类型 | 说明 | 用途 |
-|---------|------|------|
-| System | 系统消息 | 设置模型的行为和角色 |
-| User | 用户消息 | 用户的输入内容 |
-| Assistant | 助手消息 | 模型的历史回复 |
-| Tool | 工具消息 | 工具调用的返回结果 |
+| 消息类型  | 说明     | 用途                 |
+|-----------|----------|----------------------|
+| System    | 系统消息 | 设置模型的行为和角色 |
+| User      | 用户消息 | 用户的输入内容       |
+| Assistant | 助手消息 | 模型的历史回复       |
+| Tool      | 工具消息 | 工具调用的返回结果   |
 
 ### 3.4 项目结构
 
@@ -90,13 +92,13 @@ spring-ai-ollama-generation/
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `SpringAiOllamaApplication` | Spring Boot 应用主入口 |
-| `GenerationController` | 提供同步生成、流式生成和提示重读接口 |
-| `ReReadingAdvisor` | 在提示词中重复用户的问题 |
-| `TextGenerationService`、`AdvancedTextGenerationService` | 封装文本生成逻辑（扩展示例） |
-| `ConversationService` | 管理多轮对话上下文（扩展示例） |
+| 类名                                                     | 职责                                 |
+|----------------------------------------------------------|--------------------------------------|
+| `SpringAiOllamaApplication`                              | Spring Boot 应用主入口               |
+| `GenerationController`                                   | 提供同步生成、流式生成和提示重读接口 |
+| `ReReadingAdvisor`                                       | 在提示词中重复用户的问题             |
+| `TextGenerationService`、`AdvancedTextGenerationService` | 封装文本生成逻辑（扩展示例）         |
+| `ConversationService`                                    | 管理多轮对话上下文（扩展示例）       |
 
 ## 四、实现步骤
 
@@ -135,6 +137,7 @@ ollama list
 项目的 [pom.xml](../../spring-ai-ollama-generation/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
+
 <dependencies>
     <!-- For Spring AI Common -->
     <dependency>
@@ -235,7 +238,6 @@ ollama list
 spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.init.pull-model-strategy=${OLLAMA_PULL_STRATEGY:never}
 spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
-
 # 如果需要调整生成参数，可以加上下面两项
 # spring.ai.ollama.chat.options.temperature=0.7
 # spring.ai.ollama.chat.options.top-p=0.9
@@ -261,12 +263,12 @@ management:
 
 ### 4.4 配置参数说明
 
-| 参数 | 说明 | 默认值 |
-|------|------|--------|
-| `spring.ai.ollama.base-url` | Ollama 服务地址 | http://localhost:11434 |
-| `spring.ai.ollama.chat.options.model` | 使用的模型名称 | qwen3:0.6b |
-| `spring.ai.ollama.chat.options.temperature` | 温度参数（0-2） | 项目未指定 |
-| `spring.ai.ollama.chat.options.top-p` | 核采样参数 | 项目未指定 |
+| 参数                                        | 说明            | 默认值                 |
+|---------------------------------------------|-----------------|------------------------|
+| `spring.ai.ollama.base-url`                 | Ollama 服务地址 | http://localhost:11434 |
+| `spring.ai.ollama.chat.options.model`       | 使用的模型名称  | qwen3:0.6b             |
+| `spring.ai.ollama.chat.options.temperature` | 温度参数（0-2） | 项目未指定             |
+| `spring.ai.ollama.chat.options.top-p`       | 核采样参数      | 项目未指定             |
 
 ### 4.5 主启动类
 
@@ -287,7 +289,8 @@ public class SpringAiOllamaApplication {
 
 ### 4.6 文本生成服务
 
-项目中的 [GenerationController](../../spring-ai-ollama-generation/src/main/java/io/github/partmeai/ollama/controller/GenerationController.java) 直接调用 `chatModel.call(message)` 同步生成文本，调用 `chatModel.stream(message)` 流式返回文本。
+项目中的 [GenerationController](../../spring-ai-ollama-generation/src/main/java/io/github/partmeai/ollama/controller/GenerationController.java)
+直接调用 `chatModel.call(message)` 同步生成文本，调用 `chatModel.stream(message)` 流式返回文本。
 
 下面我们用 `ChatClient` 封装一个文本生成服务。第 4.6～4.9 节是扩展示例，直接运行项目可以跳到第 6.2 节。
 
@@ -446,7 +449,8 @@ public class ConversationService {
 
 ### 4.9 REST 控制器
 
-项目已有 `GenerationController`，这里新建 `GenerationExtensionController`。同步和流式接口分别用 `/ai/text` 和 `/ai/textStream`，避免和原有接口冲突。
+项目已有 `GenerationController`，这里新建 `GenerationExtensionController`。同步和流式接口分别用 `/ai/text` 和
+`/ai/textStream`，避免和原有接口冲突。
 
 ```java
 package io.github.partmeai.ollama.controller;
@@ -542,35 +546,37 @@ public class GenerationExtensionController {
 
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 同步生成 | GET | `/ai/generate` | 通过查询参数传入 `message`，返回 JSON |
-| 同步生成 | POST | `/ai/generate` | 通过 JSON 请求体传入 `message`，返回 JSON |
-| 流式生成 | GET | `/ai/generateStream` | 纯文本流 |
-| 提示重读 | GET | `/ai/reread` | 重读问题后返回文本 |
+| 接口     | 方法 | 路径                 | 说明                                      |
+|----------|------|----------------------|-------------------------------------------|
+| 同步生成 | GET  | `/ai/generate`       | 通过查询参数传入 `message`，返回 JSON     |
+| 同步生成 | POST | `/ai/generate`       | 通过 JSON 请求体传入 `message`，返回 JSON |
+| 流式生成 | GET  | `/ai/generateStream` | 纯文本流                                  |
+| 提示重读 | GET  | `/ai/reread`         | 重读问题后返回文本                        |
 
 第 4.6～4.9 节的扩展示例提供以下接口。
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 同步生成 | GET | `/ai/text` | 返回纯文本 |
-| 流式生成 | GET | `/ai/textStream` | SSE 流式输出 |
+| 接口     | 方法 | 路径                   | 说明           |
+|----------|------|------------------------|----------------|
+| 同步生成 | GET  | `/ai/text`             | 返回纯文本     |
+| 流式生成 | GET  | `/ai/textStream`       | SSE 流式输出   |
 | 高级生成 | POST | `/ai/generateAdvanced` | 自定义参数生成 |
-| 对话 | POST | `/ai/chat` | 多轮对话 |
-| 清空对话 | POST | `/ai/chat/clear` | 清空对话历史 |
-| 对话历史 | GET | `/ai/chat/history` | 获取对话历史 |
+| 对话     | POST | `/ai/chat`             | 多轮对话       |
+| 清空对话 | POST | `/ai/chat/clear`       | 清空对话历史   |
+| 对话历史 | GET  | `/ai/chat/history`     | 获取对话历史   |
 
 #### 5.1.2 接口详情
 
 ##### 同步文本生成
 
 **请求示例：**
+
 ```bash
 curl -G "http://localhost:8080/ai/generate" \
   --data-urlencode "message=用两句话介绍 Spring AI"
 ```
 
 **响应示例：**
+
 ```json
 {
   "success": true,
@@ -584,6 +590,7 @@ curl -G "http://localhost:8080/ai/generate" \
 ##### 流式文本生成
 
 **请求示例：**
+
 ```bash
 curl -G -N "http://localhost:8080/ai/generateStream" \
   --data-urlencode "message=写一首关于春天的诗"
@@ -596,6 +603,7 @@ curl -G -N "http://localhost:8080/ai/generateStream" \
 下面的高级生成和多轮对话使用第 4.9 节的扩展接口。
 
 **请求示例：**
+
 ```bash
 curl -X POST "http://localhost:8080/ai/generateAdvanced" \
   -H "Content-Type: application/json" \
@@ -609,6 +617,7 @@ curl -X POST "http://localhost:8080/ai/generateAdvanced" \
 ##### 多轮对话
 
 **第一轮对话：**
+
 ```bash
 curl -c cookies.txt -X POST "http://localhost:8080/ai/chat" \
   -H "Content-Type: application/json" \
@@ -616,6 +625,7 @@ curl -c cookies.txt -X POST "http://localhost:8080/ai/chat" \
 ```
 
 **第二轮对话：**
+
 ```bash
 curl -b cookies.txt -X POST "http://localhost:8080/ai/chat" \
   -H "Content-Type: application/json" \
@@ -651,6 +661,7 @@ curl -G -N "http://localhost:8080/ai/generateStream" \
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+
 import java.net.CookieManager;
 import java.net.http.HttpClient;
 import java.util.Map;
@@ -736,7 +747,7 @@ class SpringAIClient {
 
     async generateText(message: string) {
         const response = await axios.get(`${this.baseUrl}/ai/generate`, {
-            params: { message }
+            params: {message}
         });
         if (!response.data.success) {
             throw new Error(response.data.error);
@@ -797,21 +808,27 @@ java -jar spring-ai-ollama-generation/target/spring-ai-ollama-generation-1.0.0-S
 ### 6.3 验证应用
 
 访问健康检查端点：
+
 ```bash
 curl http://localhost:50000/actuator/health
 ```
 
 预期响应：
+
 ```json
 {
-  "groups": ["liveness", "readiness"],
+  "groups": [
+    "liveness",
+    "readiness"
+  ],
   "status": "UP"
 }
 ```
 
 ### 6.4 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark) 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark)
+> 或 [Spring AI 官方文档](https://docs.spring.io/spring-ai/reference/)。
 
 ## 七、最佳实践
 
@@ -872,6 +889,7 @@ docker run -p 8080:8080 -p 127.0.0.1:50000:50000 \
 **Q2: 使用 Docker 时无法连接宿主机 Ollama？**
 
 在 Docker 运行命令中添加：
+
 ```bash
 --add-host=host.docker.internal:host-gateway
 ```
@@ -910,18 +928,19 @@ docker run -p 8080:8080 -p 127.0.0.1:50000:50000 \
 
 ### 8.1 官方文档
 
-| 资源 | 链接 | 说明 |
-|------|------|------|
-| Spring AI 官方文档 | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/) | Spring AI 完整参考手册 |
-| Spring AI ChatModel | [https://docs.spring.io/spring-ai/reference/api/chatmodel.html](https://docs.spring.io/spring-ai/reference/api/chatmodel.html) | ChatModel 接口详解 |
-| Spring AI ChatClient | [https://docs.spring.io/spring-ai/reference/api/chatclient.html](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | ChatClient 使用指南 |
-| Ollama 官方文档 | [https://github.com/ollama/ollama](https://github.com/ollama/ollama) | Ollama 使用指南 |
+| 资源                 | 链接                                                                                                                             | 说明                   |
+|----------------------|----------------------------------------------------------------------------------------------------------------------------------|------------------------|
+| Spring AI 官方文档   | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/)                                                           | Spring AI 完整参考手册 |
+| Spring AI ChatModel  | [https://docs.spring.io/spring-ai/reference/api/chatmodel.html](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)   | ChatModel 接口详解     |
+| Spring AI ChatClient | [https://docs.spring.io/spring-ai/reference/api/chatclient.html](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | ChatClient 使用指南    |
+| Ollama 官方文档      | [https://github.com/ollama/ollama](https://github.com/ollama/ollama)                                                             | Ollama 使用指南        |
 
 ### 8.2 本系列文档
 
 本文档是 Spring AI 入门实践系列的第 1 篇，其他相关文档：
 
-- **[基础教程 1　环境准备与快速开始](../1-Spring%20AI%20基础教程/1、Spring%20AI%20基础教程：环境准备与快速开始.md)** - 开发环境搭建
+- **[基础教程 1　环境准备与快速开始](../1-Spring%20AI%20基础教程/1、Spring%20AI%20基础教程：环境准备与快速开始.md)** -
+  开发环境搭建
 - **[入门实践 2　多轮对话](2、Spring%20AI%20入门实践：多轮对话与会话记忆（Chat%20Memory）.md)** - 上下文记忆功能
 - **[入门实践 3　提示工程](3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md)** - 提示词设计技巧
 - **[入门实践 4　工具调用](4、Spring%20AI%20入门实践：工具调用（Tool%20Calling）.md)** - Function Calling 功能
@@ -932,11 +951,11 @@ docker run -p 8080:8080 -p 127.0.0.1:50000:50000 \
 
 ### 8.3 社区资源
 
-| 平台 | 链接 |
-|------|------|
+| 平台             | 链接                                                                                         |
+|------------------|----------------------------------------------------------------------------------------------|
 | Spring AI GitHub | [https://github.com/spring-projects/spring-ai](https://github.com/spring-projects/spring-ai) |
-| Stack Overflow | [spring-ai 标签](https://stackoverflow.com/questions/tagged/spring-ai) |
-| Ollama 模型库 | [https://ollama.com/library](https://ollama.com/library) |
+| Stack Overflow   | [spring-ai 标签](https://stackoverflow.com/questions/tagged/spring-ai)                       |
+| Ollama 模型库    | [https://ollama.com/library](https://ollama.com/library)                                     |
 
 ### 8.4 许可证
 

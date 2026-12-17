@@ -6,36 +6,37 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本项目是 Spring AI 框架下实现 MCP WebFlux 客户端的示例，展示了如何在 Java/Spring Boot 应用中使用响应式编程模型（WebFlux）连接
+MCP 服务器，发现和调用工具，并与 Ollama 本地模型集成，构建完整的 AI 应用。
 
-本项目是 Spring AI 框架下实现 MCP WebFlux 客户端的示例，展示了如何在 Java/Spring Boot 应用中使用响应式编程模型（WebFlux）连接 MCP 服务器，获取资源、调用工具，并与 Ollama 本地模型集成，构建完整的 AI 应用。
-
-### 1.2 代码地址
+### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-mcp-webflux-client
-**本地路径**：`spring-ai-ollama-mcp-webflux-client/`
 
-### 1.3 核心功能
+**本地路径**：[`spring-ai-ollama-mcp-webflux-client/`](../../../spring-ai-ollama-mcp-webflux-client/)
+
+### 1.2 核心功能
 
 - ✅ 响应式编程：使用 WebFlux 实现响应式编程
 - ✅ MCP 客户端：连接 MCP 服务器获取上下文
-- ✅ 资源访问：从 MCP 服务器获取资源
+- ✅ 资源访问（扩展示例）：从 MCP 服务器获取资源
 - ✅ 工具调用：调用 MCP 服务器提供的工具
 - ✅ Ollama 集成：与 Ollama 本地模型集成
-- ✅ 异步处理：充分利用异步特性提高性能
-- ✅ 错误处理：完善的错误处理机制
+- ✅ 异步处理：WebFlux 接收请求，MCP 同步调用放在 `boundedElastic` 上执行
+- ✅ 错误处理：未发现所需工具时返回 HTTP 503
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Spring WebFlux | - | 响应式 Web 框架 |
-| Ollama | - | 本地大语言模型 |
-| spring-ai-mcp-client-webflux | - | Spring AI MCP WebFlux 客户端 |
+| 技术栈                               | 版本  | 说明                         |
+|--------------------------------------|-------|------------------------------|
+| Java                                 | 17+   | 编程语言                     |
+| Spring Boot                          | 4.2.0 | 基础框架                     |
+| Spring AI                            | 2.1.0 | AI 能力集成                  |
+| Spring WebFlux                       | -     | 响应式 Web 框架              |
+| Ollama                               | -     | 本地大语言模型               |
+| spring-ai-starter-mcp-client-webflux | -     | Spring AI MCP WebFlux 客户端 |
 
 ---
 
@@ -43,29 +44,30 @@
 
 ### 3.1 MCP 介绍
 
-MCP（Model Context Protocol）是一个开放协议，标准化了应用程序向 LLM 提供上下文的方式。可以将 MCP 想象为 AI 应用的 USB-C 端口——提供一种标准化的方式将 AI 模型连接到不同的数据源和工具。
+MCP（Model Context Protocol）是一个开放协议，标准化了应用程序向 LLM 提供上下文的方式。可以将 MCP 想象为 AI 应用的 USB-C
+端口——提供一种标准化的方式将 AI 模型连接到不同的数据源和工具。
 
 ### 3.2 MCP 架构
 
 MCP 遵循客户端-服务器架构：
 
-| 组件 | 说明 |
-|------|------|
+| 组件                     | 说明                                                        |
+|--------------------------|-------------------------------------------------------------|
 | **MCP Client（客户端）** | 应用程序（如 Claude Desktop、IDE 或 AI 工具），连接到服务器 |
-| **MCP Server（服务器）** | 提供资源、提示词和工具的服务程序 |
-| **MCP Host（宿主）** | 运行 MCP 客户端的应用程序环境 |
+| **MCP Server（服务器）** | 提供资源、提示词和工具的服务程序                            |
+| **MCP Host（宿主）**     | 运行 MCP 客户端的应用程序环境                               |
 
 ### 3.3 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **标准化协议** | 标准化的上下文传递方式 |
-| **资源管理** | 提供可访问的数据资源 |
-| **提示词服务** | 提供预定义的提示词模板 |
-| **工具提供** | 提供可调用的工具函数 |
+| 特性           | 说明                       |
+|----------------|----------------------------|
+| **标准化协议** | 标准化的上下文传递方式     |
+| **资源管理**   | 提供可访问的数据资源       |
+| **提示词服务** | 提供预定义的提示词模板     |
+| **工具提供**   | 提供可调用的工具函数       |
 | **上下文传递** | 向客户端传递模型上下文信息 |
-| **响应式支持** | 支持响应式编程模型 |
-| **易于集成** | 易于集成到现有应用 |
+| **响应式支持** | 支持响应式编程模型         |
+| **易于集成**   | 易于集成到现有应用         |
 
 ---
 
@@ -81,15 +83,12 @@ spring-ai-ollama-mcp-webflux-client/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/mcp/
-│   │   │                   ├── SpringAiMcpClientApplication.java
-│   │   │                   ├── config/
-│   │   │                   │   └── McpClientConfig.java
+│   │   │                   ├── McpApplication.java
+│   │   │                   ├── RemoteToolController.java
 │   │   │                   ├── controller/
-│   │   │                   │   ├── McpResourceController.java
-│   │   │                   │   ├── McpToolController.java
-│   │   │                   │   └── McpChatController.java
-│   │   │                   └── dto/
-│   │   │                       └── ToolCallRequest.java
+│   │   │                   │   ├── ChatController.java
+│   │   │                   │   └── EmbeddingController.java
+│   │   │                   └── router/RouterFunctionConfig.java
 │   │   └── resources/
 │   │       └── application.properties
 ```
@@ -97,12 +96,10 @@ spring-ai-ollama-mcp-webflux-client/
 #### 3.4.1 文件说明
 
 - `pom.xml` - Maven 依赖配置
-- `SpringAiMcpClientApplication.java` - Spring Boot 应用入口
-- `McpClientConfig.java` - MCP 客户端配置
-- `McpResourceController.java` - MCP 资源控制器
-- `McpToolController.java` - MCP 工具控制器
-- `McpChatController.java` - MCP 对话控制器
-- `ToolCallRequest.java` - 工具调用请求 DTO
+- `McpApplication.java` - Spring Boot 应用入口，创建 `ChatClient`
+- [RemoteToolController](../../../spring-ai-ollama-mcp-webflux-client/src/main/java/io/github/partmeai/ollama/mcp/RemoteToolController.java) -
+  提供工具列表、直接调用和模型问答三个接口
+- `ChatController.java`、`EmbeddingController.java` - 对话和向量接口
 - `application.properties` - 应用配置文件
 
 ---
@@ -115,20 +112,25 @@ spring-ai-ollama-mcp-webflux-client/
 
 ### 4.2 拉取模型
 
+只测试工具发现和 `weekday` 调用，可以跳过 Ollama 的安装和模型下载。要让模型自己选择工具，还需要支持工具调用的聊天模型，可用
+`OLLAMA_CHAT_MODEL` 指定。
+
 ```bash
-ollama pull qwen3.5
-ollama pull llama3
+ollama pull qwen3:0.6b
+# 需要测试向量接口时再拉取
+ollama pull mxbai-embed-large
 ```
 
 ### 4.3 启动 MCP 服务器
 
-确保 MCP 服务器正在运行，默认地址为：http://localhost:8081/mcp
+先按第 26 篇启动 `spring-ai-ollama-mcp-webflux-server`，默认地址为
+`http://localhost:8092/mcp`。如果服务端在其他机器上，`MCP_SERVER_URL` 只填服务根地址，`/mcp` 由 `endpoint` 单独配置。
 
 ---
 
 ### 4.4 依赖配置
 
-在 `pom.xml` 中添加：
+项目的 [pom.xml](../../../spring-ai-ollama-mcp-webflux-client/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -136,7 +138,7 @@ ollama pull llama3
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
+       <version>${revision}</version>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -153,118 +155,36 @@ ollama pull llama3
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webflux</artifactId>
+    </dependency>
+    <!-- For MCP Client -->
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-mcp-client-webflux</artifactId>
+        <version>${spring-ai.version}</version>
+    </dependency>
     <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
-    <dependency>
-        <groupId>com.github.xiaoymin</groupId>
-        <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-        <exclusions>
-            <exclusion>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>org.springdoc</groupId>
-        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        <version>${springdoc.version}</version>
-    </dependency>
-    <!-- For Embed Undertow -->
-    <dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
-    </dependency>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-test</artifactId>
@@ -278,17 +198,12 @@ ollama pull llama3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
 </dependencies>
@@ -296,40 +211,49 @@ ollama pull llama3
 
 ### 4.5 配置文件
 
-在 `application.properties` 中添加：
+我们看一下项目的 [application.properties](../../../spring-ai-ollama-mcp-webflux-client/src/main/resources/application.properties)。
 
 ```properties
-# 应用配置
-spring.application.name=spring-ai-ollama-mcp-webflux-client
-server.port=8080
+spring.application.name=ollama-mcp-webflux-client
+server.port=8102
 
 # Ollama 配置
-spring.ai.ollama.base-url=http://localhost:11434
-spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=qwen3.5
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 
-# MCP 客户端配置
-spring.ai.mcp.client.server-url=http://localhost:8081/mcp
-spring.ai.mcp.client.enabled=true
+# MCP 配置
+spring.ai.mcp.client.name=example-webflux
+spring.ai.mcp.client.type=SYNC
+spring.ai.mcp.client.streamable-http.connections.demo.url=${MCP_SERVER_URL:http://localhost:8092}
+spring.ai.mcp.client.streamable-http.connections.demo.endpoint=/mcp
 ```
 
 ### 4.6 MCP 客户端配置
 
-```java
-import org.springframework.ai.mcp.client.McpClient;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.reactive.function.client.WebClient;
+项目中，[RemoteToolController](../../../spring-ai-ollama-mcp-webflux-client/src/main/java/io/github/partmeai/ollama/mcp/RemoteToolController.java)
+通过 `ToolCallbackProvider` 取得远程工具，`weekday` 直接执行回调，`ask` 通过 `toolCallbacks(tools)` 把选择工具的工作交给模型。WebFlux
+返回 `Mono`，MCP 客户端仍为 `SYNC`，同步操作都放在 `Schedulers.boundedElastic()` 上执行。
 
-@Configuration
+下面我们再写一个 `McpClientConfig`，从 Starter 配置好的客户端列表中取出连接 `demo` 的客户端。这里只配置了一个连接。下面各个类放在
+`io.github.partmeai.ollama.mcp` 包下。第 4.7～4.10 节配合上一篇手写的资源和计算器使用，直接运行项目可以跳到第 6 节。
+
+```java
+import io.modelcontextprotocol.client.McpSyncClient;
+import java.util.List;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration(proxyBeanMethods = false)
 public class McpClientConfig {
 
-    @Bean
-    public McpClient mcpClient(WebClient.Builder webClientBuilder) {
-        return McpClient.builder()
-                .webClientBuilder(webClientBuilder)
-                .serverUrl("http://localhost:8081/mcp")
-                .build();
+    private final List<McpSyncClient> clients;
+
+    public McpClientConfig(List<McpSyncClient> clients) {
+        this.clients = clients;
+    }
+
+    public McpSyncClient mcpClient() {
+        return clients.get(0);
     }
 }
 ```
@@ -337,6 +261,8 @@ public class McpClientConfig {
 ### 4.7 工具调用请求 DTO
 
 ```java
+import java.util.Map;
+
 public class ToolCallRequest {
     private String toolName;
     private Map<String, Object> arguments;
@@ -370,7 +296,7 @@ public class ToolCallRequest {
 ### 4.8 MCP 资源控制器
 
 ```java
-import org.springframework.ai.mcp.client.McpClient;
+import io.modelcontextprotocol.client.McpSyncClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
@@ -378,16 +304,17 @@ import reactor.core.publisher.Mono;
 @RestController
 public class McpResourceController {
 
-    private final McpClient mcpClient;
+    private final McpSyncClient mcpClient;
 
-    public McpResourceController(McpClient mcpClient) {
-        this.mcpClient = mcpClient;
+    public McpResourceController(McpClientConfig config) {
+        this.mcpClient = config.mcpClient();
     }
 
     @GetMapping("/mcp/resources")
     public Mono<String> getResources() {
-        return mcpClient.listResources()
-                .map(resources -> resources.toString());
+        return Mono.fromCallable(() -> {
+            return mcpClient.listResources().resources().toString();
+        }).subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic());
     }
 }
 ```
@@ -395,8 +322,8 @@ public class McpResourceController {
 ### 4.9 MCP 工具控制器
 
 ```java
-import org.springframework.ai.mcp.client.McpClient;
-import org.springframework.ai.mcp.model.ToolCall;
+import io.modelcontextprotocol.client.McpSyncClient;
+import io.modelcontextprotocol.spec.McpSchema;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -405,17 +332,27 @@ import reactor.core.publisher.Mono;
 @RestController
 public class McpToolController {
 
-    private final McpClient mcpClient;
+    private final McpSyncClient mcpClient;
 
-    public McpToolController(McpClient mcpClient) {
-        this.mcpClient = mcpClient;
+    public McpToolController(McpClientConfig config) {
+        this.mcpClient = config.mcpClient();
     }
 
     @PostMapping("/mcp/tools/call")
     public Mono<String> callTool(@RequestBody ToolCallRequest request) {
-        ToolCall toolCall = new ToolCall(request.getToolName(), request.getArguments());
-        return mcpClient.callTool(toolCall)
-                .map(result -> result.getContent());
+        return Mono.fromCallable(() -> {
+            McpSchema.CallToolRequest toolCall = McpSchema.CallToolRequest.builder(request.getToolName())
+                    .arguments(request.getArguments()).build();
+            McpSchema.CallToolResult result = mcpClient.callTool(toolCall);
+            if (Boolean.TRUE.equals(result.isError())) {
+                throw new IllegalStateException("远程工具调用失败：" + result.content());
+            }
+            return result.content().stream()
+                    .filter(McpSchema.TextContent.class::isInstance)
+                    .map(McpSchema.TextContent.class::cast)
+                    .map(McpSchema.TextContent::text)
+                    .collect(java.util.stream.Collectors.joining("\n"));
+        }).subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic());
     }
 }
 ```
@@ -424,7 +361,7 @@ public class McpToolController {
 
 ```java
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.mcp.client.McpClient;
+import io.modelcontextprotocol.client.McpSyncClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -434,25 +371,23 @@ import reactor.core.publisher.Mono;
 public class McpChatController {
 
     private final ChatModel chatModel;
-    private final McpClient mcpClient;
+    private final McpSyncClient mcpClient;
 
-    public McpChatController(ChatModel chatModel, McpClient mcpClient) {
+    public McpChatController(ChatModel chatModel, McpClientConfig config) {
         this.chatModel = chatModel;
-        this.mcpClient = mcpClient;
+        this.mcpClient = config.mcpClient();
     }
 
     @GetMapping("/mcp/chat")
     public Mono<String> chatWithMcp(@RequestParam String message) {
-        // 从 MCP 服务器获取上下文
-        return mcpClient.listResources()
-                .flatMap(resources -> {
-                    // 将上下文与用户消息结合
-                    String context = resources.toString();
-                    String prompt = String.format("上下文信息：%s\n\n用户问题：%s", context, message);
-                    
-                    // 使用 Ollama 生成回复
-                    return Mono.just(chatModel.call(prompt));
-                });
+        return Mono.fromCallable(() -> {
+            // 从 MCP 服务器获取资源列表
+            String context = mcpClient.listResources().resources().toString();
+            // 将上下文与用户消息结合
+            String prompt = String.format("上下文信息：%s\n\n用户问题：%s", context, message);
+            // 使用 Ollama 生成回复
+            return chatModel.call(prompt);
+        }).subscribeOn(reactor.core.scheduler.Schedulers.boundedElastic());
     }
 }
 ```
@@ -465,22 +400,27 @@ public class McpChatController {
 
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/mcp/resources` | 获取 MCP 资源 |
-| `POST` | `/mcp/tools/call` | 调用 MCP 工具 |
-| `GET` | `/mcp/chat` | 使用 MCP 上下文对话 |
+项目已有 `GET /examples/mcp/tools`、`GET /examples/mcp/weekday?date=...` 和 `GET /examples/mcp/ask?question=...`
+。下面三个接口及其调用示例使用我们刚才写的控制器。`listResources()` 返回资源清单，读取正文还要调用 `readResource`。
+
+| 方法   | 路径              | 说明                |
+|--------|-------------------|---------------------|
+| `GET`  | `/mcp/resources`  | 获取 MCP 资源       |
+| `POST` | `/mcp/tools/call` | 调用 MCP 工具       |
+| `GET`  | `/mcp/chat`       | 使用 MCP 上下文对话 |
 
 #### 5.1.2 请求/响应示例
 
 ##### 获取 MCP 资源
 
 **请求：**
+
 ```
 GET /mcp/resources
 ```
 
 **响应：**
+
 ```
 Content-Type: application/json
 
@@ -490,6 +430,7 @@ Content-Type: application/json
 ##### 调用 MCP 工具
 
 **请求：**
+
 ```
 POST /mcp/tools/call
 Content-Type: application/json
@@ -505,20 +446,23 @@ Content-Type: application/json
 ```
 
 **响应：**
+
 ```
 Content-Type: text/plain
 
-3
+3.0
 ```
 
 ##### 使用 MCP 上下文对话
 
 **请求：**
+
 ```
 GET /mcp/chat?message=你好
 ```
 
 **响应：**
+
 ```
 Content-Type: text/plain
 
@@ -532,13 +476,13 @@ Content-Type: text/plain
 #### 5.2.1 获取 MCP 资源
 
 ```bash
-curl "http://localhost:8080/mcp/resources"
+curl "http://localhost:8102/mcp/resources"
 ```
 
 #### 5.2.2 调用 MCP 工具
 
 ```bash
-curl -X POST "http://localhost:8080/mcp/tools/call" \
+curl -X POST "http://localhost:8102/mcp/tools/call" \
   -H "Content-Type: application/json" \
   -d '{
     "toolName": "calculator",
@@ -553,10 +497,12 @@ curl -X POST "http://localhost:8080/mcp/tools/call" \
 #### 5.2.3 使用 MCP 上下文对话
 
 ```bash
-curl "http://localhost:8080/mcp/chat?message=你好"
+curl "http://localhost:8102/mcp/chat" -G --data-urlencode "message=你好"
 ```
 
 ### 5.3 WebFlux 客户端
+
+`baseUrl` 传入 `http://localhost:8102/mcp`，这里的 `getResource` 查询资源清单。
 
 ```java
 import org.springframework.web.reactive.function.client.WebClient;
@@ -573,19 +519,19 @@ public class McpWebFluxClient {
             .build();
     }
 
-    public Mono<Map<String, Object>> getResource(String uri) {
+    public Mono<String> getResource() {
         return webClient.get()
-            .uri("/resources/{uri}", uri)
+            .uri("/resources")
             .retrieve()
-            .bodyToMono(Map.class);
+            .bodyToMono(String.class);
     }
 
-    public Mono<Map<String, Object>> callTool(String name, Map<String, Object> arguments) {
+    public Mono<String> callTool(String name, Map<String, Object> arguments) {
         return webClient.post()
-            .uri("/tools/{name}", name)
-            .bodyValue(arguments)
+            .uri("/tools/call")
+            .bodyValue(Map.of("toolName", name, "arguments", arguments))
             .retrieve()
-            .bodyToMono(Map.class);
+            .bodyToMono(String.class);
     }
 }
 ```
@@ -597,21 +543,38 @@ public class McpWebFluxClient {
 ### 6.1 编译
 
 ```bash
-mvn clean compile
+# 在仓库根目录打包
+mvn -pl spring-ai-ollama-mcp-webflux-client -am package
 ```
 
 ### 6.2 运行
 
 ```bash
-cd spring-ai-ollama-mcp-webflux-client
-mvn spring-boot:run
+java -jar spring-ai-ollama-mcp-webflux-client/target/spring-ai-ollama-mcp-webflux-client-1.0.0-SNAPSHOT.jar
+```
+
+另开终端，先不经过模型，直接调用远程工具。
+
+```bash
+curl -fsS http://localhost:8102/examples/mcp/tools
+curl -fsS "http://localhost:8102/examples/mcp/weekday?date=2026-12-16"
+```
+
+工具名可能带有前缀，只要列表中有以 `weekday` 结尾的工具，第二个请求能返回 `WEDNESDAY`，就说明这次远程调用成功了。
+
+再让 Ollama 根据问题选择工具。如果未找到 `weekday`，直接调用接口会返回 503。模型能否正确选择工具，还要看所用模型的能力。
+
+```bash
+curl -fsS -G http://localhost:8102/examples/mcp/ask \
+  --data-urlencode "question=请调用工具查询 2026-12-16 是星期几"
 ```
 
 ---
 
 ### 6.3 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [MCP 官方文档](https://modelcontextprotocol.io/) 或 [Spring AI MCP 文档](https://docs.spring.io/spring-ai/reference/api/mcp.html)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [MCP 官方文档](https://modelcontextprotocol.io/)
+> 或 [Spring AI MCP 文档](https://docs.spring.io/spring-ai/reference/api/mcp.html)。
 
 ---
 
@@ -664,6 +627,8 @@ MCP 采用 MIT 开源许可证。
 ---
 
 ## 九、扩展场景
+
+下面两种场景中的数字是示例，不是本项目的测试结果。
 
 ### 9.1 响应式 AI 助手
 

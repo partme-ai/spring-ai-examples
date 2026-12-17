@@ -58,7 +58,7 @@ public class EmotiVoiceAudioApi {
      * @param responseErrorHandler Response error handler.
      */
     public EmotiVoiceAudioApi(String baseUrl, String openAiToken, RestClient.Builder restClientBuilder,
-                          ResponseErrorHandler responseErrorHandler) {
+                              ResponseErrorHandler responseErrorHandler) {
 
         this.restClient = restClientBuilder.baseUrl(baseUrl).defaultHeaders(headers -> {
             headers.setBearerAuth(openAiToken);
@@ -79,7 +79,7 @@ public class EmotiVoiceAudioApi {
      * @param responseErrorHandler Response error handler.
      */
     public EmotiVoiceAudioApi(String baseUrl, String openAiToken, RestClient.Builder restClientBuilder,
-                          WebClient.Builder webClientBuilder, ResponseErrorHandler responseErrorHandler) {
+                              WebClient.Builder webClientBuilder, ResponseErrorHandler responseErrorHandler) {
 
         this.restClient = restClientBuilder.baseUrl(baseUrl).defaultHeaders(headers -> {
             headers.setBearerAuth(openAiToken);
@@ -88,6 +88,139 @@ public class EmotiVoiceAudioApi {
         this.webClient = webClientBuilder.baseUrl(baseUrl).defaultHeaders(headers -> {
             headers.setBearerAuth(openAiToken);
         }).defaultHeaders(ApiUtils.getJsonContentHeaders(openAiToken)).build();
+    }
+
+    /**
+     * Request to generates audio from the input text.
+     *
+     * @param requestBody The request body.
+     * @return Response entity containing the audio binary.
+     */
+    public ResponseEntity<byte[]> createSpeech(SpeechRequest requestBody) {
+        return this.restClient.post().uri("/v1/audio/speech").body(requestBody).retrieve().toEntity(byte[].class);
+    }
+
+    /**
+     * Streams audio generated from the input text.
+     * <p>
+     * This method sends a POST request to the OpenAI API to generate audio from the
+     * provided text. The audio is streamed back as a Flux of ResponseEntity objects, each
+     * containing a byte array of the audio data.
+     *
+     * @param requestBody The request body containing the details for the audio
+     *                    generation, such as the input text, model, voice, and response format.
+     * @return A Flux of ResponseEntity objects, each containing a byte array of the audio
+     * data.
+     */
+    public Flux<ResponseEntity<byte[]>> stream(SpeechRequest requestBody) {
+
+        return webClient.post()
+                .uri("/v1/audio/speech")
+                .body(Mono.just(requestBody), SpeechRequest.class)
+                .accept(MediaType.APPLICATION_OCTET_STREAM)
+                .exchangeToFlux(clientResponse -> {
+                    HttpHeaders headers = clientResponse.headers().asHttpHeaders();
+                    return clientResponse.bodyToFlux(byte[].class)
+                            .map(bytes -> ResponseEntity.ok().headers(headers).body(bytes));
+                });
+    }
+
+    /**
+     * Transcribes audio into the input language.
+     *
+     * @param requestBody The request body.
+     * @return Response entity containing the transcribed text in either json or text
+     * format.
+     */
+    public ResponseEntity<?> createTranscription(TranscriptionRequest requestBody) {
+        return createTranscription(requestBody, requestBody.responseFormat().getResponseType());
+    }
+
+    /**
+     * Transcribes audio into the input language. The response type is specified by the
+     * responseType parameter.
+     *
+     * @param <T>          The response type.
+     * @param requestBody  The request body.
+     * @param responseType The response type class.
+     * @return Response entity containing the transcribed text in the responseType format.
+     */
+    public <T> ResponseEntity<T> createTranscription(TranscriptionRequest requestBody, Class<T> responseType) {
+
+        MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
+        multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
+            /**
+             * 取得文件名称。
+             *
+             * @return 文件名称
+             */
+            @Override
+            public String getFilename() {
+                return "audio.webm";
+            }
+        });
+        multipartBody.add("model", requestBody.model());
+        multipartBody.add("language", requestBody.language());
+        multipartBody.add("prompt", requestBody.prompt());
+        multipartBody.add("response_format", requestBody.responseFormat().getValue());
+        multipartBody.add("temperature", requestBody.temperature());
+        if (requestBody.granularityType() != null) {
+            Assert.isTrue(requestBody.responseFormat() == TranscriptResponseFormat.VERBOSE_JSON,
+                    "response_format must be set to verbose_json to use timestamp granularities.");
+            multipartBody.add("timestamp_granularities[]", requestBody.granularityType().getValue());
+        }
+
+        return this.restClient.post()
+                .uri("/v1/audio/transcriptions")
+                .body(multipartBody)
+                .retrieve()
+                .toEntity(responseType);
+    }
+
+    /**
+     * Translates audio into English.
+     *
+     * @param requestBody The request body.
+     * @return Response entity containing the transcribed text in either json or text
+     * format.
+     */
+    public ResponseEntity<?> createTranslation(TranslationRequest requestBody) {
+        return createTranslation(requestBody, requestBody.responseFormat().getResponseType());
+    }
+
+    /**
+     * Translates audio into English. The response type is specified by the responseType
+     * parameter.
+     *
+     * @param <T>          The response type.
+     * @param requestBody  The request body.
+     * @param responseType The response type class.
+     * @return Response entity containing the transcribed text in the responseType format.
+     */
+    public <T> ResponseEntity<T> createTranslation(TranslationRequest requestBody, Class<T> responseType) {
+
+        MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
+        multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
+            /**
+             * 取得文件名称。
+             *
+             * @return 文件名称
+             */
+            @Override
+            public String getFilename() {
+                return "audio.webm";
+            }
+        });
+        multipartBody.add("model", requestBody.model());
+        multipartBody.add("prompt", requestBody.prompt());
+        multipartBody.add("response_format", requestBody.responseFormat().getValue());
+        multipartBody.add("temperature", requestBody.temperature());
+
+        return this.restClient.post()
+                .uri("/v1/audio/translations")
+                .body(multipartBody)
+                .retrieve()
+                .toEntity(responseType);
     }
 
     /**
@@ -141,6 +274,125 @@ public class EmotiVoiceAudioApi {
     }
 
     /**
+     * <a href="https://platform.openai.com/docs/models/whisper">Whisper</a> is a
+     * general-purpose speech recognition model. It is trained on a large dataset of
+     * diverse audio and is also a multi-task model that can perform multilingual speech
+     * recognition as well as speech translation and language identification. The Whisper
+     * v2-large model is currently available through our API with the whisper-1 model
+     * name.
+     *
+     * <p>保存语音识别请求所接受的 Whisper 模型标识，供构造转录参数时使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-30
+     */
+    public enum WhisperModel {
+
+        // @formatter:off
+        /** 语音合成可选音色 {@code whisper-1}。 */
+        @JsonProperty("whisper-1") WHISPER_1("whisper-1");
+        // @formatter:on
+
+        /**
+         * 提交给语音接口的音色编码。
+         */
+        public final String value;
+
+        /**
+         * 使用传入的参数初始化 {@code WhisperModel}。
+         *
+         * @param value 提交给语音接口的音色编码
+         */
+        WhisperModel(String value) {
+            this.value = value;
+        }
+
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 提交给语音接口的音色编码
+         */
+        public String getValue() {
+            return value;
+        }
+
+    }
+
+    /**
+     * The format of the transcript and translation outputs, in one of these options:
+     * json, text, srt, verbose_json, or vtt. Defaults to json.
+     *
+     * <p>决定转录或翻译响应的表现形式。该取值影响调用方应按纯文本、结构化数据还是字幕来读取响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-30
+     */
+    public enum TranscriptResponseFormat {
+
+        // @formatter:off
+        /** 语音合成可选音色 {@code json}。 */
+        @JsonProperty("json") JSON("json", StructuredResponse.class),
+        /** 语音合成可选音色 {@code text}。 */
+        @JsonProperty("text") TEXT("text", String.class),
+        /** 语音合成可选音色 {@code srt}。 */
+        @JsonProperty("srt") SRT("srt", String.class),
+        /** 语音合成可选音色 {@code verbose_json}。 */
+        @JsonProperty("verbose_json") VERBOSE_JSON("verbose_json", StructuredResponse.class),
+        /** 语音合成可选音色 {@code vtt}。 */
+        @JsonProperty("vtt") VTT("vtt", String.class);
+        // @formatter:on
+
+        /**
+         * 提交给语音接口的音色编码。
+         */
+        public final String value;
+
+        /**
+         * 用于反序列化或表达输出的响应类型。
+         */
+        public final Class<?> responseType;
+
+        /**
+         * 使用传入的参数初始化 {@code TranscriptResponseFormat}。
+         *
+         * @param value        提交给语音接口的音色编码
+         * @param responseType 用于反序列化或表达输出的响应类型
+         */
+        TranscriptResponseFormat(String value, Class<?> responseType) {
+            this.value = value;
+            this.responseType = responseType;
+        }
+
+        /**
+         * 检查文件名或类型是否表示 JSON。
+         *
+         * @return 符合检查条件时为 {@code true}
+         */
+        public boolean isJsonType() {
+            return this == JSON || this == VERBOSE_JSON;
+        }
+
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 提交给语音接口的音色编码
+         */
+        public String getValue() {
+            return this.value;
+        }
+
+        /**
+         * 取得用于反序列化或表达输出的响应类型。
+         *
+         * @return 用于反序列化或表达输出的响应类型
+         */
+        public Class<?> getResponseType() {
+            return this.responseType;
+        }
+
+    }
+
+    /**
      * Request to generates audio from the input text. Reference:
      * <a href="https://platform.openai.com/docs/api-reference/audio/createSpeech">Create
      * Speech</a>
@@ -168,6 +420,15 @@ public class EmotiVoiceAudioApi {
             @JsonProperty("response_format") AudioResponseFormat responseFormat,
             @JsonProperty("speed") Float speed) {
         // @formatter:on
+
+        /**
+         * 创建用于配置 {@code SpeechRequest} 的构建器。
+         *
+         * @return 用于逐项配置的新构建器
+         */
+        public static Builder builder() {
+            return new Builder();
+        }
 
         /**
          * The voice to use for synthesis.
@@ -264,15 +525,6 @@ public class EmotiVoiceAudioApi {
                 return this.value;
             }
 
-        }
-
-        /**
-         * 创建用于配置 {@code SpeechRequest} 的构建器。
-         *
-         * @return 用于逐项配置的新构建器
-         */
-        public static Builder builder() {
-            return new Builder();
         }
 
         /**
@@ -391,51 +643,6 @@ public class EmotiVoiceAudioApi {
     }
 
     /**
-     * <a href="https://platform.openai.com/docs/models/whisper">Whisper</a> is a
-     * general-purpose speech recognition model. It is trained on a large dataset of
-     * diverse audio and is also a multi-task model that can perform multilingual speech
-     * recognition as well as speech translation and language identification. The Whisper
-     * v2-large model is currently available through our API with the whisper-1 model
-     * name.
-     *
-     * <p>保存语音识别请求所接受的 Whisper 模型标识，供构造转录参数时使用。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-06-30
-     */
-    public enum WhisperModel {
-
-        // @formatter:off
-        /** 语音合成可选音色 {@code whisper-1}。 */
-        @JsonProperty("whisper-1") WHISPER_1("whisper-1");
-        // @formatter:on
-
-        /**
-         * 提交给语音接口的音色编码。
-         */
-        public final String value;
-
-        /**
-         * 使用传入的参数初始化 {@code WhisperModel}。
-         *
-         * @param value 提交给语音接口的音色编码
-         */
-        WhisperModel(String value) {
-            this.value = value;
-        }
-
-        /**
-         * 取得枚举项传给供应端的名称或编码。
-         *
-         * @return 提交给语音接口的音色编码
-         */
-        public String getValue() {
-            return value;
-        }
-
-    }
-
-    /**
      * Request to transcribe an audio file to text. Reference: <a href=
      * "https://platform.openai.com/docs/api-reference/audio/createTranscription">Create
      * Transcription</a>
@@ -473,6 +680,15 @@ public class EmotiVoiceAudioApi {
             @JsonProperty("temperature") Float temperature,
             @JsonProperty("timestamp_granularities") GranularityType granularityType) {
         // @formatter:on
+
+        /**
+         * 创建用于配置 {@code TranscriptionRequest} 的构建器。
+         *
+         * @return 用于逐项配置的新构建器
+         */
+        public static Builder builder() {
+            return new Builder();
+        }
 
         /**
          * 定义语音转录可请求的时间戳粒度。
@@ -514,15 +730,6 @@ public class EmotiVoiceAudioApi {
                 return this.value;
             }
 
-        }
-
-        /**
-         * 创建用于配置 {@code TranscriptionRequest} 的构建器。
-         *
-         * @return 用于逐项配置的新构建器
-         */
-        public static Builder builder() {
-            return new Builder();
         }
 
         /**
@@ -662,80 +869,6 @@ public class EmotiVoiceAudioApi {
             }
 
         }
-    }
-
-    /**
-     * The format of the transcript and translation outputs, in one of these options:
-     * json, text, srt, verbose_json, or vtt. Defaults to json.
-     *
-     * <p>决定转录或翻译响应的表现形式。该取值影响调用方应按纯文本、结构化数据还是字幕来读取响应。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-06-30
-     */
-    public enum TranscriptResponseFormat {
-
-        // @formatter:off
-        /** 语音合成可选音色 {@code json}。 */
-        @JsonProperty("json") JSON("json", StructuredResponse.class),
-        /** 语音合成可选音色 {@code text}。 */
-        @JsonProperty("text") TEXT("text", String.class),
-        /** 语音合成可选音色 {@code srt}。 */
-        @JsonProperty("srt") SRT("srt", String.class),
-        /** 语音合成可选音色 {@code verbose_json}。 */
-        @JsonProperty("verbose_json") VERBOSE_JSON("verbose_json", StructuredResponse.class),
-        /** 语音合成可选音色 {@code vtt}。 */
-        @JsonProperty("vtt") VTT("vtt", String.class);
-        // @formatter:on
-
-        /**
-         * 提交给语音接口的音色编码。
-         */
-        public final String value;
-
-        /**
-         * 用于反序列化或表达输出的响应类型。
-         */
-        public final Class<?> responseType;
-
-        /**
-         * 检查文件名或类型是否表示 JSON。
-         *
-         * @return 符合检查条件时为 {@code true}
-         */
-        public boolean isJsonType() {
-            return this == JSON || this == VERBOSE_JSON;
-        }
-
-        /**
-         * 使用传入的参数初始化 {@code TranscriptResponseFormat}。
-         *
-         * @param value        提交给语音接口的音色编码
-         * @param responseType 用于反序列化或表达输出的响应类型
-         */
-        TranscriptResponseFormat(String value, Class<?> responseType) {
-            this.value = value;
-            this.responseType = responseType;
-        }
-
-        /**
-         * 取得枚举项传给供应端的名称或编码。
-         *
-         * @return 提交给语音接口的音色编码
-         */
-        public String getValue() {
-            return this.value;
-        }
-
-        /**
-         * 取得用于反序列化或表达输出的响应类型。
-         *
-         * @return 用于反序列化或表达输出的响应类型
-         */
-        public Class<?> getResponseType() {
-            return this.responseType;
-        }
-
     }
 
     /**
@@ -966,139 +1099,6 @@ public class EmotiVoiceAudioApi {
                 @JsonProperty("no_speech_prob") Float noSpeechProb) {
             // @formatter:on
         }
-    }
-
-    /**
-     * Request to generates audio from the input text.
-     *
-     * @param requestBody The request body.
-     * @return Response entity containing the audio binary.
-     */
-    public ResponseEntity<byte[]> createSpeech(SpeechRequest requestBody) {
-        return this.restClient.post().uri("/v1/audio/speech").body(requestBody).retrieve().toEntity(byte[].class);
-    }
-
-    /**
-     * Streams audio generated from the input text.
-     * <p>
-     * This method sends a POST request to the OpenAI API to generate audio from the
-     * provided text. The audio is streamed back as a Flux of ResponseEntity objects, each
-     * containing a byte array of the audio data.
-     *
-     * @param requestBody The request body containing the details for the audio
-     *                    generation, such as the input text, model, voice, and response format.
-     * @return A Flux of ResponseEntity objects, each containing a byte array of the audio
-     * data.
-     */
-    public Flux<ResponseEntity<byte[]>> stream(SpeechRequest requestBody) {
-
-        return webClient.post()
-                .uri("/v1/audio/speech")
-                .body(Mono.just(requestBody), SpeechRequest.class)
-                .accept(MediaType.APPLICATION_OCTET_STREAM)
-                .exchangeToFlux(clientResponse -> {
-                    HttpHeaders headers = clientResponse.headers().asHttpHeaders();
-                    return clientResponse.bodyToFlux(byte[].class)
-                            .map(bytes -> ResponseEntity.ok().headers(headers).body(bytes));
-                });
-    }
-
-    /**
-     * Transcribes audio into the input language.
-     *
-     * @param requestBody The request body.
-     * @return Response entity containing the transcribed text in either json or text
-     * format.
-     */
-    public ResponseEntity<?> createTranscription(TranscriptionRequest requestBody) {
-        return createTranscription(requestBody, requestBody.responseFormat().getResponseType());
-    }
-
-    /**
-     * Transcribes audio into the input language. The response type is specified by the
-     * responseType parameter.
-     *
-     * @param <T>          The response type.
-     * @param requestBody  The request body.
-     * @param responseType The response type class.
-     * @return Response entity containing the transcribed text in the responseType format.
-     */
-    public <T> ResponseEntity<T> createTranscription(TranscriptionRequest requestBody, Class<T> responseType) {
-
-        MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
-        multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
-            /**
-             * 取得文件名称。
-             *
-             * @return 文件名称
-             */
-            @Override
-            public String getFilename() {
-                return "audio.webm";
-            }
-        });
-        multipartBody.add("model", requestBody.model());
-        multipartBody.add("language", requestBody.language());
-        multipartBody.add("prompt", requestBody.prompt());
-        multipartBody.add("response_format", requestBody.responseFormat().getValue());
-        multipartBody.add("temperature", requestBody.temperature());
-        if (requestBody.granularityType() != null) {
-            Assert.isTrue(requestBody.responseFormat() == TranscriptResponseFormat.VERBOSE_JSON,
-                    "response_format must be set to verbose_json to use timestamp granularities.");
-            multipartBody.add("timestamp_granularities[]", requestBody.granularityType().getValue());
-        }
-
-        return this.restClient.post()
-                .uri("/v1/audio/transcriptions")
-                .body(multipartBody)
-                .retrieve()
-                .toEntity(responseType);
-    }
-
-    /**
-     * Translates audio into English.
-     *
-     * @param requestBody The request body.
-     * @return Response entity containing the transcribed text in either json or text
-     * format.
-     */
-    public ResponseEntity<?> createTranslation(TranslationRequest requestBody) {
-        return createTranslation(requestBody, requestBody.responseFormat().getResponseType());
-    }
-
-    /**
-     * Translates audio into English. The response type is specified by the responseType
-     * parameter.
-     *
-     * @param <T>          The response type.
-     * @param requestBody  The request body.
-     * @param responseType The response type class.
-     * @return Response entity containing the transcribed text in the responseType format.
-     */
-    public <T> ResponseEntity<T> createTranslation(TranslationRequest requestBody, Class<T> responseType) {
-
-        MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
-        multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
-            /**
-             * 取得文件名称。
-             *
-             * @return 文件名称
-             */
-            @Override
-            public String getFilename() {
-                return "audio.webm";
-            }
-        });
-        multipartBody.add("model", requestBody.model());
-        multipartBody.add("prompt", requestBody.prompt());
-        multipartBody.add("response_format", requestBody.responseFormat().getValue());
-        multipartBody.add("temperature", requestBody.temperature());
-
-        return this.restClient.post()
-                .uri("/v1/audio/translations")
-                .body(multipartBody)
-                .retrieve()
-                .toEntity(responseType);
     }
 
 }

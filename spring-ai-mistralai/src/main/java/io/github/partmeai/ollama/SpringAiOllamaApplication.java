@@ -37,13 +37,13 @@ public class SpringAiOllamaApplication {
     @Bean
     RouterFunction<ServerResponse> routes(ChatClient chatClient) {
         return RouterFunctions.route()
-            .GET("/ask", req ->
-                ServerResponse.ok().body(
-                    chatClient.prompt(req.param("question")
-                            .orElse("tell me a joke"))
-                            .call()
-                            .content()))
-            .build();
+                .GET("/ask", req ->
+                        ServerResponse.ok().body(
+                                chatClient.prompt(req.param("question")
+                                                .orElse("tell me a joke"))
+                                        .call()
+                                        .content()))
+                .build();
     }
 
 

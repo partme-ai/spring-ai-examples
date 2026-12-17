@@ -67,6 +67,7 @@ spring-ai-examples/
 ```
 
 ## 结构说明
+
 - 父工程 `pom.xml` 统一管理 `spring-ai.version`、`springdoc.version` 等依赖版本，聚合所有子模块
 - 每个子模块为独立 Spring Boot 应用，典型包含 `入口类`、`Controller`、`application.properties`
 - RAG 模块以向量库为维度划分，演示检索增强流水线的存储替换与调用一致性

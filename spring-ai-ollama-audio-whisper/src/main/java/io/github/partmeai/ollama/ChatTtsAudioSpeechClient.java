@@ -3,8 +3,8 @@ package io.github.partmeai.ollama;
 import io.github.partmeai.ollama.api.ChatTtsAudioApi;
 import io.github.partmeai.ollama.api.ChatTtsResponseHeaderExtractor;
 import io.github.partmeai.ollama.api.common.OllamaApiException;
-import io.github.partmeai.ollama.audio.speech.*;
 import io.github.partmeai.ollama.audio.ChatTtsAudioSpeechResponseMetadata;
+import io.github.partmeai.ollama.audio.speech.*;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,20 +27,9 @@ import java.time.Duration;
 public class ChatTtsAudioSpeechClient implements SpeechClient, StreamingSpeechClient {
 
     /**
-     * 当前类使用的日志记录器。
-     */
-    private final Logger logger = LoggerFactory.getLogger(getClass());
-
-    /**
-     * 未由请求覆盖时使用的默认模型选项。
-     */
-    private final ChatTtsAudioSpeechOptions defaultOptions;
-
-    /**
      * 当前语音示例使用的速率参数，初始值为 {@code 1.0f}。
      */
     private static final Float SPEED = 1.0f;
-
     /**
      * 执行带重试的上游调用的模板。
      */
@@ -49,7 +38,14 @@ public class ChatTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
             .retryOn(OllamaApiException.class)
             .exponentialBackoff(Duration.ofMillis(2000), 5, Duration.ofMillis(3 * 60000))
             .build();
-
+    /**
+     * 当前类使用的日志记录器。
+     */
+    private final Logger logger = LoggerFactory.getLogger(getClass());
+    /**
+     * 未由请求覆盖时使用的默认模型选项。
+     */
+    private final ChatTtsAudioSpeechOptions defaultOptions;
     /**
      * 访问语音服务的底层 API 客户端。
      */
@@ -139,7 +135,7 @@ public class ChatTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
     public Flux<SpeechResponse> stream(SpeechPrompt prompt) {
         return this.audioApi.stream(this.createRequestBody(prompt))
                 .map(entity -> new SpeechResponse(new Speech(entity.getBody()), new ChatTtsAudioSpeechResponseMetadata(
-                        )));
+                )));
     }
 
     /**
@@ -154,8 +150,7 @@ public class ChatTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
         if (request.getOptions() != null) {
             if (request.getOptions() instanceof ChatTtsAudioSpeechOptions runtimeOptions) {
                 options = this.merge(options, runtimeOptions);
-            }
-            else {
+            } else {
                 throw new IllegalArgumentException("Prompt options are not of type SpeechOptions: "
                         + request.getOptions().getClass().getSimpleName());
             }

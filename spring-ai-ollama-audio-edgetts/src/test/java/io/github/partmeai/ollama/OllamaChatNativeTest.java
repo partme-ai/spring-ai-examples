@@ -2,9 +2,9 @@ package io.github.partmeai.ollama;
 
 import io.github.partmeai.ollama.api.EdgeTtsNativeAudioApi;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -41,7 +41,7 @@ public class OllamaChatNativeTest {
          * llama3:8b ：https://ollama.com/library/llama3
          * mistral ：https://ollama.com/library/mistral
          */
-         var ollamaApi = OllamaApi.builder().build();
+        var ollamaApi = OllamaApi.builder().build();
         var chatModel = OllamaChatModel.builder()
                 .ollamaApi(ollamaApi)
                 .options(OllamaChatOptions.builder()
@@ -83,10 +83,10 @@ public class OllamaChatNativeTest {
             try {
                 System.out.println(">>> 生成音频中...");
                 String text = MarkdownUtils.removeMarkdownTags(MarkdownUtils.convertChinesePunctuationToEnglish(resp));
-                       text = StringUtils.replace(text, "\"", "");
-                       text = StringUtils.replace(text, "'", "");
+                text = StringUtils.replace(text, "\"", "");
+                text = StringUtils.replace(text, "'", "");
                 InputStream stream = chatTtsClient.call(text);
-                if(Objects.nonNull(stream)){
+                if (Objects.nonNull(stream)) {
                     System.out.println("<<< 音频开始播放...");
                     AudioPlayer.playMP3(stream);
                     System.out.println(">>> 音频播放完");

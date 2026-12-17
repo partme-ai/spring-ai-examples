@@ -2,7 +2,8 @@
 
 使用 `spring-ai-starter-model-openai`。需要指定可用的 OpenAI 兼容网关和模型，默认 localhost:8000 仅为示例地址。
 
-配置变量包括 `HUAWEIAI_PANGU_API_KEY`、`HUAWEIAI_PANGU_BASE_URL`、`HUAWEIAI_PANGU_MODEL`、`HUAWEIAI_PANGU_EMBED_MODEL`。请按服务实际能力设置嵌入模型。
+配置变量包括 `HUAWEIAI_PANGU_API_KEY`、`HUAWEIAI_PANGU_BASE_URL`、`HUAWEIAI_PANGU_MODEL`、`HUAWEIAI_PANGU_EMBED_MODEL`
+。请按服务实际能力设置嵌入模型。
 
 应用入口包括 `/v1/chat/completions`、`/v1/embedding`、`/v1/generate`、`/v1/prompt`。
 

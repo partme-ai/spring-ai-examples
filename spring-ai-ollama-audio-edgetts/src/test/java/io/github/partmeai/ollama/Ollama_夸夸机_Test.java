@@ -2,11 +2,10 @@ package io.github.partmeai.ollama;
 
 import io.github.partmeai.ollama.api.EdgeTtsAudioApi;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -40,12 +39,12 @@ public class Ollama_夸夸机_Test {
      */
     public static void main(String[] args) throws IOException {
 
-         var ollamaApi = OllamaApi.builder().build();
+        var ollamaApi = OllamaApi.builder().build();
         var chatModel = OllamaChatModel.builder().ollamaApi(ollamaApi).build();
 
         SystemMessage systemMessage = new SystemMessage("你是我的私人助理，你最重要的工作就是不断地鼓励我、激励我、夸赞我。你需要以温柔、体贴、亲切的语气和我聊天。你的聊天风格特别可爱有趣，你的每一个回答都要体现这一点。");
 
-        List<Message> messages  = List.of(systemMessage);
+        List<Message> messages = List.of(systemMessage);
 
         EdgeTtsAudioSpeechClient chatTtsClient = new EdgeTtsAudioSpeechClient(new EdgeTtsAudioApi());
 
@@ -69,7 +68,7 @@ public class Ollama_夸夸机_Test {
                 text = StringUtils.replace(text, "\"", "");
                 text = StringUtils.replace(text, "'", "");
                 InputStream stream = chatTtsClient.call(text);
-                if(Objects.nonNull(stream)){
+                if (Objects.nonNull(stream)) {
                     System.out.println("<<< 音频开始播放...");
                     AudioPlayer.playMP3(stream);
                     System.out.println(">>> 音频播放完");

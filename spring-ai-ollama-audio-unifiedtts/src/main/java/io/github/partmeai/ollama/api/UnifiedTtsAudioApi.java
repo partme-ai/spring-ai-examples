@@ -101,6 +101,100 @@ public class UnifiedTtsAudioApi {
     }
 
     /**
+     * Request to get the list of available models.
+     *
+     * @return Response entity containing the list of available models.
+     */
+    public ResponseEntity<SpeechModelResponse> fetchModels() {
+        return this.restClient.get()
+                .uri("/tools/models")
+                .retrieve()
+                .toEntity(SpeechModelResponse.class);
+    }
+
+    /**
+     * Request to get the list of available models.
+     *
+     * @param model 服务使用的模型名称或模型配置
+     * @return Response entity containing the list of available models.
+     */
+    public ResponseEntity<SpeechModelVoiceResponse> fetchModelVoices(String model) {
+        return this.restClient.get()
+                .uri(String.format("/tools/voices/%s", model))
+                .retrieve()
+                .toEntity(SpeechModelVoiceResponse.class);
+    }
+
+    /**
+     * 根据返回的 {@code audio_url} 下载音频字节。
+     * <p>作为可覆写的保护方法，方便单元测试替换真实下载行为。
+     *
+     * @param audioUrl 语音文件的访问地址
+     * @return 下载得到的音频字节
+     */
+    public byte[] fetchAudio(String audioUrl) {
+        ResponseEntity<byte[]> response = this.restClient
+                .get()
+                .uri(audioUrl)
+                .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.valueOf("audio/mpeg"), MediaType.valueOf("audio/mp3"))
+                .retrieve()
+                .toEntity(byte[].class);
+        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+            return response.getBody();
+        }
+        throw new IllegalStateException("Download audio failed: " + response.getStatusCode());
+    }
+
+    /**
+     * 调用合成并将音频写入指定文件。
+     *
+     * <p>若输出路径的父目录不存在，会自动创建；失败时抛出运行时异常。
+     *
+     * @param audioFile  TTS 请求参数
+     * @param outputPath 目标文件路径（例如 output.mp3）
+     * @return 实际写入的文件路径
+     */
+    public Path saveToFile(UnifiedTtsAudioApi.SpeechResponse.AudioFile audioFile, Path outputPath) {
+        if (audioFile == null || audioFile.audioUrl() == null) {
+            throw new IllegalStateException("UnifiedTTS response missing audio_url");
+        }
+        byte[] data = this.fetchAudio(audioFile.audioUrl());
+        try {
+            if (outputPath.getParent() != null) {
+                Files.createDirectories(outputPath.getParent());
+            }
+            Files.write(outputPath, data);
+            return outputPath;
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to write TTS output to file: " + outputPath, e);
+        }
+    }
+
+    /**
+     * 调用 UnifiedTTS 同步 TTS 接口，返回 JSON 响应。
+     * Request to generates audio from the input text.
+     *
+     * @param request The request body.
+     * @return Response entity containing the audio binary.
+     * @throws IllegalStateException 当服务端返回非 2xx、无内容、或 {@code success=false} 时抛出
+     */
+    public ResponseEntity<UnifiedTtsAudioApi.SpeechResponse> createSpeech(SpeechRequest request) {
+        ResponseEntity<UnifiedTtsAudioApi.SpeechResponse> response = this.restClient
+                .post()
+                .uri("/v1/common/tts-sync")
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .toEntity(UnifiedTtsAudioApi.SpeechResponse.class);
+
+        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+            return response;
+        }
+        throw new IllegalStateException("UnifiedTTS synthesize failed: " + response.getStatusCode());
+    }
+
+    /**
      * TTS is an AI model that converts text to natural sounding spoken text.
      * <a href="https://unifiedtts.com/zh/api-docs/models">TTS</a>
      *
@@ -319,6 +413,51 @@ public class UnifiedTtsAudioApi {
         }
 
         /**
+         * The format to audio in. Supported formats are mp3, opus, aac, wav, pcm and
+         * flac. Defaults to mp3.
+         *
+         * <p>将选择的音频格式传给合成接口。接收方应使用与格式匹配的文件扩展名或解码器。
+         *
+         * @author luffy
+         * @since 2025-10-19
+         */
+        public enum AudioResponseFormat {
+
+            // @formatter:off
+            /** MP3 音频输出格式。 */
+            @JsonProperty("mp3")
+            MP3("mp3"),
+            /** WAV 音频输出格式。 */
+            @JsonProperty("wav")
+            WAV("wav");
+            // @formatter:on
+
+            /**
+             * 提交给接口的格式名称。
+             */
+            public final String value;
+
+            /**
+             * 使用传入的参数初始化 {@code AudioResponseFormat}。
+             *
+             * @param value 提交给接口的格式名称
+             */
+            AudioResponseFormat(String value) {
+                this.value = value;
+            }
+
+            /**
+             * 取得枚举项传给供应端的名称或编码。
+             *
+             * @return 提交给接口的格式名称
+             */
+            public String getValue() {
+                return this.value;
+            }
+
+        }
+
+        /**
          * Builder for the SpeechRequest.
          *
          * <p>逐项填写 {@code SpeechRequest} 的 {@code model}、{@code input}、{@code voice}、{@code responseFormat}、{@code speed} 等参数，调用 {@code build()} 后得到配置完成的实例。
@@ -439,52 +578,8 @@ public class UnifiedTtsAudioApi {
             }
 
         }
-
-        /**
-         * The format to audio in. Supported formats are mp3, opus, aac, wav, pcm and
-         * flac. Defaults to mp3.
-         *
-         * <p>将选择的音频格式传给合成接口。接收方应使用与格式匹配的文件扩展名或解码器。
-         *
-         * @author luffy
-         * @since 2025-10-19
-         */
-        public enum AudioResponseFormat {
-
-            // @formatter:off
-            /** MP3 音频输出格式。 */
-            @JsonProperty("mp3")
-            MP3("mp3"),
-            /** WAV 音频输出格式。 */
-            @JsonProperty("wav")
-            WAV("wav");
-            // @formatter:on
-
-            /**
-             * 提交给接口的格式名称。
-             */
-            public final String value;
-
-            /**
-             * 使用传入的参数初始化 {@code AudioResponseFormat}。
-             *
-             * @param value 提交给接口的格式名称
-             */
-            AudioResponseFormat(String value) {
-                this.value = value;
-            }
-
-            /**
-             * 取得枚举项传给供应端的名称或编码。
-             *
-             * @return 提交给接口的格式名称
-             */
-            public String getValue() {
-                return this.value;
-            }
-
-        }
     }
+
     /**
      * 承载合成音频及服务返回的元数据。
      *
@@ -498,29 +593,11 @@ public class UnifiedTtsAudioApi {
      * @since 2025-10-19
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record SpeechResponse (
+    public record SpeechResponse(
             @JsonProperty("success") Boolean success,
             @JsonProperty("message") String message,
             @JsonProperty("timestamp") Long timestamp,
             @JsonProperty("data") AudioFile data) {
-
-        /**
-         * 描述语音合成服务生成的音频文件。
-         *
-         * <p>描述服务返回的音频产物位置及相关信息，调用方可据其标识或地址定位输出。
-         *
-         * @param requestId 上游或调用方分配的请求标识
-         * @param audioUrl  语音文件的访问地址
-         * @param fileSize  文件字节数
-         * @author hiwepy@gmail.com
-         * @since 2025-10-19
-         */
-        @JsonInclude(JsonInclude.Include.NON_NULL)
-        public record AudioFile(
-                @JsonProperty("request_id") String requestId,
-                @JsonProperty("audio_url") String audioUrl,
-                @JsonProperty("file_size") Long fileSize) {
-        }
 
         /**
          * 使用传入的参数初始化 {@code SpeechResponse}。
@@ -545,101 +622,25 @@ public class UnifiedTtsAudioApi {
         public AudioFile getData() {
             return data;
         }
-        
-    }
 
-    /**
-     * Request to get the list of available models.
-     *
-     * @return Response entity containing the list of available models.
-     */
-    public ResponseEntity<SpeechModelResponse> fetchModels() {
-        return this.restClient.get()
-                .uri("/tools/models")
-                .retrieve()
-                .toEntity(SpeechModelResponse.class);
-    }
-
-    /**
-     * Request to get the list of available models.
-     *
-     * @param model 服务使用的模型名称或模型配置
-     * @return Response entity containing the list of available models.
-     */
-    public ResponseEntity<SpeechModelVoiceResponse> fetchModelVoices(String  model) {
-        return this.restClient.get()
-                .uri(String.format("/tools/voices/%s", model))
-                .retrieve()
-                .toEntity(SpeechModelVoiceResponse.class);
-    }
-
-    /**
-     * 根据返回的 {@code audio_url} 下载音频字节。
-     * <p>作为可覆写的保护方法，方便单元测试替换真实下载行为。
-     *
-     * @param audioUrl 语音文件的访问地址
-     * @return 下载得到的音频字节
-     */
-    public byte[] fetchAudio(String audioUrl) {
-        ResponseEntity<byte[]> response = this.restClient
-                .get()
-                .uri(audioUrl)
-                .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.valueOf("audio/mpeg"), MediaType.valueOf("audio/mp3"))
-                .retrieve()
-                .toEntity(byte[].class);
-        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-            return response.getBody();
+        /**
+         * 描述语音合成服务生成的音频文件。
+         *
+         * <p>描述服务返回的音频产物位置及相关信息，调用方可据其标识或地址定位输出。
+         *
+         * @param requestId 上游或调用方分配的请求标识
+         * @param audioUrl  语音文件的访问地址
+         * @param fileSize  文件字节数
+         * @author hiwepy@gmail.com
+         * @since 2025-10-19
+         */
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        public record AudioFile(
+                @JsonProperty("request_id") String requestId,
+                @JsonProperty("audio_url") String audioUrl,
+                @JsonProperty("file_size") Long fileSize) {
         }
-        throw new IllegalStateException("Download audio failed: " + response.getStatusCode());
-    }
 
-    /**
-     * 调用合成并将音频写入指定文件。
-     *
-     * <p>若输出路径的父目录不存在，会自动创建；失败时抛出运行时异常。
-     *
-     * @param audioFile  TTS 请求参数
-     * @param outputPath 目标文件路径（例如 output.mp3）
-     * @return 实际写入的文件路径
-     */
-    public Path saveToFile(UnifiedTtsAudioApi.SpeechResponse.AudioFile audioFile, Path outputPath) {
-        if (audioFile == null || audioFile.audioUrl() == null) {
-            throw new IllegalStateException("UnifiedTTS response missing audio_url");
-        }
-        byte[] data = this.fetchAudio(audioFile.audioUrl());
-        try {
-            if (outputPath.getParent() != null) {
-                Files.createDirectories(outputPath.getParent());
-            }
-            Files.write(outputPath, data);
-            return outputPath;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to write TTS output to file: " + outputPath, e);
-        }
-    }
-
-    /**
-     * 调用 UnifiedTTS 同步 TTS 接口，返回 JSON 响应。
-     * Request to generates audio from the input text.
-     *
-     * @param request The request body.
-     * @return Response entity containing the audio binary.
-     * @throws IllegalStateException 当服务端返回非 2xx、无内容、或 {@code success=false} 时抛出
-     */
-    public ResponseEntity<UnifiedTtsAudioApi.SpeechResponse> createSpeech(SpeechRequest request) {
-        ResponseEntity<UnifiedTtsAudioApi.SpeechResponse> response = this.restClient
-                .post()
-                .uri("/v1/common/tts-sync")
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .toEntity(UnifiedTtsAudioApi.SpeechResponse.class);
-
-        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-            return response;
-        }
-        throw new IllegalStateException("UnifiedTTS synthesize failed: " + response.getStatusCode());
     }
 
     /**

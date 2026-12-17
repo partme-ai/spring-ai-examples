@@ -210,7 +210,7 @@ public class TTSUtils {
         cmdLine.addArgument(output);
         System.out.println(cmdLine.getExecutable() + " " + String.join(" ", cmdLine.getArguments()));
         // 执行命令
-        if(Objects.nonNull(resultHandler)){
+        if (Objects.nonNull(resultHandler)) {
             executor.execute(cmdLine, resultHandler);
         } else {
             executor.execute(cmdLine, DEFAULT_RESULT_HANDLER);

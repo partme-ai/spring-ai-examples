@@ -2,9 +2,9 @@ package io.github.partmeai.ollama;
 
 import io.github.partmeai.ollama.api.ApiUtils;
 import io.github.partmeai.ollama.api.EmotiVoiceAudioApi;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -39,7 +39,7 @@ public class OllamaChatTest {
          * qwen2:7b ：https://ollama.com/library/qwen2
          * mistral ：https://ollama.com/library/mistral
          */
-         var ollamaApi = OllamaApi.builder().build();
+        var ollamaApi = OllamaApi.builder().build();
         var chatModel = OllamaChatModel.builder()
                 .ollamaApi(ollamaApi)
                 .options(OllamaChatOptions.builder()
@@ -74,7 +74,7 @@ public class OllamaChatTest {
                 System.out.print(">>> 开始生成音频...");
                 byte[] stream = chatTtsClient.call(MarkdownUtils.removeMarkdownTags(MarkdownUtils.convertChinesePunctuationToEnglish(resp)));
                 System.out.println("音频生成完成");
-                if(Objects.nonNull(stream)){
+                if (Objects.nonNull(stream)) {
                     playWav(stream);
                 }
             } catch (Exception e) {
@@ -93,14 +93,14 @@ public class OllamaChatTest {
             Clip clip = AudioSystem.getClip();
             AudioFormat format = clip.getFormat();
             DataLine.Info info = new DataLine.Info(Clip.class, format);
-            try ( ByteArrayInputStream bais = new ByteArrayInputStream(wavStream);
-                  BufferedInputStream bufferedStream = new BufferedInputStream(bais);
-                  AudioInputStream ais = AudioSystem.getAudioInputStream(bufferedStream)){
+            try (ByteArrayInputStream bais = new ByteArrayInputStream(wavStream);
+                 BufferedInputStream bufferedStream = new BufferedInputStream(bais);
+                 AudioInputStream ais = AudioSystem.getAudioInputStream(bufferedStream)) {
                 bufferedStream.mark(bais.available());
                 clip = (Clip) AudioSystem.getLine(info);
                 clip.open(ais);
                 clip.start();
-                Thread.sleep(clip.getMicrosecondLength()/1808);
+                Thread.sleep(clip.getMicrosecondLength() / 1808);
                 clip.drain();
                 clip.stop();
             } finally {

@@ -13,4 +13,5 @@ import java.util.Map;
  * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
  * @since 2024-04-06
  */
-public record Answer(String sqlQuery, List<Map<String, Object>> results) { }
+public record Answer(String sqlQuery, List<Map<String, Object>> results) {
+}

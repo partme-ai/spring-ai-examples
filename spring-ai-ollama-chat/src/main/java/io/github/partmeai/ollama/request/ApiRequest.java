@@ -26,6 +26,140 @@ public class ApiRequest {
     // --------------------------------------------------------------------------
 
     /**
+     * The reason the model stopped generating tokens.
+     * 模型推理终止的原因
+     *
+     * <p>记录服务端给出的生成终止状态，供调用方区分正常结束、达到限制或进入工具处理等情况。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-05-05
+     */
+    public enum ChatCompletionFinishReason {
+
+        /**
+         * 推理自然结束或触发停止词
+         */
+        @JsonProperty("stop") STOP,
+        /**
+         * 到达 tokens 长度上限
+         */
+        @JsonProperty("length") LENGTH,
+        /**
+         * 模型推理内容被安全审核接口拦截。请注意，针对此类内容，请用户自行判断并决定是否撤回已公开的内容
+         */
+        @JsonProperty("sensitive") SENSITIVE,
+        /**
+         * 模型命中函数
+         */
+        @JsonProperty("tool_calls") TOOL_CALLS,
+        /**
+         * 模型推理异常
+         */
+        @JsonProperty("network_error") NETWORK_ERROR
+
+    }
+
+    /**
+     * List of well-known 智普AI chat models.
+     * https://open.bigmodel.cn/dev/api#language
+     *
+     * <p>
+     * 智普AI AI provides three API endpoints featuring five leading Large Language
+     * Models:
+     * </p>
+     * <ul>
+     * <li><b>GLM_3_TURBO</b> - chatglm3</li>
+     * <li><b>GLM_4</b> - chatglm4</li>
+     * <li><b>GLM_4V</b> - chatglm4v</li>
+     * </ul>
+     *
+     * <p>保存对话请求所用的预设供应端模型标识。序列化或配置时使用枚举所携带的协议值。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-05-05
+     */
+    public enum ChatModel {
+
+        /**
+         * 使用上游模型或嵌入标识 {@code glm-3-turbo}。
+         */
+        GLM_3_TURBO("glm-3-turbo"),
+        /**
+         * 使用上游模型或嵌入标识 {@code glm-4}。
+         */
+        GLM_4("glm-4"),
+        /**
+         * 使用上游模型或嵌入标识 {@code glm-4v}。
+         */
+        GLM_4V("glm-4v");
+
+        /**
+         * 请求中使用的模型标识。
+         */
+        private final String value;
+
+        /**
+         * 使用传入的参数初始化 {@code ChatModel}。
+         *
+         * @param value 请求中使用的模型标识
+         */
+        ChatModel(String value) {
+            this.value = value;
+        }
+
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 请求中使用的模型标识
+         */
+        public String getValue() {
+            return this.value;
+        }
+
+    }
+
+    /**
+     * List of well-known 智普AI embedding models.
+     * https://open.bigmodel.cn/dev/api#text_embedding
+     *
+     * <p>保存嵌入服务所用的预设模型标识，供配置或构造向量化请求。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-05-05
+     */
+    public enum EmbeddingModel {
+
+        /**
+         * 使用上游模型或嵌入标识 {@code embedding-2}。
+         */
+        @JsonProperty("embedding-2") EMBED("embedding-2");
+
+        /**
+         * 枚举值在接口中的字符串表示。
+         */
+        private final String value;
+
+        /**
+         * 使用传入的参数初始化 {@code EmbeddingModel}。
+         *
+         * @param value 传给接口或经过映射的值
+         */
+        EmbeddingModel(String value) {
+            this.value = value;
+        }
+
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 传给接口或经过映射的值
+         */
+        public String getValue() {
+            return this.value;
+        }
+
+    }
+
+    /**
      * Represents a tool the model may call. Currently, only functions are supported as a
      * tool.
      *
@@ -167,7 +301,7 @@ public class ApiRequest {
          *                    as they become available, with the stream terminated by a data: [DONE] message.
          */
         public ChatCompletionRequest(String requestId, String model, List<ChatCompletionMessage> messages, Double temperature, boolean stream) {
-            this(requestId, model, messages, null,  stream, temperature, null, null, null, null, null, null);
+            this(requestId, model, messages, null, stream, temperature, null, null, null, null, null, null);
         }
 
         /**
@@ -336,40 +470,6 @@ public class ApiRequest {
                 @JsonProperty("arguments") String arguments) {
         }
     }
-    /**
-     * The reason the model stopped generating tokens.
-     * 模型推理终止的原因
-     *
-     * <p>记录服务端给出的生成终止状态，供调用方区分正常结束、达到限制或进入工具处理等情况。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-05-05
-     */
-    public enum ChatCompletionFinishReason {
-
-        /**
-         * 推理自然结束或触发停止词
-         */
-        @JsonProperty("stop") STOP,
-        /**
-         * 到达 tokens 长度上限
-         */
-        @JsonProperty("length") LENGTH,
-        /**
-         * 模型推理内容被安全审核接口拦截。请注意，针对此类内容，请用户自行判断并决定是否撤回已公开的内容
-         */
-        @JsonProperty("sensitive") SENSITIVE,
-        /**
-         * 模型命中函数
-         */
-        @JsonProperty("tool_calls") TOOL_CALLS,
-        /**
-         * 模型推理异常
-         */
-        @JsonProperty("network_error") NETWORK_ERROR
-
-    }
-
 
     /**
      * 模型同步调用响应内容
@@ -468,107 +568,6 @@ public class ApiRequest {
                 @JsonProperty("finish_reason") ChatCompletionFinishReason finishReason) {
             // @formatter:on
         }
-    }
-
-
-    /**
-     * List of well-known 智普AI chat models.
-     * https://open.bigmodel.cn/dev/api#language
-     *
-     * <p>
-     * 智普AI AI provides three API endpoints featuring five leading Large Language
-     * Models:
-     * </p>
-     * <ul>
-     * <li><b>GLM_3_TURBO</b> - chatglm3</li>
-     * <li><b>GLM_4</b> - chatglm4</li>
-     * <li><b>GLM_4V</b> - chatglm4v</li>
-     * </ul>
-     *
-     * <p>保存对话请求所用的预设供应端模型标识。序列化或配置时使用枚举所携带的协议值。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-05-05
-     */
-    public enum ChatModel {
-
-        /**
-         * 使用上游模型或嵌入标识 {@code glm-3-turbo}。
-         */
-        GLM_3_TURBO("glm-3-turbo"),
-        /**
-         * 使用上游模型或嵌入标识 {@code glm-4}。
-         */
-        GLM_4("glm-4"),
-        /**
-         * 使用上游模型或嵌入标识 {@code glm-4v}。
-         */
-        GLM_4V("glm-4v");
-
-        /**
-         * 请求中使用的模型标识。
-         */
-        private final String value;
-
-        /**
-         * 使用传入的参数初始化 {@code ChatModel}。
-         *
-         * @param value 请求中使用的模型标识
-         */
-        ChatModel(String value) {
-            this.value = value;
-        }
-
-        /**
-         * 取得枚举项传给供应端的名称或编码。
-         *
-         * @return 请求中使用的模型标识
-         */
-        public String getValue() {
-            return this.value;
-        }
-
-    }
-
-    /**
-     * List of well-known 智普AI embedding models.
-     * https://open.bigmodel.cn/dev/api#text_embedding
-     *
-     * <p>保存嵌入服务所用的预设模型标识，供配置或构造向量化请求。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-05-05
-     */
-    public enum EmbeddingModel {
-
-        /**
-         * 使用上游模型或嵌入标识 {@code embedding-2}。
-         */
-        @JsonProperty("embedding-2") EMBED("embedding-2");
-
-        /**
-         * 枚举值在接口中的字符串表示。
-         */
-        private final String value;
-
-        /**
-         * 使用传入的参数初始化 {@code EmbeddingModel}。
-         *
-         * @param value 传给接口或经过映射的值
-         */
-        EmbeddingModel(String value) {
-            this.value = value;
-        }
-
-        /**
-         * 取得枚举项传给供应端的名称或编码。
-         *
-         * @return 传给接口或经过映射的值
-         */
-        public String getValue() {
-            return this.value;
-        }
-
     }
 
     // --------------------------------------------------------------------------
@@ -684,10 +683,10 @@ public class ApiRequest {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record EmbeddingResponse(
-        @JsonProperty("model") String model,
-        @JsonProperty("data") List<EmbeddingResponseData> data,
-        @JsonProperty("usage") EmbeddingResponseUsage usage,
-        @JsonProperty("object") String object) {
+            @JsonProperty("model") String model,
+            @JsonProperty("data") List<EmbeddingResponseData> data,
+            @JsonProperty("usage") EmbeddingResponseUsage usage,
+            @JsonProperty("object") String object) {
     }
 
     /**
@@ -703,9 +702,9 @@ public class ApiRequest {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record EmbeddingResponseData(
-        @JsonProperty("index") Integer index,
-        @JsonProperty("object") String object,
-        @JsonProperty("embedding") List<Double> embedding) {
+            @JsonProperty("index") Integer index,
+            @JsonProperty("object") String object,
+            @JsonProperty("embedding") List<Double> embedding) {
     }
 
     /**
@@ -721,9 +720,9 @@ public class ApiRequest {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record EmbeddingResponseUsage(
-        @JsonProperty("prompt_tokens") Integer promptTokens,
-        @JsonProperty("completion_tokens") Integer completionTokens,
-        @JsonProperty("total_tokens") Integer totalTokens) {
+            @JsonProperty("prompt_tokens") Integer promptTokens,
+            @JsonProperty("completion_tokens") Integer completionTokens,
+            @JsonProperty("total_tokens") Integer totalTokens) {
     }
 
 }

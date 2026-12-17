@@ -28,16 +28,9 @@ import java.util.Map;
 @RestController
 public class SqlController {
     /**
-     * 向模型描述数据库结构的 DDL 资源。
-     */
-    @Value("classpath:/schema.sql")
-    private Resource ddlResource;
-
-    /**
      * 生成只读 SQL 所使用的提示模板。
      */
     private final PromptTemplate sqlPromptTemplate;
-
     /**
      * 用于调用模型的客户端。
      */
@@ -46,6 +39,11 @@ public class SqlController {
      * 执行 JDBC 查询的 Spring 模板。
      */
     private final JdbcTemplate jdbcTemplate;
+    /**
+     * 向模型描述数据库结构的 DDL 资源。
+     */
+    @Value("classpath:/schema.sql")
+    private Resource ddlResource;
 
     /**
      * 使用传入的参数初始化 {@code SqlController}。
@@ -70,7 +68,7 @@ public class SqlController {
      * @return 本次操作得到的 {@code Answer} 结果
      * @throws IOException 读取或写入 I/O 数据失败时
      */
-    @PostMapping(path="/sql")
+    @PostMapping(path = "/sql")
     public Answer sql(@RequestBody SqlRequest sqlRequest) throws IOException {
         String schema = ddlResource.getContentAsString(StandardCharsets.UTF_8);
         Prompt prompt = sqlPromptTemplate.create(Map.of("question", sqlRequest.question(), "ddl", schema));
@@ -94,7 +92,8 @@ public class SqlController {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2024-04-16
      */
-    public record Answer(String sqlQuery, List<Map<String, Object>> results) { }
+    public record Answer(String sqlQuery, List<Map<String, Object>> results) {
+    }
 
     /**
      * 承载待转换成查询语句的自然语言问题。
@@ -105,6 +104,7 @@ public class SqlController {
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2024-04-06
      */
-    public record SqlRequest(String question) {}
+    public record SqlRequest(String question) {
+    }
 
 }

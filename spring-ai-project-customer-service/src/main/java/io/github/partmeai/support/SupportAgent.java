@@ -108,88 +108,6 @@ class SupportAgent {
     private final Map<String, Counter> counters = new LinkedHashMap<>();
 
     /**
-     * 承载发往上游接口的请求数据。
-     *
-     * <p>承载客户本轮发言及可选的订单引用。已保存的历史和选单状态由客服会话提供。
-     *
-     * @param message  提交给当前处理流程的消息
-     * @param orderRef 客户选中的订单短引用
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    record Request(String message, String orderRef) {
-    }
-
-    /**
-     * 承载客服的客户可见答复及该轮处理依据。
-     *
-     * <p>同时提供客户可见文本和本次处理的动作、来源、工具及依据，方便前端展示和回放验证。
-     *
-     * @param intent        从客户消息和历史推定的业务意图
-     * @param action        当前请求建议或实际采取的动作
-     * @param reply         根据核实信息生成的客户可见答复
-     * @param source        当前答复所采用的处理来源
-     * @param tool          当前业务动作使用的工具名称
-     * @param orderRef      客户选中的订单短引用
-     * @param policyVersion 本次答复所依据的政策版本
-     * @param modelAction   模型建议的下一步动作
-     * @param confidence    模型给出的意图置信分数
-     * @param reason        代码记录的处理原因
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    record Reply(String intent, String action, String reply, String source, String tool, String orderRef,
-                 String policyVersion, String modelAction, Double confidence, String reason) {
-    }
-
-    /**
-     * HTTP 会话私有，关键信息与短期文本分开保存，交接后禁止自动回复。
-     *
-     * <p>保留当前业务意图、已选订单、最近查询状态和有限的用户历史。该对象随 HTTP 会话保存，交接后用于阻止后续自动答复。
-     *
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    static final class Conversation {
-        /**
-         * 按时间排列的已知会话历史。
-         */
-        private final ArrayDeque<String> history = new ArrayDeque<>();
-        /**
-         * 从客户消息和历史推定的业务意图，初始值为 {@code OTHER}。
-         */
-        private String intent = OTHER;
-        /**
-         * 当前会话确认查询的订单引用，初始值为 {@code ""}。
-         */
-        private String order = "";
-        /**
-         * 当前已选订单最近一次返回的可用状态，初始值为 {@code ""}。
-         */
-        private String lastState = "";
-        /**
-         * 当前会话已经发出的追问次数。
-         */
-        private int prompts;
-        /**
-         * 当前会话是否已经停止自动处理。
-         */
-        private boolean stopped;
-
-        /**
-         * 将客户本轮发言加入会话，并限制保留历史数。
-         *
-         * @param text 待处理的文本内容
-         */
-        void remember(String text) {
-            if (history.size() == 6) {
-                history.removeFirst();
-            }
-            history.addLast(text);
-        }
-    }
-
-    /**
      * 装配指定运行模式下的客服处理器并注册处理指标。
      *
      * @param mode      运行模式，接受 {@code rules} 和 {@code model}
@@ -431,5 +349,87 @@ class SupportAgent {
         Map<String, Long> values = new LinkedHashMap<>();
         counters.forEach((event, count) -> values.put(event, (long) count.count()));
         return values;
+    }
+
+    /**
+     * 承载发往上游接口的请求数据。
+     *
+     * <p>承载客户本轮发言及可选的订单引用。已保存的历史和选单状态由客服会话提供。
+     *
+     * @param message  提交给当前处理流程的消息
+     * @param orderRef 客户选中的订单短引用
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    record Request(String message, String orderRef) {
+    }
+
+    /**
+     * 承载客服的客户可见答复及该轮处理依据。
+     *
+     * <p>同时提供客户可见文本和本次处理的动作、来源、工具及依据，方便前端展示和回放验证。
+     *
+     * @param intent        从客户消息和历史推定的业务意图
+     * @param action        当前请求建议或实际采取的动作
+     * @param reply         根据核实信息生成的客户可见答复
+     * @param source        当前答复所采用的处理来源
+     * @param tool          当前业务动作使用的工具名称
+     * @param orderRef      客户选中的订单短引用
+     * @param policyVersion 本次答复所依据的政策版本
+     * @param modelAction   模型建议的下一步动作
+     * @param confidence    模型给出的意图置信分数
+     * @param reason        代码记录的处理原因
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    record Reply(String intent, String action, String reply, String source, String tool, String orderRef,
+                 String policyVersion, String modelAction, Double confidence, String reason) {
+    }
+
+    /**
+     * HTTP 会话私有，关键信息与短期文本分开保存，交接后禁止自动回复。
+     *
+     * <p>保留当前业务意图、已选订单、最近查询状态和有限的用户历史。该对象随 HTTP 会话保存，交接后用于阻止后续自动答复。
+     *
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    static final class Conversation {
+        /**
+         * 按时间排列的已知会话历史。
+         */
+        private final ArrayDeque<String> history = new ArrayDeque<>();
+        /**
+         * 从客户消息和历史推定的业务意图，初始值为 {@code OTHER}。
+         */
+        private String intent = OTHER;
+        /**
+         * 当前会话确认查询的订单引用，初始值为 {@code ""}。
+         */
+        private String order = "";
+        /**
+         * 当前已选订单最近一次返回的可用状态，初始值为 {@code ""}。
+         */
+        private String lastState = "";
+        /**
+         * 当前会话已经发出的追问次数。
+         */
+        private int prompts;
+        /**
+         * 当前会话是否已经停止自动处理。
+         */
+        private boolean stopped;
+
+        /**
+         * 将客户本轮发言加入会话，并限制保留历史数。
+         *
+         * @param text 待处理的文本内容
+         */
+        void remember(String text) {
+            if (history.size() == 6) {
+                history.removeFirst();
+            }
+            history.addLast(text);
+        }
     }
 }

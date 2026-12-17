@@ -1,6 +1,8 @@
 # spring-ai-ollama-ocr-qianfan
 
-> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `Qianfan-OCR` OCR 功能示例。
+>
+基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/)
+的 `Qianfan-OCR` OCR 功能示例。
 
 > 通过 Ollama/vLLM 运行 Qianfan-OCR 模型，实现本地化的端到端文档智能能力。
 
@@ -77,13 +79,13 @@ POST /v1/ocr/kie
 
 ## Prompt 说明
 
-| 任务类型 | Prompt |
-|---------|--------|
-| 转 Markdown | `Convert this document to markdown.` |
+| 任务类型             | Prompt                                        |
+|----------------------|-----------------------------------------------|
+| 转 Markdown          | `Convert this document to markdown.`          |
 | 布局分析（启用思考） | `<think⟩Analyze the layout of this document.` |
-| 表格提取 | `Extract all tables from this document.` |
-| 图表理解 | `Analyze the charts in this document.` |
-| 关键信息提取 | `Extract the following information: ...` |
+| 表格提取             | `Extract all tables from this document.`      |
+| 图表理解             | `Analyze the charts in this document.`        |
+| 关键信息提取         | `Extract the following information: ...`      |
 
 ## Layout-as-Thought 机制
 
@@ -143,6 +145,7 @@ http://localhost:8080/swagger-ui.html
 
 ## 参考资源
 
-- **Qianfan-OCR 文档**：[32　Qianfan-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/32、Spring%20AI%20增强扩展：Qianfan-OCR%20本地部署与集成.md)
+- **Qianfan-OCR
+  文档**：[32　Qianfan-OCR 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/32、Spring%20AI%20增强扩展：Qianfan-OCR%20本地部署与集成.md)
 - **HuggingFace 模型**：https://huggingface.co/baidu/Qianfan-OCR
 - **GGUF 量化**：https://huggingface.co/Reza2kn/Qianfan-OCR-GGUF

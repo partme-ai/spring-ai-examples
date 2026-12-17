@@ -42,7 +42,7 @@ public class TranscriptionController {
      * @param model      服务使用的模型名称或模型配置
      */
     public TranscriptionController(@Value("${WHISPER_CLI:whisper-cli}") String executable,
-            @Value("${WHISPER_MODEL:}") String model) {
+                                   @Value("${WHISPER_MODEL:}") String model) {
         this.executable = executable;
         this.model = model;
     }

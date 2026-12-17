@@ -82,6 +82,50 @@ public class ChatTtsAudioApi {
     /**
      * Request to generates audio from the input text.
      *
+     * @param speechRequest The request body.
+     * @return Response entity containing the audio SpeechResponse.
+     */
+    public ResponseEntity<SpeechResponse> createSpeech(SpeechRequest speechRequest) {
+
+        Assert.notNull(speechRequest, "The request body can not be null.");
+        Assert.isTrue(speechRequest.stream() == 0, "Request must set the steam property to 0.");
+        MultiValueMap body = ApiUtils.toMultiValueMap(speechRequest);
+        return this.restClient.post()
+                .uri("/tts")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(body)
+                .retrieve()
+                .toEntity(SpeechResponse.class);
+    }
+
+    /**
+     * Streams audio generated from the input text.
+     * <p>
+     * This method sends a POST request to the OpenAI API to generate audio from the
+     * provided text. The audio is streamed back as a Flux of ResponseEntity objects, each
+     * containing a byte array of the audio data.
+     *
+     * @param requestBody The request body containing the details for the audio
+     *                    generation, such as the input text, model, voice, and response format.
+     * @return A Flux of ResponseEntity objects, each containing a byte array of the audio
+     * data.
+     */
+    public Flux<ResponseEntity<SpeechResponse>> stream(SpeechRequest requestBody) {
+
+        return webClient.post()
+                .uri("/tts")
+                .body(Mono.just(requestBody), SpeechRequest.class)
+                .accept(MediaType.APPLICATION_OCTET_STREAM)
+                .exchangeToFlux(clientResponse -> {
+                    HttpHeaders headers = clientResponse.headers().asHttpHeaders();
+                    return clientResponse.bodyToFlux(SpeechResponse.class)
+                            .map(bytes -> ResponseEntity.ok().headers(headers).body(bytes));
+                });
+    }
+
+    /**
+     * Request to generates audio from the input text.
+     *
      * <p>在语音合成请求中携带文本、音色、格式及后端支持的其他合成选项。
      *
      * @param text            The input text to convert to speech.
@@ -293,50 +337,6 @@ public class ChatTtsAudioApi {
                 @JsonProperty("url") String url) {
         }
 
-    }
-
-    /**
-     * Request to generates audio from the input text.
-     *
-     * @param speechRequest The request body.
-     * @return Response entity containing the audio SpeechResponse.
-     */
-    public ResponseEntity<SpeechResponse> createSpeech(SpeechRequest speechRequest) {
-
-        Assert.notNull(speechRequest, "The request body can not be null.");
-        Assert.isTrue(speechRequest.stream() == 0, "Request must set the steam property to 0.");
-        MultiValueMap body = ApiUtils.toMultiValueMap(speechRequest);
-        return this.restClient.post()
-                .uri("/tts")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(body)
-                .retrieve()
-                .toEntity(SpeechResponse.class);
-    }
-
-    /**
-     * Streams audio generated from the input text.
-     * <p>
-     * This method sends a POST request to the OpenAI API to generate audio from the
-     * provided text. The audio is streamed back as a Flux of ResponseEntity objects, each
-     * containing a byte array of the audio data.
-     *
-     * @param requestBody The request body containing the details for the audio
-     *                    generation, such as the input text, model, voice, and response format.
-     * @return A Flux of ResponseEntity objects, each containing a byte array of the audio
-     * data.
-     */
-    public Flux<ResponseEntity<SpeechResponse>> stream(SpeechRequest requestBody) {
-
-        return webClient.post()
-                .uri("/tts")
-                .body(Mono.just(requestBody), SpeechRequest.class)
-                .accept(MediaType.APPLICATION_OCTET_STREAM)
-                .exchangeToFlux(clientResponse -> {
-                    HttpHeaders headers = clientResponse.headers().asHttpHeaders();
-                    return clientResponse.bodyToFlux(SpeechResponse.class)
-                            .map(bytes -> ResponseEntity.ok().headers(headers).body(bytes));
-                });
     }
 
 }

@@ -28,16 +28,6 @@ import java.time.Duration;
 public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClient {
 
     /**
-     * 当前类使用的日志记录器。
-     */
-    private final Logger logger = LoggerFactory.getLogger(getClass());
-
-    /**
-     * 未由请求覆盖时使用的默认模型选项。
-     */
-    private final ChatTtsAudioSpeechOptions defaultOptions;
-
-    /**
      * 执行带重试的上游调用的模板。
      */
     public final RetryTemplate retryTemplate = RetryTemplate.builder()
@@ -45,7 +35,14 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
             .retryOn(OllamaApiException.class)
             .exponentialBackoff(Duration.ofMillis(2000), 5, Duration.ofMillis(3 * 60000))
             .build();
-
+    /**
+     * 当前类使用的日志记录器。
+     */
+    private final Logger logger = LoggerFactory.getLogger(getClass());
+    /**
+     * 未由请求覆盖时使用的默认模型选项。
+     */
+    private final ChatTtsAudioSpeechOptions defaultOptions;
     /**
      * 访问语音服务的底层 API 客户端。
      */
@@ -60,18 +57,18 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
      */
     public ChatTtsAudioSpeechModel(ChatTtsAudioApi audioApi) {
         this(audioApi, ChatTtsAudioSpeechOptions.builder()
-                        .temperature(ApiUtils.DEFAULT_TEMPERATURE)
-                        .topP(ApiUtils.DEFAULT_TOP_P)
-                        .topK(ApiUtils.DEFAULT_TOP_K)
-                        .withMaxInferTokens(ApiUtils.DEFAULT_MAX_INFER_TOKENS)
-                        .withMaxRefineTokens(ApiUtils.DEFAULT_MAX_REFINE_TOKENS)
-                        .withSpeed(ApiUtils.DEFAULT_SPEED)
-                        .withTextSeed(ApiUtils.DEFAULT_TEXT_SEED)
-                        .withCustomVoice(0)
-                        .withSkipRefine(0)
-                        .withStream(0)
-                        .withVoice(ChatTtsAudioApi.SpeechRequest.Voice.VOICE_SEED_1983_RESTORED_EMB.getValue())
-                        .build());
+                .temperature(ApiUtils.DEFAULT_TEMPERATURE)
+                .topP(ApiUtils.DEFAULT_TOP_P)
+                .topK(ApiUtils.DEFAULT_TOP_K)
+                .withMaxInferTokens(ApiUtils.DEFAULT_MAX_INFER_TOKENS)
+                .withMaxRefineTokens(ApiUtils.DEFAULT_MAX_REFINE_TOKENS)
+                .withSpeed(ApiUtils.DEFAULT_SPEED)
+                .withTextSeed(ApiUtils.DEFAULT_TEXT_SEED)
+                .withCustomVoice(0)
+                .withSkipRefine(0)
+                .withStream(0)
+                .withVoice(ChatTtsAudioApi.SpeechRequest.Voice.VOICE_SEED_1983_RESTORED_EMB.getValue())
+                .build());
     }
 
     /**
@@ -129,7 +126,7 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
                 return new SpeechResponse(new Speech());
             }
             logger.info("Speech response: {}", speech);
-            if(speech.code() == 1){
+            if (speech.code() == 1) {
                 logger.error("Error response returned, Code: {}, Msg: {}", speech.code(), speech.msg());
                 throw new OllamaApiException("Error response returned, Code: " + speech.code() + ", Msg: " + speech.msg());
             }
@@ -178,8 +175,7 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
         if (prompt.getOptions() != null) {
             if (prompt.getOptions() instanceof ChatTtsAudioSpeechOptions runtimeOptions) {
                 options = merge(runtimeOptions, options);
-            }
-            else {
+            } else {
                 throw new IllegalArgumentException("Prompt options are not of type SpeechOptions: "
                         + prompt.getOptions().getClass().getSimpleName());
             }

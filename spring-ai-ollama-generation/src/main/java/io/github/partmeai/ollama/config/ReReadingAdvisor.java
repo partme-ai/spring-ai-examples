@@ -23,9 +23,9 @@ public class ReReadingAdvisor implements BaseAdvisor {
      * 未单独设置时使用的默认值，表示重新阅读时使用的提示模板。
      */
     private static final String DEFAULT_RE2_ADVISE_TEMPLATE = """
-			{re2_input_query}
-			Read the question again: {re2_input_query}
-			""";
+            {re2_input_query}
+            Read the question again: {re2_input_query}
+            """;
 
     /**
      * 重新阅读时使用的提示模板。

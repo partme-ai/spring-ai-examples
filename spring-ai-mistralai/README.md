@@ -8,7 +8,6 @@
 - [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
 - [ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
 
-
 ### 依赖要点
 
 - 主要 Starter：`spring-ai-starter-model-mistral-ai`
@@ -22,7 +21,6 @@
 mvn -pl spring-ai-mistralai -am package
 java -jar spring-ai-mistralai/target/spring-ai-mistralai-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
 
 ### 故障排除
 

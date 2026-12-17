@@ -50,105 +50,6 @@ public class Ollama_Prompt_Test5 {
             .options(ollamaOptions).build();
 
     /**
-     * 承载自然语言理解的语义结果。
-     *
-     * <p>将用户的自然语言输入转换成结构化语义表示，并为后续对话状态更新提供可读输出。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-06-23
-     */
-    static class NLU {
-
-        /**
-         * 渲染用户输入所用的提示模板。
-         */
-        String prompt_template;
-        /**
-         * 按上下文顺序提供给模型的消息列表。
-         */
-        List<Message> messages = new ArrayList<>();
-
-        /**
-         * 使用传入的参数初始化 {@code NLU}。
-         *
-         * @param instruction   传给模型的任务指令
-         * @param output_format 服务预期返回的内容格式
-         * @param examples      向模型提供的示例输入或输出
-         */
-        private NLU(String instruction, String output_format, String examples) {
-            this.prompt_template = String.format("{instruction} \n\n {output_format} \n\n {examples} \n\n 用户输入：\n__INPUT__");
-        }
-
-        /**
-         * 向配置的对话模型提交请求并取得答复。
-         *
-         * @param self      当前对象
-         * @param promptStr 待渲染或发送给模型的提示文本
-         * @param model     服务使用的模型名称或模型配置
-         * @return 本次操作得到的 {@code String} 结果
-         */
-        private String getCompletion(NLU self, String promptStr, String model){
-            messages.add(new UserMessage(promptStr));
-            Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
-                    .model("qwen3:8b")
-                    .format("json")
-                    .temperature(0d).numGPU(3).build());
-            ChatResponse response = chatModel.call(prompt);
-           return response.getResults().get(0).getOutput().getText();
-        }
-
-        /**
-         * 解析输入并返回 {@code String}。
-         *
-         * @param self       当前对象
-         * @param user_input 用户输入的原始文本
-         * @param model      服务使用的模型名称或模型配置
-         * @return 本次操作得到的 {@code String} 结果
-         */
-        private String parse(NLU self, String user_input, String model){
-            String promptStr = self.prompt_template.replace("__INPUT__", user_input);
-            return self.getCompletion(self, promptStr, model);
-        }
-
-    }
-
-    /**
-     * 承载对话状态跟踪的数据。
-     *
-     * <p>接收语义识别结果和已有的对话状态，请求模型更新下一轮需要保留的信息。
-     *
-     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
-     * @since 2024-06-23
-     */
-    private class DST {
-
-        /**
-         * 在当前保存的对话或配置数据上应用更新。
-         *
-         * @param state         本轮模型可见的订单或工具状态
-         * @param nlu_semantics 语义理解内容
-         * @return 本次操作得到的 {@code String} 结果
-         */
-        private String update(JSONObject state, JSONObject nlu_semantics){
-
-            if (nlu_semantics.containsKey("name")){
-                state.clear();
-            }
-            if (nlu_semantics.containsKey("sort")){
-               String slot = nlu_semantics.getJSONObject("sort").getString("value");
-                if (state.containsKey(slot) && state.getJSONObject(slot).getString("operator").equals("==")){
-                     state.remove(slot);
-                }
-            }
-            for (Map.Entry<String, Object> entry : nlu_semantics.entrySet()) {
-                state.put(entry.getKey(), entry.getValue());
-            }
-            return state.toJSONString();
-        }
-
-    }
-
-    /**
      * 运行本类提供的命令行演示。
      *
      * @param args 传给应用入口的命令行参数
@@ -214,15 +115,15 @@ public class Ollama_Prompt_Test5 {
                 "客服：我们现在有畅游套餐，流量100G，月费180元\n" +
                 "用户：流量最多的呢\n" +
                 "\n" +
-                "{\"sort\":{\"ordering\"=\"descend\",\"value\"=\"data\"},\"data\":{\"operator\":\">=\",\"value\":100}}" );
+                "{\"sort\":{\"ordering\"=\"descend\",\"value\"=\"data\"},\"data\":{\"operator\":\">=\",\"value\":100}}");
 
         String input_text = "哪个便宜";
-                //input_text = "无限量哪个多少钱";
-                //input_text = "流量最大的多少钱";
+        //input_text = "无限量哪个多少钱";
+        //input_text = "流量最大的多少钱";
 
         UserMessage userMessage = new UserMessage(input_text);
 
-        List<Message> messages  = List.of(systemMessage,
+        List<Message> messages = List.of(systemMessage,
                 new AssistantMessage("客服：有什么可以帮您"),
                 new UserMessage("用户：有什么100G以上的套餐推荐"),
                 new AssistantMessage("客服：我们有畅游套餐和无限套餐，您有什么价格倾向吗？"),
@@ -238,6 +139,105 @@ public class Ollama_Prompt_Test5 {
 
         for (Generation generation : resp.getResults()) {
             System.out.println(generation.getOutput().getText());
+        }
+
+    }
+
+    /**
+     * 承载自然语言理解的语义结果。
+     *
+     * <p>将用户的自然语言输入转换成结构化语义表示，并为后续对话状态更新提供可读输出。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-23
+     */
+    static class NLU {
+
+        /**
+         * 渲染用户输入所用的提示模板。
+         */
+        String prompt_template;
+        /**
+         * 按上下文顺序提供给模型的消息列表。
+         */
+        List<Message> messages = new ArrayList<>();
+
+        /**
+         * 使用传入的参数初始化 {@code NLU}。
+         *
+         * @param instruction   传给模型的任务指令
+         * @param output_format 服务预期返回的内容格式
+         * @param examples      向模型提供的示例输入或输出
+         */
+        private NLU(String instruction, String output_format, String examples) {
+            this.prompt_template = String.format("{instruction} \n\n {output_format} \n\n {examples} \n\n 用户输入：\n__INPUT__");
+        }
+
+        /**
+         * 向配置的对话模型提交请求并取得答复。
+         *
+         * @param self      当前对象
+         * @param promptStr 待渲染或发送给模型的提示文本
+         * @param model     服务使用的模型名称或模型配置
+         * @return 本次操作得到的 {@code String} 结果
+         */
+        private String getCompletion(NLU self, String promptStr, String model) {
+            messages.add(new UserMessage(promptStr));
+            Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
+                    .model("qwen3:8b")
+                    .format("json")
+                    .temperature(0d).numGPU(3).build());
+            ChatResponse response = chatModel.call(prompt);
+            return response.getResults().get(0).getOutput().getText();
+        }
+
+        /**
+         * 解析输入并返回 {@code String}。
+         *
+         * @param self       当前对象
+         * @param user_input 用户输入的原始文本
+         * @param model      服务使用的模型名称或模型配置
+         * @return 本次操作得到的 {@code String} 结果
+         */
+        private String parse(NLU self, String user_input, String model) {
+            String promptStr = self.prompt_template.replace("__INPUT__", user_input);
+            return self.getCompletion(self, promptStr, model);
+        }
+
+    }
+
+    /**
+     * 承载对话状态跟踪的数据。
+     *
+     * <p>接收语义识别结果和已有的对话状态，请求模型更新下一轮需要保留的信息。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-23
+     */
+    private class DST {
+
+        /**
+         * 在当前保存的对话或配置数据上应用更新。
+         *
+         * @param state         本轮模型可见的订单或工具状态
+         * @param nlu_semantics 语义理解内容
+         * @return 本次操作得到的 {@code String} 结果
+         */
+        private String update(JSONObject state, JSONObject nlu_semantics) {
+
+            if (nlu_semantics.containsKey("name")) {
+                state.clear();
+            }
+            if (nlu_semantics.containsKey("sort")) {
+                String slot = nlu_semantics.getJSONObject("sort").getString("value");
+                if (state.containsKey(slot) && state.getJSONObject(slot).getString("operator").equals("==")) {
+                    state.remove(slot);
+                }
+            }
+            for (Map.Entry<String, Object> entry : nlu_semantics.entrySet()) {
+                state.put(entry.getKey(), entry.getValue());
+            }
+            return state.toJSONString();
         }
 
     }

@@ -43,7 +43,7 @@ public class PconlineRegionFunction implements Function<PconlineRegionFunction.R
     private final static Consumer<HttpHeaders> headersConsumer = headers -> {
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3");
-        headers.add("Connection","close");
+        headers.add("Connection", "close");
     };
 
     /** 缓存上游天气或地区查询结果的有界缓存。 */
@@ -88,6 +88,32 @@ public class PconlineRegionFunction implements Function<PconlineRegionFunction.R
                 return Optional.empty();
             });
 
+    /**
+     * 按 IP 地址读取缓存或查询地址归属接口。
+     *
+     * @param request 本次操作的输入请求
+     * @return 上游返回的 IP 地址归属信息
+     */
+    @Override
+    public Response apply(Request request) {
+        Optional<JSONObject> opt = WEATHER_DATA_CACHES.get(request.ip());
+        if (opt.isPresent()) {
+            JSONObject jsonObject = opt.get();
+            return new Response(
+                    jsonObject.getString("ip"),
+                    jsonObject.getString("pro"),
+                    jsonObject.getString("proCode"),
+                    jsonObject.getString("city"),
+                    jsonObject.getString("cityCode"),
+                    jsonObject.getString("region"),
+                    jsonObject.getString("regionCode"),
+                    jsonObject.getString("addr"),
+                    jsonObject.getString("regionNames"),
+                    jsonObject.getString("err")
+            );
+        }
+        return new Response(request.ip(), "", "", "", "", "", "", "", "", "");
+    }
 
     /**
      * 承载待查询地区的 IP 地址。
@@ -98,7 +124,8 @@ public class PconlineRegionFunction implements Function<PconlineRegionFunction.R
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2024-04-15
      */
-    public record Request(String ip) {}
+    public record Request(String ip) {
+    }
 
     /**
      * 承载 IP 地址对应的行政区域与地址信息。
@@ -131,33 +158,6 @@ public class PconlineRegionFunction implements Function<PconlineRegionFunction.R
             @JsonProperty("regionNames") String regionNames,
             @JsonProperty("err") String err) {
 
-    }
-
-    /**
-     * 按 IP 地址读取缓存或查询地址归属接口。
-     *
-     * @param request 本次操作的输入请求
-     * @return 上游返回的 IP 地址归属信息
-     */
-    @Override
-    public Response apply(Request request) {
-        Optional<JSONObject> opt = WEATHER_DATA_CACHES.get(request.ip());
-        if (opt.isPresent()) {
-            JSONObject jsonObject = opt.get();
-            return new Response(
-                    jsonObject.getString("ip"),
-                    jsonObject.getString("pro"),
-                    jsonObject.getString("proCode"),
-                    jsonObject.getString("city"),
-                    jsonObject.getString("cityCode"),
-                    jsonObject.getString("region"),
-                    jsonObject.getString("regionCode"),
-                    jsonObject.getString("addr"),
-                    jsonObject.getString("regionNames"),
-                    jsonObject.getString("err")
-            );
-        }
-        return new Response(request.ip(), "", "", "", "", "", "", "", "", "");
     }
 
 }

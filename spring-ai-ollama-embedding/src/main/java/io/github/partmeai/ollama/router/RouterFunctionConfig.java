@@ -1,13 +1,14 @@
 package io.github.partmeai.ollama.router;
 
 import io.github.partmeai.ollama.service.IEmbeddingService;
+import jakarta.servlet.http.Part;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import jakarta.servlet.http.Part;
-import java.util.Objects;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.RouterFunctions;
 import org.springframework.web.servlet.function.ServerResponse;
+
+import java.util.Objects;
 
 /**
  * 配置基于 Spring 函数式路由的模型调用示例。

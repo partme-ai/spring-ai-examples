@@ -2,13 +2,14 @@
 
 ## 一、项目概述
 
-多轮对话是构建智能对话应用的核心功能。与单次文本生成不同,多轮对话能够记住之前的交互内容,让对话更加自然连贯。本文将介绍如何使用 Spring AI 实现多轮对话功能,包括对话历史管理、系统提示设置以及流式响应等特性。
+> 多轮对话是构建智能对话应用的核心功能。与单次文本生成不同,多轮对话能够记住之前的交互内容,让对话更加自然连贯。本文将介绍如何使用
+> Spring AI 实现多轮对话功能,包括对话历史管理、系统提示设置以及流式响应等特性。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-chat
 
-**本地路径**：`spring-ai-ollama-chat/`
+**本地路径**：[`spring-ai-ollama-chat/`](../../spring-ai-ollama-chat/)
 
 ### 1.2 核心功能
 
@@ -20,13 +21,13 @@
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 4.2.0 | 应用框架 |
-| Spring AI | 2.1.0 | AI 集成框架 |
-| Chat Memory | Spring AI 2.1.0 | 对话历史管理 |
-| JDBC/H2 | 由 Spring Boot 管理 | 默认使用 H2 内存数据库 |
-| Java | 17+ | 编程语言 |
+| 技术栈      | 版本                | 说明                   |
+|-------------|---------------------|------------------------|
+| Java        | 17+                 | 编程语言               |
+| Spring Boot | 4.2.0               | 应用框架               |
+| Spring AI   | 2.1.0               | AI 集成框架            |
+| Chat Memory | Spring AI 2.1.0     | 对话历史管理           |
+| JDBC/H2     | 由 Spring Boot 管理 | 默认使用 H2 内存数据库 |
 
 ### 2.1 开发环境
 
@@ -45,11 +46,11 @@
 
 ### 3.2 消息类型
 
-| 类型 | 说明 | 用途 |
-|------|------|------|
+| 类型     | 说明                               | 用途                          |
+|----------|------------------------------------|-------------------------------|
 | 系统消息 | 设置 AI 的角色、能力范围和回答风格 | 在对话开始时设置,指导 AI 行为 |
-| 用户消息 | 用户的输入内容 | 用户的问题或指令 |
-| 助手消息 | AI 的历史回复 | 保持对话连贯性 |
+| 用户消息 | 用户的输入内容                     | 用户的问题或指令              |
+| 助手消息 | AI 的历史回复                      | 保持对话连贯性                |
 
 ### 3.3 工作流程
 
@@ -81,12 +82,12 @@ spring-ai-ollama-chat/
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `SpringAiOllamaApplication` | 应用启动入口 |
-| `ChatController` | 接收对话请求和会话 ID |
-| `ChatMessageMapper` | 将请求中的消息转换为 Spring AI 消息 |
-| `IChatMessageService`、`ChatMessageServiceImpl` | 调用模型，按会话 ID 读写对话历史 |
+| 类名                                            | 职责                                |
+|-------------------------------------------------|-------------------------------------|
+| `SpringAiOllamaApplication`                     | 应用启动入口                        |
+| `ChatController`                                | 接收对话请求和会话 ID               |
+| `ChatMessageMapper`                             | 将请求中的消息转换为 Spring AI 消息 |
+| `IChatMessageService`、`ChatMessageServiceImpl` | 调用模型，按会话 ID 读写对话历史    |
 
 ## 四、实现步骤
 
@@ -112,6 +113,7 @@ ollama pull qwen3:0.6b
 项目的 [pom.xml](../../spring-ai-ollama-chat/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
+
 <dependencies>
     <!-- For Spring AI Common -->
     <dependency>
@@ -222,14 +224,14 @@ spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.datasource.url=${CHAT_JDBC_URL:jdbc:h2:mem:chat;DB_CLOSE_DELAY=-1}
 spring.ai.chat.memory.repository.jdbc.initialize-schema=embedded
-
 # 如需调整温度，可以加上下面这项
 # spring.ai.ollama.chat.options.temperature=0.7
 ```
 
 项目默认将对话历史保存在 H2 内存数据库中，应用重启后会话记录就清空了。
 
-[ChatMessageServiceImpl](../../spring-ai-ollama-chat/src/main/java/io/github/partmeai/ollama/service/impl/ChatMessageServiceImpl.java) 通过 `MessageChatMemoryAdvisor` 管理对话历史。每次请求带上相同的 `X-Conversation-Id`，只发送本轮消息就可以了。
+[ChatMessageServiceImpl](../../spring-ai-ollama-chat/src/main/java/io/github/partmeai/ollama/service/impl/ChatMessageServiceImpl.java)
+通过 `MessageChatMemoryAdvisor` 管理对话历史。每次请求带上相同的 `X-Conversation-Id`，只发送本轮消息就可以了。
 
 ```java
 package io.github.partmeai.ollama.service.impl;
@@ -566,17 +568,18 @@ curl http://localhost:8080/v1/chat/completions \
 
 请求中要带上 `model`。如果使用其他模型，把两次请求中的模型名一起换掉。
 
-默认返回 JSON 数组，按顺序拼接各项中非空的 `result.output.text` 就是完整回复。要逐条接收响应，在请求中加上 `-H "Accept: text/event-stream"`。
+默认返回 JSON 数组，按顺序拼接各项中非空的 `result.output.text` 就是完整回复。要逐条接收响应，在请求中加上
+`-H "Accept: text/event-stream"`。
 
 下面的五个接口和第 5.2～5.5 节的客户端示例，使用第 4.4～4.7 节手写的会话管理功能。
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 创建会话 | POST | `/api/chat/session` | 创建新的对话会话 |
-| 发送消息 | POST | `/api/chat/{sessionId}/message` | 同步发送消息 |
-| 流式消息 | GET | `/api/chat/{sessionId}/message/stream` | 流式发送消息 |
-| 清空会话 | DELETE | `/api/chat/{sessionId}` | 清空会话历史 |
-| 结束会话 | DELETE | `/api/chat/{sessionId}/end` | 结束并删除会话 |
+| 接口     | 方法   | 路径                                   | 说明             |
+|----------|--------|----------------------------------------|------------------|
+| 创建会话 | POST   | `/api/chat/session`                    | 创建新的对话会话 |
+| 发送消息 | POST   | `/api/chat/{sessionId}/message`        | 同步发送消息     |
+| 流式消息 | GET    | `/api/chat/{sessionId}/message/stream` | 流式发送消息     |
+| 清空会话 | DELETE | `/api/chat/{sessionId}`                | 清空会话历史     |
+| 结束会话 | DELETE | `/api/chat/{sessionId}/end`            | 结束并删除会话   |
 
 #### 5.1.2 接口详情
 
@@ -591,6 +594,7 @@ curl -X POST http://localhost:8080/api/chat/session \
 ```
 
 响应：
+
 ```json
 {
   "sessionId": "550e8400-e29b-41d4-a716-446655440000"
@@ -658,14 +662,14 @@ public class ChatClient {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         Map<String, String> body = systemPrompt != null
-            ? Map.of("systemPrompt", systemPrompt)
-            : Map.of();
+                ? Map.of("systemPrompt", systemPrompt)
+                : Map.of();
 
         HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
         ResponseEntity<Map> response = restTemplate.postForEntity(
-            baseUrl + "/api/chat/session",
-            request,
-            Map.class
+                baseUrl + "/api/chat/session",
+                request,
+                Map.class
         );
 
         this.sessionId = (String) response.getBody().get("sessionId");
@@ -680,9 +684,9 @@ public class ChatClient {
         HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
 
         ResponseEntity<Map> response = restTemplate.postForEntity(
-            baseUrl + "/api/chat/" + sessionId + "/message",
-            request,
-            Map.class
+                baseUrl + "/api/chat/" + sessionId + "/message",
+                request,
+                Map.class
         );
 
         return (String) response.getBody().get("response");
@@ -761,7 +765,7 @@ class ChatClient {
     async createSession(systemPrompt?: string): Promise<string> {
         const response = await axios.post<{ sessionId: string }>(
             `${this.baseUrl}/api/chat/session`,
-            systemPrompt ? { systemPrompt } : {}
+            systemPrompt ? {systemPrompt} : {}
         );
         const id = response.data.sessionId;
         this.sessionId = id;
@@ -775,7 +779,7 @@ class ChatClient {
 
         const response = await axios.post(
             `${this.baseUrl}/api/chat/${this.sessionId}/message`,
-            { message }
+            {message}
         );
         return response.data.response;
     }
@@ -808,6 +812,7 @@ main();
 ### 6.1 前置检查
 
 确保 Ollama 正在运行：
+
 ```bash
 curl http://localhost:11434/api/tags
 ```
@@ -823,6 +828,7 @@ java -jar spring-ai-ollama-chat/target/spring-ai-ollama-chat-1.0.0-SNAPSHOT.jar
 ### 6.3 简单测试
 
 打开浏览器访问健康检查：
+
 ```
 http://localhost:8080/actuator/health
 ```
@@ -838,32 +844,33 @@ http://localhost:8080/actuator/health
 **测试环境**：M1 MacBook Pro, 16GB RAM, Ollama 0.5.7, 模型: qwen2.5:7b
 
 | 对话轮数 | Token 数量 | 首token延迟 | 总响应时间 | 内存占用 |
-|---------|-----------|------------|-----------|---------|
-| 5 轮 | ~800 | 120ms | 2.1s | 5.2GB |
-| 10 轮 | ~1600 | 180ms | 3.8s | 5.5GB |
-| 20 轮 | ~3200 | 280ms | 6.9s | 6.1GB |
-| 50 轮 | ~8000 | 520ms | 15.2s | 7.8GB |
+|----------|------------|-------------|------------|----------|
+| 5 轮     | ~800       | 120ms       | 2.1s       | 5.2GB    |
+| 10 轮    | ~1600      | 180ms       | 3.8s       | 5.5GB    |
+| 20 轮    | ~3200      | 280ms       | 6.9s       | 6.1GB    |
+| 50 轮    | ~8000      | 520ms       | 15.2s      | 7.8GB    |
 
 **性能优化建议**：
+
 - 超过 20 轮对话后,建议启用对话摘要功能
 - 使用滑动窗口策略,仅保留最近 10-15 轮对话
 - 对于长期对话,定期将旧对话压缩为摘要
 
 #### 6.4.2 Chat Memory 方案对比
 
-| 方案 | 优点 | 缺点 | 适用场景 |
-|------|------|------|---------|
-| **内存存储** | 实现简单,无依赖 | 重启丢失,不支持分布式 | 单机开发测试 |
-| **JDBC 持久化** | 可靠性高,支持事务 | 性能较低,需要数据库 | 生产环境,需要持久化 |
-| **Redis 缓存** | 高性能,支持分布式 | 需要额外组件,数据有丢失风险 | 高并发场景 |
+| 方案            | 优点              | 缺点                        | 适用场景            |
+|-----------------|-------------------|-----------------------------|---------------------|
+| **内存存储**    | 实现简单,无依赖   | 重启丢失,不支持分布式       | 单机开发测试        |
+| **JDBC 持久化** | 可靠性高,支持事务 | 性能较低,需要数据库         | 生产环境,需要持久化 |
+| **Redis 缓存**  | 高性能,支持分布式 | 需要额外组件,数据有丢失风险 | 高并发场景          |
 
 **性能测试数据**（基于 1000 并发用户）：
 
-| 方案 | 平均响应时间 | P99 响应时间 | 吞吐量 (req/s) |
-|------|------------|-------------|---------------|
-| 内存存储 | 45ms | 120ms | 22000 |
-| Redis | 68ms | 180ms | 14500 |
-| JDBC (MySQL) | 120ms | 350ms | 8200 |
+| 方案         | 平均响应时间 | P99 响应时间 | 吞吐量 (req/s) |
+|--------------|--------------|--------------|----------------|
+| 内存存储     | 45ms         | 120ms        | 22000          |
+| Redis        | 68ms         | 180ms        | 14500          |
+| JDBC (MySQL) | 120ms        | 350ms        | 8200           |
 
 ## 七、最佳实践
 
@@ -871,7 +878,8 @@ http://localhost:8080/actuator/health
 
 **Q: 会话数据会永久保存吗？**
 
-项目默认使用 H2 内存数据库，手写示例将会话保存在 `ChatSessionManager` 中。两种方式在应用重启后都会丢失会话。生产环境建议使用 Redis 或数据库持久化会话。
+项目默认使用 H2 内存数据库，手写示例将会话保存在 `ChatSessionManager` 中。两种方式在应用重启后都会丢失会话。生产环境建议使用
+Redis 或数据库持久化会话。
 
 **Q: 如何限制会话时长？**
 
@@ -881,7 +889,8 @@ http://localhost:8080/actuator/health
 
 **Q: 对话历史太长导致响应变慢怎么办？**
 
-项目使用的 `MessageWindowChatMemory` 默认保留最近 20 条消息。手写示例可以实现对话历史截断策略,只保留最近的 N 条消息,或者对旧消息进行摘要。
+项目使用的 `MessageWindowChatMemory` 默认保留最近 20 条消息。手写示例可以实现对话历史截断策略,只保留最近的 N
+条消息,或者对旧消息进行摘要。
 
 **Q: 如何支持并发对话？**
 
@@ -891,12 +900,12 @@ http://localhost:8080/actuator/health
 
 ### 8.1 官方文档
 
-| 资源 | 链接 | 说明 |
-|------|------|------|
-| Spring AI 官方文档 | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/) | Spring AI 完整参考手册 |
-| Spring AI ChatClient | [https://docs.spring.io/spring-ai/reference/api/chatclient.html](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | ChatClient 使用指南 |
-| Spring AI Chat Memory | [https://docs.spring.io/spring-ai/reference/api/chatclient.html#chat-client-chat-memory](https://docs.spring.io/spring-ai/reference/api/chatclient.html#chat-client-chat-memory) | 对话记忆功能详解 |
-| Ollama 官方文档 | [https://github.com/ollama/ollama](https://github.com/ollama/ollama) | Ollama 使用指南 |
+| 资源                  | 链接                                                                                                                                                                             | 说明                   |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------|
+| Spring AI 官方文档    | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/)                                                                                                           | Spring AI 完整参考手册 |
+| Spring AI ChatClient  | [https://docs.spring.io/spring-ai/reference/api/chatclient.html](https://docs.spring.io/spring-ai/reference/api/chatclient.html)                                                 | ChatClient 使用指南    |
+| Spring AI Chat Memory | [https://docs.spring.io/spring-ai/reference/api/chatclient.html#chat-client-chat-memory](https://docs.spring.io/spring-ai/reference/api/chatclient.html#chat-client-chat-memory) | 对话记忆功能详解       |
+| Ollama 官方文档       | [https://github.com/ollama/ollama](https://github.com/ollama/ollama)                                                                                                             | Ollama 使用指南        |
 
 ### 8.2 本系列文档
 
@@ -913,11 +922,11 @@ http://localhost:8080/actuator/health
 
 ### 8.3 社区资源
 
-| 平台 | 链接 |
-|------|------|
+| 平台             | 链接                                                                                         |
+|------------------|----------------------------------------------------------------------------------------------|
 | Spring AI GitHub | [https://github.com/spring-projects/spring-ai](https://github.com/spring-projects/spring-ai) |
-| Stack Overflow | [spring-ai 标签](https://stackoverflow.com/questions/tagged/spring-ai) |
-| Ollama 模型库 | [https://ollama.com/library](https://ollama.com/library) |
+| Stack Overflow   | [spring-ai 标签](https://stackoverflow.com/questions/tagged/spring-ai)                       |
+| Ollama 模型库    | [https://ollama.com/library](https://ollama.com/library)                                     |
 
 ### 8.4 许可证
 

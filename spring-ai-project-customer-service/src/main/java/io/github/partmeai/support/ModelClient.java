@@ -45,25 +45,6 @@ class ModelClient {
     }
 
     /**
-     * 返回值只是建议，模型返回的回复、订单和工具都不能绕过服务端决策。
-     *
-     * <p>将分类得分、动作和工具候选交给 Java 服务。服务会对照会话、允许范围和实际查询结果处理这些建议。
-     *
-     * @param intent           从客户消息和历史推定的业务意图
-     * @param confidence       模型给出的意图置信分数
-     * @param action           当前请求建议或实际采取的动作
-     * @param actionConfidence 模型给出的动作置信分数
-     * @param tool             当前业务动作使用的工具名称
-     * @param arguments        工具调用的参数映射
-     * @param reply            根据核实信息生成的客户可见答复
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    record Prediction(String intent, Double confidence, String action, Double actionConfidence,
-                      String tool, Map<String, String> arguments, String reply) {
-    }
-
-    /**
      * 把当前文本、历史和状态发给本机模型服务。
      *
      * @param text    待处理的文本内容
@@ -82,5 +63,24 @@ class ModelClient {
             log.warn("本地微调模型不可用，按业务规则处理。异常类型 {}", unavailable.getClass().getSimpleName());
             return null;
         }
+    }
+
+    /**
+     * 返回值只是建议，模型返回的回复、订单和工具都不能绕过服务端决策。
+     *
+     * <p>将分类得分、动作和工具候选交给 Java 服务。服务会对照会话、允许范围和实际查询结果处理这些建议。
+     *
+     * @param intent           从客户消息和历史推定的业务意图
+     * @param confidence       模型给出的意图置信分数
+     * @param action           当前请求建议或实际采取的动作
+     * @param actionConfidence 模型给出的动作置信分数
+     * @param tool             当前业务动作使用的工具名称
+     * @param arguments        工具调用的参数映射
+     * @param reply            根据核实信息生成的客户可见答复
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    record Prediction(String intent, Double confidence, String action, Double actionConfidence,
+                      String tool, Map<String, String> arguments, String reply) {
     }
 }

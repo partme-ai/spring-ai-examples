@@ -59,7 +59,7 @@ public class OllamaEmbeddingTest5 {
          */
         List<Document> documents = pdfReader.get();
         for (Document document : documents) {
-            System.out.println( JSONObject.of( "id", document.getId(), "embedding", embeddingModel.embed(document),"content", document.getText(), "metadata", document.getMetadata()));
+            System.out.println(JSONObject.of("id", document.getId(), "embedding", embeddingModel.embed(document), "content", document.getText(), "metadata", document.getMetadata()));
         }
 
         /*
@@ -77,10 +77,10 @@ public class OllamaEmbeddingTest5 {
             System.out.print("Embedding Query: " + embeddingModel.embed(query));
             // Retrieve embeddings
             SearchRequest request = SearchRequest.builder().query(query).topK(2).similarityThreshold(0.5).build();
-            List<Document> similarDocuments  = vectorStore.similaritySearch(request);
+            List<Document> similarDocuments = vectorStore.similaritySearch(request);
             System.out.println("查询结果: ");
-            for (Document document : similarDocuments ) {
-                System.out.println( JSONObject.of( "id", document.getId(), "embedding", document.getScore(),"content", document.getText(), "metadata", document.getMetadata()));
+            for (Document document : similarDocuments) {
+                System.out.println(JSONObject.of("id", document.getId(), "embedding", document.getScore(), "content", document.getText(), "metadata", document.getMetadata()));
             }
         }
     }

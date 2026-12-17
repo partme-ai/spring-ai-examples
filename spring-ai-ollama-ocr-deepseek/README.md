@@ -1,6 +1,8 @@
 # spring-ai-ollama-ocr-deepseek
 
-> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `DeepSeek-OCR` OCR 功能示例。
+>
+基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/)
+的 `DeepSeek-OCR` OCR 功能示例。
 
 > 通过 Ollama 运行 DeepSeek-OCR 模型，实现本地化的高精度文档 OCR 识别能力。
 
@@ -183,12 +185,12 @@ ocr_stream("document.png")
 
 DeepSeek-OCR 支持以下 Prompt：
 
-| 任务类型 | Prompt | 说明 |
-|---------|--------|------|
-| 文档转 Markdown | `<image>\n<|grounding|>Convert the document to markdown.` | 带布局的 Markdown 转换 |
-| 纯 OCR | `<image>\nFree OCR.` | 无布局的纯文本识别 |
-| 表格识别 | `<image>\n<|grounding|>Extract the table content.` | 提取表格内容 |
-| 公式识别 | `<image>\n<|grounding|>Extract the formula.` | 提取数学公式 |
+| 任务类型        | Prompt               | 说明               |
+|-----------------|----------------------|--------------------|
+| 文档转 Markdown | `<image>\n<          | grounding          |>Convert the document to markdown.` | 带布局的 Markdown 转换 |
+| 纯 OCR          | `<image>\nFree OCR.` | 无布局的纯文本识别 |
+| 表格识别        | `<image>\n<          | grounding          |>Extract the table content.` | 提取表格内容 |
+| 公式识别        | `<image>\n<          | grounding          |>Extract the formula.` | 提取数学公式 |
 
 ## 运行项目
 
@@ -205,16 +207,17 @@ java -jar spring-ai-ollama-ocr-deepseek/target/spring-ai-ollama-ocr-deepseek-1.0
 
 ## 性能对比
 
-| 特性 | PaddleOCR-VL | DeepSeek-OCR-2 |
-|------|--------------|----------------|
-| 参数量 | 0.9B / 1.5B | ~7B |
-| 语言支持 | 109 种 | 中英为主 |
-| 精度 | 高 | SOTA |
-| 推理速度 | 快 | 中等 |
+| 特性     | PaddleOCR-VL     | DeepSeek-OCR-2   |
+|----------|------------------|------------------|
+| 参数量   | 0.9B / 1.5B      | ~7B              |
+| 语言支持 | 109 种           | 中英为主         |
+| 精度     | 高               | SOTA             |
+| 推理速度 | 快               | 中等             |
 | 适用场景 | 轻量级、边缘设备 | 高精度、生产环境 |
 
 ## 参考资源
 
-- **DeepSeek-OCR 文档**：[30　DeepSeek-OCR 2 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/30、Spring%20AI%20增强扩展：DeepSeek-OCR%202%20本地部署与集成.md)
+- **DeepSeek-OCR
+  文档**：[30　DeepSeek-OCR 2 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/30、Spring%20AI%20增强扩展：DeepSeek-OCR%202%20本地部署与集成.md)
 - **DeepSeek-OCR-2 官方**：https://huggingface.co/deepseek-ai/DeepSeek-OCR-2
 - **Spring AI 文档**：https://docs.spring.io/spring-ai/reference/

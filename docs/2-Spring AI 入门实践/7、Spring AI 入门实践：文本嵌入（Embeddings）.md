@@ -2,30 +2,36 @@
 
 ## 一、项目概述
 
-文本嵌入（Embeddings）是将文本转换为数值向量的技术,这些向量可以表示文本的语义信息。Spring AI 提供了丰富的文本嵌入功能,支持多种嵌入模型和向量存储。通过文本嵌入,可以实现语义搜索、相似度计算、推荐系统等功能。
+文本嵌入（Embeddings）是将文本转换为数值向量的技术,这些向量可以表示文本的语义信息。Spring AI
+提供了丰富的文本嵌入功能,支持多种嵌入模型和向量存储。通过文本嵌入,可以实现语义搜索、相似度计算、推荐系统等功能。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-embedding
-**本地路径**：spring-ai-ollama-embedding/
+
+**本地路径**：[`spring-ai-ollama-embedding/`](../../spring-ai-ollama-embedding/)
 
 ### 1.2 核心功能
 
 - **文本嵌入生成**：将文本转换为向量表示
-- **批量嵌入**：支持批量处理多个文本
-- **相似度计算**：计算文本间的语义相似度
-- **向量存储**：集成多种向量数据库
-- **语义搜索**：基于相似度的文档检索
+- **PDF 嵌入**：提取 PDF 各页的文本并生成向量
+- **批量嵌入（扩展示例）**：支持批量处理多个文本
+- **相似度计算（扩展示例）**：计算文本间的语义相似度
+- **向量存储（扩展方向）**：集成多种向量数据库
+- **语义搜索（扩展方向）**：基于相似度的文档检索
 - **多模型支持**：支持 Ollama、OpenAI 等多种嵌入模型
 
 ## 二、技术栈
 
-确保已安装：
-- JDK 17+
-- Maven 3.8+
-- IntelliJ IDEA 或 Eclipse
-- Ollama（本地模型）
-- Redis 或其他向量数据库（可选）
+| 技术栈                 | 版本  | 说明                       |
+|------------------------|-------|----------------------------|
+| Java                   | 17+   | 编程语言                   |
+| Spring Boot            | 4.2.0 | 应用框架                   |
+| Spring AI              | 2.1.0 | AI 集成框架                |
+| Maven                  | 3.8+  | 项目构建和依赖管理         |
+| IDE                    | -     | IntelliJ IDEA 或 Eclipse   |
+| Ollama                 | -     | 使用嵌入模型将文本转成向量 |
+| Redis 或其他向量数据库 | -     | 可选，用于向量存储和检索   |
 
 ## 三、核心架构
 
@@ -35,21 +41,22 @@
 
 ### 3.2 嵌入向量特性
 
-| 特性 | 说明 |
-|------|------|
-| 语义表示 | 向量包含文本的语义信息 |
-| 维度固定 | 同一模型输出维度一致 |
+| 特性       | 说明                       |
+|------------|----------------------------|
+| 语义表示   | 向量包含文本的语义信息     |
+| 维度固定   | 同一模型输出维度一致       |
 | 距离可度量 | 可通过余弦相似度等度量距离 |
-| 可计算 | 支持向量运算和比较 |
+| 可计算     | 支持向量运算和比较         |
 
 ### 3.3 常用嵌入模型
 
-| 模型 | 维度 | 提供商 |
-|------|------|--------|
-| nomic-embed-text | 768 | Ollama |
-| bge-m3 | 1024 | Ollama |
-| text-embedding-3-small | 1536 | OpenAI |
-| text-embedding-3-large | 3072 | OpenAI |
+| 模型                          | 维度 | 提供商 |
+|-------------------------------|------|--------|
+| mxbai-embed-large（项目默认） | 1024 | Ollama |
+| nomic-embed-text              | 768  | Ollama |
+| bge-m3                        | 1024 | Ollama |
+| text-embedding-3-small        | 1536 | OpenAI |
+| text-embedding-3-large        | 3072 | OpenAI |
 
 ### 3.4 项目结构
 
@@ -67,20 +74,20 @@ spring-ai-ollama-embedding/
 │   │   │                   │   └── EmbeddingController.java
 │   │   │                   └── service/
 │   │   │                       ├── IEmbeddingService.java
-│   │   │                       └── OllamaEmbeddingService.java
+│   │   │                       └── impl/EmbeddingServiceImpl.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
 └── pom.xml
 ```
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `IEmbeddingService` | 嵌入服务接口 |
-| `OllamaEmbeddingService` | Ollama 嵌入服务实现 |
-| `EmbeddingController` | REST API 控制器 |
+| 类名                                                                                                                                      | 职责                                      |
+|-------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| `IEmbeddingService`                                                                                                                       | 嵌入服务接口                              |
+| [`EmbeddingServiceImpl`](../../spring-ai-ollama-embedding/src/main/java/io/github/partmeai/ollama/service/impl/EmbeddingServiceImpl.java) | 生成文本向量，按页提取 PDF 文本并生成向量 |
+| `EmbeddingController`                                                                                                                     | REST API 控制器                           |
 
 ## 四、实现步骤
 
@@ -93,13 +100,19 @@ curl -fsSL https://ollama.com/install.sh | sh
 # 启动服务
 ollama serve
 
-# 拉取嵌入模型
-ollama pull nomic-embed-text
-# 或者
-ollama pull bge-m3
+# 在另一个终端拉取默认嵌入模型
+ollama pull mxbai-embed-large
+
+# 也可以换用下面的模型，同时设置 OLLAMA_EMBED_MODEL
+# ollama pull nomic-embed-text
+# export OLLAMA_EMBED_MODEL=nomic-embed-text
+# ollama pull bge-m3
+# export OLLAMA_EMBED_MODEL=bge-m3
 ```
 
 ### 4.2 Maven 依赖
+
+项目的 [`pom.xml`](../../spring-ai-ollama-embedding/pom.xml) 已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -170,11 +183,23 @@ ollama pull bge-m3
     <dependency>
         <groupId>org.apache.tika</groupId>
         <artifactId>tika-parsers-standard-package</artifactId>
+        <type>pom</type>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
+    </dependency>
+    <!-- Web MVC + OpenAPI（与 ollama-generation 对齐，供 RouterFunction / Swagger 使用） -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
+            </exclusion>
+        </exclusions>
     </dependency>
     <!-- For Knife4j -->
     <dependency>
@@ -192,10 +217,10 @@ ollama pull bge-m3
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
+    <!-- For Embed Tomcat -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -210,49 +235,44 @@ ollama pull bge-m3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-ollama-embedding
+`src/main/resources/application.properties` 中的主要配置如下。
 
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      embedding:
-        enabled: true
-        options:
-          model: nomic-embed-text
-
-server:
-  port: 8080
+```properties
+server.servlet.context-path=/api
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 ```
 
 ### 4.4 嵌入服务接口
+
+项目中的 [
+`IEmbeddingService`](../../spring-ai-ollama-embedding/src/main/java/io/github/partmeai/ollama/service/IEmbeddingService.java)
+提供文本和 PDF 两种嵌入方法。下面再定义一个接口，演示如何处理 UTF-8 文本文件、批量生成向量和计算相似度。
 
 ```java
 package io.github.partmeai.ollama.service;
 
 import java.util.List;
 
-public interface IEmbeddingService {
+public interface ExampleEmbeddingService {
 
     float[] embed(String text);
 
@@ -277,7 +297,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class OllamaEmbeddingService implements IEmbeddingService {
+public class OllamaEmbeddingService implements ExampleEmbeddingService {
 
     private final EmbeddingModel embeddingModel;
 
@@ -331,7 +351,7 @@ public class OllamaEmbeddingService implements IEmbeddingService {
 ```java
 package io.github.partmeai.ollama.controller;
 
-import io.github.partmeai.ollama.service.IEmbeddingService;
+import io.github.partmeai.ollama.service.ExampleEmbeddingService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -341,12 +361,12 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/v1")
-public class EmbeddingController {
+@RequestMapping("/demo/v1")
+public class EmbeddingExampleController {
 
-    private final IEmbeddingService embeddingService;
+    private final ExampleEmbeddingService embeddingService;
 
-    public EmbeddingController(IEmbeddingService embeddingService) {
+    public EmbeddingExampleController(ExampleEmbeddingService embeddingService) {
         this.embeddingService = embeddingService;
     }
 
@@ -400,6 +420,9 @@ public class EmbeddingController {
 #### 4.7.1 本地运行
 
 ```bash
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-ollama-embedding
 mvn spring-boot:run
 ```
@@ -407,8 +430,9 @@ mvn spring-boot:run
 #### 4.7.2 打包部署
 
 ```bash
-mvn clean package -DskipTests
-java -jar target/spring-ai-ollama-embedding-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-embedding -am package
+java -jar spring-ai-ollama-embedding/target/spring-ai-ollama-embedding-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -417,41 +441,56 @@ java -jar target/spring-ai-ollama-embedding-1.0.0-SNAPSHOT.jar
 
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 查询嵌入 | GET | `/v1/embedding` | 生成文本嵌入向量 |
-| 文件嵌入 | POST | `/v1/embedding` | 上传文件并生成嵌入 |
-| 批量嵌入 | POST | `/v1/embedding/batch` | 批量生成嵌入 |
-| 相似度计算 | POST | `/v1/similarity` | 计算文本相似度 |
+项目中的 [
+`EmbeddingController`](../../spring-ai-ollama-embedding/src/main/java/io/github/partmeai/ollama/controller/EmbeddingController.java)
+可以直接调用。
+
+```bash
+curl -G "http://localhost:8080/api/v1/embedding" --data-urlencode "text=Spring AI"
+curl "http://localhost:8080/api/v1/embedding" -F "file=@example.pdf"
+```
+
+第一个请求返回 `embeddings` 数组，向量维度取决于所用的模型。也可以用 `message` 传入文本。第二个请求上传 PDF，返回每个非空页的
+`id`、`content`、`metadata` 和 `embedding`。扫描件没有可提取的文本时，需要先做 OCR。
+
+下面的接口和调用示例对应第 4.4～4.6 节的扩展代码。
+
+| 接口       | 方法 | 路径                           | 说明               |
+|------------|------|--------------------------------|--------------------|
+| 查询嵌入   | GET  | `/api/demo/v1/embedding`       | 生成文本嵌入向量   |
+| 文件嵌入   | POST | `/api/demo/v1/embedding`       | 上传文件并生成嵌入 |
+| 批量嵌入   | POST | `/api/demo/v1/embedding/batch` | 批量生成嵌入       |
+| 相似度计算 | POST | `/api/demo/v1/similarity`      | 计算文本相似度     |
 
 #### 5.1.2 接口使用示例
 
 ##### 查询文本嵌入
 
 ```bash
-curl "http://localhost:8080/v1/embedding?text=hello"
+curl "http://localhost:8080/api/demo/v1/embedding?text=hello"
 ```
 
-响应：
+为方便展示，下面用二维向量举例。
+
 ```json
 {
   "text": "hello",
-  "embedding": [0.1, 0.2, ...],
-  "dimension": 768
+  "embedding": [0.1, 0.2],
+  "dimension": 2
 }
 ```
 
 ##### 上传文件
 
 ```bash
-curl -X POST http://localhost:8080/v1/embedding \
+curl -X POST http://localhost:8080/api/demo/v1/embedding \
   -F "file=@document.txt"
 ```
 
 ##### 批量嵌入
 
 ```bash
-curl -X POST http://localhost:8080/v1/embedding/batch \
+curl -X POST http://localhost:8080/api/demo/v1/embedding/batch \
   -H "Content-Type: application/json" \
   -d '["文本1", "文本2", "文本3"]'
 ```
@@ -459,7 +498,7 @@ curl -X POST http://localhost:8080/v1/embedding/batch \
 ##### 计算相似度
 
 ```bash
-curl -X POST http://localhost:8080/v1/similarity \
+curl -X POST http://localhost:8080/api/demo/v1/similarity \
   -H "Content-Type: application/json" \
   -d '{
     "text1": "Spring AI 是一个强大的 AI 框架",
@@ -479,14 +518,14 @@ class EmbeddingClient:
 
     def get_embedding(self, text):
         response = requests.get(
-            f"{self.base_url}/v1/embedding",
+            f"{self.base_url}/api/demo/v1/embedding",
             params={"text": text}
         )
         return response.json()
 
     def calculate_similarity(self, text1, text2):
         response = requests.post(
-            f"{self.base_url}/v1/similarity",
+            f"{self.base_url}/api/demo/v1/similarity",
             json={"text1": text1, "text2": text2}
         )
         return response.json()["similarity"]
@@ -527,12 +566,12 @@ public class EmbeddingClient {
     }
 
     public Map<String, Object> getEmbedding(String text) {
-        String url = baseUrl + "/v1/embedding?text=" + text;
-        return restTemplate.getForObject(url, Map.class);
+        String url = baseUrl + "/api/demo/v1/embedding?text={text}";
+        return restTemplate.getForObject(url, Map.class, text);
     }
 
-    public List<Double> calculateSimilarity(String text1, String text2) {
-        String url = baseUrl + "/v1/similarity";
+    public Map<String, Object> calculateSimilarity(String text1, String text2) {
+        String url = baseUrl + "/api/demo/v1/similarity";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -541,7 +580,7 @@ public class EmbeddingClient {
         HttpEntity<Map<String, String>> entity = new HttpEntity<>(request, headers);
 
         Map<String, Object> response = restTemplate.postForObject(url, entity, Map.class);
-        return (List<Double>) response.get("embedding");
+        return response;
     }
 
     public static void main(String[] args) {
@@ -576,31 +615,34 @@ ollama list | grep embed
 ### 6.2 启动应用
 
 ```bash
-cd spring-ai-ollama-embedding
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-embedding -am package
+java -jar spring-ai-ollama-embedding/target/spring-ai-ollama-embedding-1.0.0-SNAPSHOT.jar
 ```
 
 ### 6.3 简单测试
 
 ```bash
-curl "http://localhost:8080/v1/embedding?text=hello"
+curl "http://localhost:8080/api/v1/embedding?text=hello"
 ```
 
 ### 6.4 性能基准
 
-> ⚠️ 注：以下性能数据仅供参考，实际性能因硬件和环境而异。建议参考官方 Benchmark：[Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark) | [Hugging Face MTEB Leaderboard](https://huggingface.co/spaces/mteb/leaderboard)
+> ⚠️ 注：以下性能数据仅供参考，实际性能因硬件和环境而异。建议参考官方
+> Benchmark：[Ollama Benchmark](https://github.com/ollama/ollama/tree/main/benchmark) | [Hugging Face MTEB Leaderboard](https://huggingface.co/spaces/mteb/leaderboard)
 
 #### 6.4.1 嵌入生成速度
 
-| 模型 | 单文本 (ms) | 批量 10 条 (ms) | 批量 100 条 (ms) | 吞吐量 (texts/s) |
-|------|-------------|-----------------|------------------|------------------|
-| nomic-embed-text (CPU) | 120 | 350 | 2800 | 35 |
-| nomic-embed-text (GPU) | 45 | 120 | 950 | 105 |
-| bge-m3 (CPU) | 180 | 520 | 4200 | 24 |
-| text-embedding-3-small | 80 | 250 | 1800 | 55 |
-| text-embedding-3-large | 150 | 480 | 3600 | 28 |
+| 模型                   | 单文本 (ms) | 批量 10 条 (ms) | 批量 100 条 (ms) | 吞吐量 (texts/s) |
+|------------------------|-------------|-----------------|------------------|------------------|
+| nomic-embed-text (CPU) | 120         | 350             | 2800             | 35               |
+| nomic-embed-text (GPU) | 45          | 120             | 950              | 105              |
+| bge-m3 (CPU)           | 180         | 520             | 4200             | 24               |
+| text-embedding-3-small | 80          | 250             | 1800             | 55               |
+| text-embedding-3-large | 150         | 480             | 3600             | 28               |
 
 **测试环境**：
+
 - CPU: Intel Xeon E5-2680 v4 @ 2.4GHz (28 cores)
 - GPU: NVIDIA Tesla T4 16GB
 - 内存: 128GB DDR4
@@ -608,27 +650,29 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 
 #### 6.4.2 向量维度对比
 
-| 模型 | 维度 | 存储占用 (MB/万条) | 检索速度 (QPS) | 适用场景 |
-|------|------|-------------------|----------------|----------|
-| nomic-embed-text | 768 | 30 | 2500 | 通用语义搜索 |
-| bge-m3 | 1024 | 40 | 2100 | 多语言、长文本 |
-| text-embedding-3-small | 1536 | 60 | 1600 | 高质量英文 |
-| text-embedding-3-large | 3072 | 120 | 950 | 复杂语义理解 |
+| 模型                   | 维度 | 存储占用 (MB/万条) | 检索速度 (QPS) | 适用场景       |
+|------------------------|------|--------------------|----------------|----------------|
+| nomic-embed-text       | 768  | 30                 | 2500           | 通用语义搜索   |
+| bge-m3                 | 1024 | 40                 | 2100           | 多语言、长文本 |
+| text-embedding-3-small | 1536 | 60                 | 1600           | 高质量英文     |
+| text-embedding-3-large | 3072 | 120                | 950            | 复杂语义理解   |
 
 **存储计算公式**：
+
 - 单向量大小 = 维度 × 4 字节 (float32)
 - 10,000 条向量 ≈ 维度 × 40 KB
 
 #### 6.4.3 相似度计算性能
 
-| 方法 | 10 万向量耗时 | 100 万向量耗时 | 是否支持并行 |
-|------|--------------|---------------|--------------|
-| 余弦相似度 (朴素) | 850ms | 8.5s | 否 |
-| 余弦相似度 (SIMD) | 180ms | 1.8s | 是 |
-| 点积 (IP) | 120ms | 1.2s | 是 |
-| L2 距离 | 150ms | 1.5s | 是 |
+| 方法              | 10 万向量耗时 | 100 万向量耗时 | 是否支持并行 |
+|-------------------|---------------|----------------|--------------|
+| 余弦相似度 (朴素) | 850ms         | 8.5s           | 否           |
+| 余弦相似度 (SIMD) | 180ms         | 1.8s           | 是           |
+| 点积 (IP)         | 120ms         | 1.2s           | 是           |
+| L2 距离           | 150ms         | 1.5s           | 是           |
 
 **优化建议**：
+
 - 使用向量数据库内置的索引加速 (HNSW、IVF)
 - 启用批处理和并行计算
 - 考虑降维技术 (PCA、Quantization)
@@ -653,6 +697,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 **Q: 嵌入维度与向量库不匹配怎么办？**
 
 确保使用的嵌入模型输出维度与向量库索引创建时的维度一致。可以通过以下方式检查：
+
 - 查看模型文档确认维度
 - 调用一次嵌入接口查看返回的维度
 - 重新创建向量库索引
@@ -687,7 +732,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)。
 
 ### 8.2 致谢
 
@@ -707,6 +752,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 ### 9.1 智能文档检索系统
 
 某企业知识库管理系统使用 Spring AI 文本嵌入实现智能文档检索：
+
 - 将 10,000+ 份技术文档通过 `nomic-embed-text` 转换为 768 维向量
 - 存储到 Milvus 向量数据库,支持 L2 距离和 IP 内积相似度计算
 - 用户输入自然语言查询,系统返回最相关的 Top-10 文档片段
@@ -715,6 +761,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 ### 9.2 电商商品推荐引擎
 
 电商平台基于文本嵌入实现商品推荐：
+
 - 对商品标题、描述、用户评论进行嵌入
 - 计算用户浏览历史与候选商品的余弦相似度
 - 结合协同过滤算法提升推荐多样性
@@ -723,6 +770,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 ### 9.3 代码语义搜索
 
 开发者工具使用嵌入模型实现代码搜索：
+
 - 对函数、类、注释进行嵌入,支持自然语言查询
 - 查询 "如何解析 JSON" 可找到相关代码片段
 - 支持跨编程语言的语义理解
@@ -731,6 +779,7 @@ curl "http://localhost:8080/v1/embedding?text=hello"
 ### 9.4 客户工单自动分类
 
 客服系统使用嵌入向量进行工单分类：
+
 - 对历史工单文本进行嵌入,训练分类模型
 - 新工单生成嵌入后,通过相似度匹配推荐分类
 - 分类准确率 92%,人工复核工作量减少 75%

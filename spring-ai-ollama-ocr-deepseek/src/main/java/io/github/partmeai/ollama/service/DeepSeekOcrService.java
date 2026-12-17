@@ -1,12 +1,12 @@
 package io.github.partmeai.ollama.service;
 
+import io.github.partmeai.examples.media.ImageInput;
 import io.github.partmeai.ollama.response.OcrResponse;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.content.Media;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
+import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
-import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -22,11 +22,6 @@ import java.util.List;
  */
 @Service
 public class DeepSeekOcrService {
-
-    /**
-     * 执行对话或文本生成的 Spring AI 模型。
-     */
-    private final OllamaChatModel chatModel;
 
     /**
      * 用于文档识别的提示词，初始值为 {@code "<image>\n<|grounding|>Convert the document to markdown."}。
@@ -48,6 +43,10 @@ public class DeepSeekOcrService {
      * 用于公式提取的提示词，初始值为 {@code "<image>\n<|grounding|>Extract the formula."}。
      */
     private static final String PROMPT_FORMULA = "<image>\n<|grounding|>Extract the formula.";
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
+    private final OllamaChatModel chatModel;
 
     /**
      * 使用传入的参数初始化 {@code DeepSeekOcrService}。
@@ -118,7 +117,7 @@ public class DeepSeekOcrService {
      */
     public OcrResponse processImage(String imageBase64, String prompt) {
         long startTime = System.currentTimeMillis();
-        
+
         Media imageMedia;
         try {
             imageMedia = ImageInput.decode(imageBase64);
@@ -128,9 +127,9 @@ public class DeepSeekOcrService {
         try {
             UserMessage userMessage = UserMessage.builder().text(prompt).media(imageMedia).build();
             Prompt chatPrompt = new Prompt(List.of(userMessage));
-            
+
             String result = chatModel.call(chatPrompt).getResult().getOutput().getText();
-            
+
             if (!StringUtils.hasText(result)) {
                 return OcrResponse.error("模型没有返回识别内容");
             }

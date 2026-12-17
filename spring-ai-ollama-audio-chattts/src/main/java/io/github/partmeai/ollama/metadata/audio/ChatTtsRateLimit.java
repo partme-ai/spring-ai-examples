@@ -60,7 +60,7 @@ public class ChatTtsRateLimit implements RateLimit {
      * @param tokensReset       token 配额重置时间
      */
     public ChatTtsRateLimit(Long requestsLimit, Long requestsRemaining, Duration requestsReset, Long tokensLimit,
-                           Long tokensRemaining, Duration tokensReset) {
+                            Long tokensRemaining, Duration tokensReset) {
 
         this.requestsLimit = requestsLimit;
         this.requestsRemaining = requestsRemaining;

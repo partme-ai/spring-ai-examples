@@ -6,40 +6,48 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本项目是 Spring AI 框架下集成 Ollama 与 UnifiedTTS 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama
+和统一的文本转语音框架 UnifiedTTS，灵活选择不同的 TTS 引擎，构建完整的语音交互应用，实现文本生成和语音转换的端到端解决方案。
 
-本项目是 Spring AI 框架下集成 Ollama 与 UnifiedTTS 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和统一的文本转语音框架 UnifiedTTS，灵活选择不同的 TTS 引擎，构建完整的语音交互应用，实现文本生成和语音转换的端到端解决方案。
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-audio-unifiedtts
+
+**本地路径**：[`spring-ai-ollama-audio-unifiedtts/`](../../../spring-ai-ollama-audio-unifiedtts/)
 
 ### 1.2 核心功能
 
 - ✅ 本地模型：使用 Ollama 运行本地大语言模型
-- ✅ 统一语音合成：使用 UnifiedTTS 进行统一语音合成
-- ✅ 多引擎支持：支持多种 TTS 引擎（ChatTTS、Edge-TTS、EmotiVoice、MARS5-TTS 等）
+- ✅ 统一语音合成：查询可用模型和音色，调用 UnifiedTTS 后端合成语音
+- ✅ 多引擎支持（扩展示例）：支持多种 TTS 引擎（ChatTTS、Edge-TTS、EmotiVoice、MARS5-TTS 等）
 - ✅ 灵活切换：灵活切换不同的 TTS 引擎
-- ✅ 对话转语音：将 Ollama 对话直接转换为语音
-- ✅ 离线运行：完全离线运行，无需网络
-- ✅ 音频缓存：支持音频缓存优化性能
+- ✅ 对话转语音（测试示例）：将 Ollama 对话直接转换为语音
+- ✅ 网络要求：默认连接 UnifiedTTS 在线服务，本地部署需另配后端
+- ✅ 音频缓存（扩展方向）：可以缓存重复文本的合成结果
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama | - | 本地大语言模型 |
-| UnifiedTTS | - | 统一 TTS 框架 |
-| Python | 3.7+ | UnifiedTTS 运行环境 |
+| 技术栈      | 版本  | 说明                |
+|-------------|-------|---------------------|
+| Java        | 17+   | 编程语言            |
+| Spring Boot | 4.2.0 | 基础框架            |
+| Spring AI   | 2.1.0 | AI 能力集成         |
+| Ollama      | -     | 本地大语言模型      |
+| UnifiedTTS  | -     | 统一 TTS 框架       |
+| Python      | 3.7+  | UnifiedTTS 运行环境 |
 
 ### 2.1 支持的 TTS 引擎
 
-| 引擎 | 说明 |
-|------|------|
-| `chattts` | ChatTTS |
-| `edge-tts` | Edge-TTS |
-| `emotivoice` | EmotiVoice |
-| `mars5-tts` | MARS5-TTS |
+项目中 `TtsModel` 枚举包含 `EDGE_TTS`、`AZURE_TTS`、`COSYVOICE_V1`、`COSYVOICE_V2` 等。下表是第 4.7 节手写服务的引擎名称，需要由对应的后端实现。
+
+| 引擎           | 说明       |
+|----------------|------------|
+| `chattts`      | ChatTTS    |
+| `edge-tts`     | Edge-TTS   |
+| `emotivoice`   | EmotiVoice |
+| `mars5-tts`    | MARS5-TTS  |
 | 其他自定义引擎 | 自定义引擎 |
 
 ---
@@ -48,19 +56,20 @@
 
 ### 3.1 UnifiedTTS 介绍
 
-UnifiedTTS 是一个统一的文本转语音框架，整合了多种 TTS 引擎，提供统一的接口，允许用户灵活选择不同的 TTS 引擎。它支持 ChatTTS、Edge-TTS、EmotiVoice、MARS5-TTS 等多种流行的 TTS 引擎，是一个灵活的文本转语音解决方案。
+UnifiedTTS 是一个统一的文本转语音框架，整合了多种 TTS 引擎，提供统一的接口，允许用户灵活选择不同的 TTS 引擎。它支持
+ChatTTS、Edge-TTS、EmotiVoice、MARS5-TTS 等多种流行的 TTS 引擎，是一个灵活的文本转语音解决方案。
 
 ### 3.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **统一接口** | 统一的接口，多种 TTS 引擎 |
-| **多引擎支持** | 支持多种 TTS 引擎 |
-| **灵活切换** | 灵活切换不同的 TTS 引擎 |
-| **易于集成** | 易于部署和集成 |
-| **开源免费** | 完全开源，免费使用 |
-| **统一配置** | 统一的配置管理 |
-| **离线运行** | 完全离线运行，无需网络 |
+| 特性           | 说明                                             |
+|----------------|--------------------------------------------------|
+| **统一接口**   | 统一的接口，多种 TTS 引擎                        |
+| **多引擎支持** | 支持多种 TTS 引擎                                |
+| **灵活切换**   | 灵活切换不同的 TTS 引擎                          |
+| **易于集成**   | 易于部署和集成                                   |
+| **开源免费**   | 完全开源，免费使用                               |
+| **统一配置**   | 统一的配置管理                                   |
+| **网络要求**   | 默认连接 UnifiedTTS 在线服务，本地部署需另配后端 |
 
 ---
 
@@ -76,15 +85,10 @@ spring-ai-ollama-audio-unifiedtts/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
-│   │   │                   ├── SpringAiOllamaAudioUnifiedttsApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   ├── UnifiedTTSController.java
-│   │   │                   │   ├── MultiEngineTTSController.java
-│   │   │                   │   └── ChatUnifiedTTSController.java
-│   │   │                   ├── service/
-│   │   │                   │   └── UnifiedTTSService.java
-│   │   │                   └── dto/
-│   │   │                       └── UnifiedTTSRequest.java
+│   │   │                   ├── SpringAiOllamaApplication.java
+│   │   │                   ├── api/UnifiedTtsAudioApi.java
+│   │   │                   ├── autoconfigure/UnifiedTtsAudioSpeechAutoConfiguration.java
+│   │   │                   └── UnifiedTtsAudioSpeechModel.java
 │   │   └── resources/
 │   │       └── application.properties
 ```
@@ -92,21 +96,32 @@ spring-ai-ollama-audio-unifiedtts/
 #### 3.3.1 文件说明
 
 - `pom.xml` - Maven 依赖配置
-- `SpringAiOllamaAudioUnifiedttsApplication.java` - Spring Boot 应用入口
+- `SpringAiOllamaApplication.java` - Spring Boot 应用入口
+- `UnifiedTtsAudioApi.java` - 语音合成接口的调用实现
+- `UnifiedTtsAudioSpeechModel.java` - 封装语音合成请求和返回结果
+- `application.properties` - 应用配置文件
+
+下面的类是第 4 节手写示例中新增的，放在 `io.github.partmeai.ollama` 包下即可。
+
 - `UnifiedTTSController.java` - 统一语音合成 API 控制器
 - `MultiEngineTTSController.java` - 多引擎语音合成 API 控制器
 - `ChatUnifiedTTSController.java` - 对话语音合成 API 控制器
 - `UnifiedTTSService.java` - UnifiedTTS 服务
 - `UnifiedTTSRequest.java` - 统一语音合成请求 DTO
-- `application.properties` - 应用配置文件
 
 ---
 
 ## 四、实现步骤
 
+项目中的 [UnifiedTtsAudioSpeechAutoConfiguration](../../../spring-ai-ollama-audio-unifiedtts/src/main/java/io/github/partmeai/ollama/autoconfigure/UnifiedTtsAudioSpeechAutoConfiguration.java)
+创建
+`UnifiedTtsAudioSpeechModel`。[UnifiedTtsAudioApi](../../../spring-ai-ollama-audio-unifiedtts/src/main/java/io/github/partmeai/ollama/api/UnifiedTtsAudioApi.java)
+调用 `POST /v1/common/tts-sync`，返回的 `AudioFile` 包含请求 ID、音频地址和文件大小。第 4.7～4.11 节我们再手写一个多引擎服务，约定以
+`text`、`engine`、`speed` 调用本地接口并取回 WAV。
+
 ### 4.1 安装 UnifiedTTS
 
-访问 UnifiedTTS 项目，按照项目说明安装和配置，然后启动服务。
+使用项目自带的客户端时，在环境变量 `UNIFIEDTTS_API_KEY` 中配置自己的密钥。运行第 4.7 节的扩展示例时，按所用后端的说明启动本地服务。
 
 ### 4.2 测试 UnifiedTTS
 
@@ -119,15 +134,17 @@ spring-ai-ollama-audio-unifiedtts/
 ### 4.4 拉取模型
 
 ```bash
-ollama pull qwen3.5
-ollama pull llama3
+# 第 4.11 节手写对话接口使用的模型
+ollama pull qwen3:0.6b
+# 也可以选择其他模型，例如 llama3
+# ollama pull llama3
 ```
 
 ---
 
 ### 4.5 依赖配置
 
-在 `pom.xml` 中添加：
+项目的 [pom.xml](../../../spring-ai-ollama-audio-unifiedtts/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -135,7 +152,20 @@ ollama pull llama3
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
+       <version>${revision}</version>
+    </dependency>
+    <!-- For Mp3 Play -->
+    <dependency>
+        <groupId>javazoom</groupId>
+        <artifactId>jlayer</artifactId>
+    </dependency>
+    <!-- For Markdown
+             unifiedtts-core
+    spring-ai-autoconfigure-tts-unified
+     -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -151,92 +181,6 @@ ollama pull llama3
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
-    </dependency>
-    <!-- For Chat Memory -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -259,10 +203,20 @@ ollama pull llama3
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -277,35 +231,39 @@ ollama pull llama3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.6 配置文件
 
-在 `application.properties` 中添加：
+项目的 [application.properties](../../../spring-ai-ollama-audio-unifiedtts/src/main/resources/application.properties)
+中配置了 UnifiedTTS 客户端。
 
 ```properties
-# 应用配置
-spring.application.name=spring-ai-ollama-audio-unifiedtts
-server.port=8080
+spring.ai.unifiedtts.base-url=https://unifiedtts.com
+spring.ai.unifiedtts.api-key=${UNIFIEDTTS_API_KEY:}
+spring.ai.unifiedtts.audio.speech.options.model=edge_tts
+spring.ai.unifiedtts.audio.speech.options.voice=zh-CN-XiaoxiaoNeural
+spring.ai.unifiedtts.audio.speech.options.response-format=mp3
+spring.ai.unifiedtts.audio.speech.options.speed=1.0
+spring.ai.unifiedtts.audio.speech.options.pitch=1.0
+spring.ai.unifiedtts.audio.speech.options.volume=1.0
 
+# 下面是手写示例的配置
 # Ollama 配置
-spring.ai.ollama.base-url=http://localhost:11434
-spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=qwen3.5
+spring.ai.ollama.chat.options.model=qwen3:0.6b
 
 # UnifiedTTS 配置
 unifiedtts.api.url=http://localhost:8765
@@ -417,7 +375,8 @@ public class UnifiedTTSController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "speech.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("speech.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -455,7 +414,8 @@ public class MultiEngineTTSController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "speech.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("speech.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -498,7 +458,8 @@ public class ChatUnifiedTTSController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "response.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("response.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -513,19 +474,22 @@ public class ChatUnifiedTTSController {
 
 ### 5.1 API 接口说明
 
+这个模块提供 `UnifiedTtsAudioSpeechModel`，没有内置的语音合成控制器。下面的接口和客户端示例要加上第 4 节手写的服务和控制器后才能调用。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/tts/unified` | 统一语音合成 |
+| 方法   | 路径                | 说明           |
+|--------|---------------------|----------------|
+| `POST` | `/tts/unified`      | 统一语音合成   |
 | `POST` | `/tts/multi-engine` | 多引擎语音合成 |
-| `GET` | `/chat/unified-tts` | 对话语音合成 |
+| `GET`  | `/chat/unified-tts` | 对话语音合成   |
 
 #### 5.1.2 请求/响应示例
 
 ##### 统一语音合成
 
 **请求：**
+
 ```
 POST /tts/unified
 Content-Type: application/json
@@ -537,6 +501,7 @@ Content-Type: application/json
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="speech.wav"
@@ -547,11 +512,13 @@ Content-Disposition: attachment; filename="speech.wav"
 ##### 多引擎语音合成
 
 **请求：**
+
 ```
 POST /tts/multi-engine?text=Hello&engine=edge-tts
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="speech.wav"
@@ -562,11 +529,13 @@ Content-Disposition: attachment; filename="speech.wav"
 ##### 对话语音合成
 
 **请求：**
+
 ```
 GET /chat/unified-tts?message=你好
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="response.wav"
@@ -600,7 +569,7 @@ curl -X POST "http://localhost:8080/tts/multi-engine?text=Hello&engine=edge-tts"
 #### 5.2.3 对话语音合成
 
 ```bash
-curl "http://localhost:8080/chat/unified-tts?message=你好" \
+curl -G "http://localhost:8080/chat/unified-tts" --data-urlencode "message=你好" \
   --output response.wav
 ```
 
@@ -610,18 +579,44 @@ curl "http://localhost:8080/chat/unified-tts?message=你好" \
 
 ### 6.1 编译
 
+项目的 [SpringAiOllamaApplicationTests](../../../spring-ai-ollama-audio-unifiedtts/src/test/java/io/github/partmeai/ollama/SpringAiOllamaApplicationTests.java)
+在本机启动临时 HTTP 服务，检查 `hello world` 是否发送成功，并断言音频地址为 `/hello.wav`、文件大小为
+128。[OllamaUnifiedTtsTest](../../../spring-ai-ollama-audio-unifiedtts/src/test/java/io/github/partmeai/ollama/OllamaUnifiedTtsTest.java)
+还用模拟对象检查了响应信息。这两项测试都不会生成可播放的语音。
+
 ```bash
-mvn clean compile
+# 在仓库根目录打包
+mvn -pl spring-ai-ollama-audio-unifiedtts -am package
 ```
 
 ### 6.2 运行
 
 ```bash
-cd spring-ai-ollama-audio-unifiedtts
-mvn spring-boot:run
+java -jar spring-ai-ollama-audio-unifiedtts/target/spring-ai-ollama-audio-unifiedtts-1.0.0-SNAPSHOT.jar
 ```
 
 ---
+
+使用真实服务时，可以在 Spring 管理的类中注入 `UnifiedTtsAudioSpeechModel`，像测试中一样调用。先设置 `UNIFIEDTTS_API_KEY`
+，确认服务可用并了解调用费用。
+
+```java
+import io.github.partmeai.ollama.UnifiedTtsAudioSpeechModel;
+import org.springframework.stereotype.Service;
+
+@Service
+public class SpeechExample {
+    private final UnifiedTtsAudioSpeechModel model;
+
+    public SpeechExample(UnifiedTtsAudioSpeechModel model) {
+        this.model = model;
+    }
+
+    public String synthesize(String text) {
+        return model.call(text).audioUrl();
+    }
+}
+```
 
 ## 七、最佳实践
 
@@ -633,7 +628,8 @@ UnifiedTTS 支持多种 TTS 引擎，包括 ChatTTS、Edge-TTS、EmotiVoice、MA
 
 #### Q2: 如何选择合适的 TTS 引擎？
 
-根据应用需求选择合适的 TTS 引擎，例如需要情感表达可以选择 EmotiVoice，需要高质量语音可以选择 MARS5-TTS，需要多语言支持可以选择 Edge-TTS。
+根据应用需求选择合适的 TTS 引擎，例如需要情感表达可以选择 EmotiVoice，需要高质量语音可以选择 MARS5-TTS，需要多语言支持可以选择
+Edge-TTS。
 
 #### Q3: 如何提高响应速度？
 

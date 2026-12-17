@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+
 /**
  * 免费天气查询
  * https://www.sojson.com/api/weather.html
@@ -86,6 +87,23 @@ public class GetWeatherFunction implements Function<GetWeatherFunction.Request, 
                 }
             });
 
+    /**
+     * 按城市编号读取缓存或查询天气接口。
+     *
+     * @param request 本次操作的输入请求
+     * @return 包含温度和空气质量读数的天气信息
+     */
+    @Override
+    public Response apply(Request request) {
+        Optional<JSONObject> opt = WEATHER_DATA_CACHES.get(request.cityId());
+        if (opt.isPresent()) {
+            JSONObject jsonObject = opt.get();
+            JSONObject data = jsonObject.getJSONObject("data");
+            return new Response(data.getDouble("wendu"), data.getDouble("pm25"), data.getDouble("pm10"),
+                    data.getString("quality"), data.getDouble("wendu"), Unit.C);
+        }
+        return new Response(30.0, Unit.C);
+    }
 
     /**
      * 定义天气接口支持的温度单位。
@@ -103,7 +121,8 @@ public class GetWeatherFunction implements Function<GetWeatherFunction.Request, 
         /**
          * 华氏温度。
          */
-        F }
+        F
+    }
 
     /**
      * 承载按城市查询天气所需的参数。
@@ -116,7 +135,8 @@ public class GetWeatherFunction implements Function<GetWeatherFunction.Request, 
      * @since 2024-04-15
      */
     @JsonClassDescription("Get the weather in location")
-    public record Request(String cityId, Unit unit) {}
+    public record Request(String cityId, Unit unit) {
+    }
 
     /**
      * 承载城市天气的温度、湿度及空气质量读数。
@@ -150,24 +170,6 @@ public class GetWeatherFunction implements Function<GetWeatherFunction.Request, 
             this(0.0, 0.0, 0.0, "", wendu, unit);
         }
 
-    }
-
-    /**
-     * 按城市编号读取缓存或查询天气接口。
-     *
-     * @param request 本次操作的输入请求
-     * @return 包含温度和空气质量读数的天气信息
-     */
-    @Override
-    public Response apply(Request request) {
-        Optional<JSONObject> opt = WEATHER_DATA_CACHES.get(request.cityId());
-        if (opt.isPresent()) {
-            JSONObject jsonObject = opt.get();
-            JSONObject data = jsonObject.getJSONObject("data");
-            return new Response(data.getDouble("wendu"), data.getDouble("pm25"), data.getDouble("pm10"),
-                    data.getString("quality"), data.getDouble("wendu"), Unit.C);
-        }
-        return new Response(30.0, Unit.C);
     }
 
 }

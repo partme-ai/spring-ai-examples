@@ -3,15 +3,15 @@ package io.github.partmeai.ollama;
 import io.github.partmeai.ollama.api.ApiUtils;
 import io.github.partmeai.ollama.api.ChatTtsAudioApi;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 
-import java.io.*;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -81,7 +81,7 @@ public class OllamaChatTest {
             try {
                 System.out.println(">>> 生成音频中...");
                 InputStream stream = chatTtsClient.call(MarkdownUtils.removeMarkdownTags(MarkdownUtils.convertChinesePunctuationToEnglish(resp)));
-                if(Objects.nonNull(stream)){
+                if (Objects.nonNull(stream)) {
                     System.out.println("<<< 音频开始播放...");
                     AudioPlayer.playWav(stream);
                     System.out.println(">>> 音频播放完");

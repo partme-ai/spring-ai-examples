@@ -1,11 +1,11 @@
 package io.github.partmeai.llmsfreeapi.controller;
 
-import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,8 +54,7 @@ public class ChatController {
                           ChatModel chatModel) {
         try (InputStream inputStream = sqlPromptTemplateResource.getInputStream()) {
             this.systemPromptTemplate = StreamUtils.copyToString(inputStream, Charset.defaultCharset());
-        }
-        catch (IOException ex) {
+        } catch (IOException ex) {
             throw new RuntimeException("Failed to read resource", ex);
         }
         this.chatModel = chatModel;

@@ -1,6 +1,8 @@
 # spring-ai-ollama-ocr-paddleocr
 
-> 基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/) 的 `PaddleOCR-VL` OCR 功能示例。
+>
+基于 [Spring Boot 4.2.0](https://docs.spring.io/spring-boot/index.html) 、[Spring AI](https://docs.spring.io/spring-ai/reference/index.html)、[Ollama](https://ollama.com/)
+的 `PaddleOCR-VL` OCR 功能示例。
 
 > 通过 Ollama 运行 PaddleOCR-VL 模型，实现本地化的文档 OCR 识别能力。
 
@@ -152,13 +154,13 @@ print(result)
 
 PaddleOCR-VL 支持以下 Prompt：
 
-| 任务类型 | Prompt | 说明 |
-|---------|--------|------|
-| 文本识别 | `OCR:` | 识别图片中的文本 |
-| 表格识别 | `Table Recognition:` | 识别表格结构 |
-| 公式识别 | `Formula Recognition:` | 识别数学公式 |
-| 图表识别 | `Chart Recognition:` | 识别图表数据 |
-| Markdown | `Convert to markdown:` | 转换为 Markdown |
+| 任务类型 | Prompt                 | 说明             |
+|----------|------------------------|------------------|
+| 文本识别 | `OCR:`                 | 识别图片中的文本 |
+| 表格识别 | `Table Recognition:`   | 识别表格结构     |
+| 公式识别 | `Formula Recognition:` | 识别数学公式     |
+| 图表识别 | `Chart Recognition:`   | 识别图表数据     |
+| Markdown | `Convert to markdown:` | 转换为 Markdown  |
 
 ## 运行项目
 
@@ -175,6 +177,7 @@ java -jar spring-ai-ollama-ocr-paddleocr/target/spring-ai-ollama-ocr-paddleocr-1
 
 ## 参考资源
 
-- **PaddleOCR-VL 文档**：[29　PaddleOCR-VL 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/29、Spring%20AI%20增强扩展：PaddleOCR-VL%20本地部署与集成.md)
+- **PaddleOCR-VL
+  文档**：[29　PaddleOCR-VL 本地部署与集成](../docs/3-Spring%20AI%20增强扩展/04-OCR%20文档识别/29、Spring%20AI%20增强扩展：PaddleOCR-VL%20本地部署与集成.md)
 - **Ollama 模型**：https://ollama.com/MedAIBase/PaddleOCR-VL
 - **Spring AI 文档**：https://docs.spring.io/spring-ai/reference/

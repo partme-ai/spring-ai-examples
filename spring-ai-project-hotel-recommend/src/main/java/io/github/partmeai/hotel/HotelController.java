@@ -52,9 +52,9 @@ public class HotelController {
      */
     @GetMapping("/hotels")
     public Recommendation recommend(@RequestParam(defaultValue = "") String keyword,
-            @RequestParam(defaultValue = "1000") double budget,
-            @RequestParam(defaultValue = "0") double minRating,
-            @RequestParam(defaultValue = "3") int limit, @RequestParam(defaultValue = "false") boolean explain) {
+                                    @RequestParam(defaultValue = "1000") double budget,
+                                    @RequestParam(defaultValue = "0") double minRating,
+                                    @RequestParam(defaultValue = "3") int limit, @RequestParam(defaultValue = "false") boolean explain) {
         List<HotelCatalog.Hotel> results;
         try {
             results = catalog.find(keyword, budget, minRating, limit);
@@ -79,5 +79,6 @@ public class HotelController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Recommendation(List<HotelCatalog.Hotel> hotels, String explanation) {}
+    public record Recommendation(List<HotelCatalog.Hotel> hotels, String explanation) {
+    }
 }

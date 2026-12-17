@@ -3,6 +3,7 @@
 ## 问题描述
 
 在运行流式响应测试时，出现了以下错误：
+
 ```
 java.lang.AssertionError: Content type not set
 ```
@@ -26,6 +27,7 @@ public Flux<String> generateStream(@RequestParam(value = "message", defaultValue
 ```
 
 **关键修改**：
+
 - 添加 `produces = MediaType.TEXT_PLAIN_VALUE` 参数
 - 明确指定响应内容类型为 `text/plain`
 
@@ -34,11 +36,13 @@ public Flux<String> generateStream(@RequestParam(value = "message", defaultValue
 在测试类中移除对特定内容类型的强制期望：
 
 **修改前**：
+
 ```java
 .andExpect(content().contentType(MediaType.TEXT_PLAIN))
 ```
 
 **修改后**：
+
 ```java
 // 移除内容类型期望，让控制器自动设置
 ```

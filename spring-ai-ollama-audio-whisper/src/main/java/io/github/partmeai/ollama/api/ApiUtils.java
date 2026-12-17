@@ -31,6 +31,8 @@ public class ApiUtils {
             headers.setBearerAuth(apiKey);
             headers.setContentType(MediaType.APPLICATION_JSON);
         };
-    };
+    }
+
+    ;
 
 }

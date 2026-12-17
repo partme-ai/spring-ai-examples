@@ -1,40 +1,46 @@
 # 28、Spring AI 增强扩展：生成式人工智能技术栈（GenAI Stack）：Neo4j、LangChain 与 Ollama
 
-> 基于 Spring AI 框架实现完整的 GenAI Stack 集成，结合 Neo4j 图数据库、Ollama 本地模型，构建端到端的 RAG 应用，支持知识图谱和向量搜索。
+> 基于 Spring AI 框架实现完整的 GenAI Stack 集成，结合 Neo4j 图数据库、Ollama 本地模型，构建端到端的 RAG 应用，使用 Neo4j
+> 做向量搜索。
 
 ---
 
 ## 一、项目概述
 
-### 1.1 项目定位
-
 本项目展示如何使用 Spring AI 集成 GenAI Stack 的核心组件：Neo4j 图数据库、Ollama 本地模型运行时，构建强大的 RAG（检索增强生成）应用。
 
-### 1.2 代码地址
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-rag-neo4j
+
+**本地路径**：[`spring-ai-ollama-rag-neo4j/`](../../../spring-ai-ollama-rag-neo4j/)
 
 **相关示例**：[Spring AI 集成 Neo4j](../../../spring-ai-ollama-rag-neo4j/)
-**本文示例目录**：`spring-ai-genai-stack/`
 
-### 1.3 核心功能
+GenAI Stack 中可以用 LangChain 串起检索和生成。这个 Java 示例用 Spring AI 来做这件事，没有引入 LangChain。
+
+### 1.2 核心功能
 
 - **向量存储**：使用 Neo4j 作为向量数据库，支持知识图谱和向量搜索
 - **本地模型**：使用 Ollama 本地运行大语言模型和嵌入模型
 - **RAG 应用**：完整的检索增强生成实现
-- **知识图谱**：结合图数据库的关系查询能力
+- **知识图谱（扩展方向）**：结合图数据库的关系查询能力
 - **统一集成**：Spring AI 提供的统一抽象接口
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Neo4j | 5.15+ | 图数据库与向量存储 |
-| Ollama | Latest | 本地模型运行时 |
+| 技术栈      | 版本   | 说明               |
+|-------------|--------|--------------------|
+| Java        | 17+    | 编程语言           |
+| Spring Boot | 4.2.0  | 基础框架           |
+| Spring AI   | 2.1.0  | AI 能力集成        |
+| Neo4j       | 5.15+  | 图数据库与向量存储 |
+| Ollama      | Latest | 本地模型运行时     |
 
 ### 2.1 开发环境
 
 确保已安装：
+
 - JDK 17+
 - Maven 3.8+
 - IntelliJ IDEA 或 Eclipse
@@ -49,21 +55,30 @@ GenAI Stack 集成了多个优秀的开源项目，为生成式 AI 应用提供�
 
 ### 3.2 核心组件对比
 
-| 组件 | 职责 | 特点 |
-|------|------|------|
-| Neo4j | 图数据库与向量存储 | 支持知识图谱、向量搜索、关系查询 |
-| Ollama | 本地模型运行时 | 支持多种开源 LLM 和嵌入模型 |
-| Spring AI | AI 应用开发框架 | 统一抽象、简化集成、Spring 生态 |
+| 组件      | 职责               | 特点                             |
+|-----------|--------------------|----------------------------------|
+| Neo4j     | 图数据库与向量存储 | 支持知识图谱、向量搜索、关系查询 |
+| Ollama    | 本地模型运行时     | 支持多种开源 LLM 和嵌入模型      |
+| Spring AI | AI 应用开发框架    | 统一抽象、简化集成、Spring 生态  |
 
 ### 3.3 技术架构
 
 GenAI Stack 的典型架构：
+
 1. **数据层**：Neo4j 存储文档向量和知识图谱
 2. **模型层**：Ollama 提供 LLM 和嵌入能力
 3. **应用层**：Spring AI 集成各组件，提供业务逻辑
 4. **接口层**：REST API 或 Web 界面提供服务
 
 ### 3.4 项目结构
+
+项目中，[SpringAiOllamaApplication](../../../spring-ai-ollama-rag-neo4j/src/main/java/io/github/partmeai/ollama/SpringAiOllamaApplication.java)
+通过 `@Import(RagConfiguration.class)`
+引入公共模块的 [RagController](../../../spring-ai-common/src/main/java/io/github/partmeai/examples/rag/RagController.java)
+，负责文档写入、检索和问答。
+
+如果想自己写一个支持批量添加文档的应用，可以按下面的结构新建 `spring-ai-genai-stack`，沿用 Neo4j 模块的父 POM，改用自己的
+`artifactId`。直接运行仓库里的项目，准备好第 4.1～4.2 节的服务后，可以跳到第 6 节。
 
 ```
 spring-ai-genai-stack/
@@ -89,17 +104,17 @@ spring-ai-genai-stack/
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| RagService | RAG 业务逻辑 |
+| 类名          | 职责            |
+|---------------|-----------------|
+| RagService    | RAG 业务逻辑    |
 | RagController | REST API 控制器 |
-| Neo4jConfig | Neo4j 配置 |
+| Neo4jConfig   | Neo4j 配置      |
 
 ## 四、实现步骤
 
 ### 4.1 Neo4j 安装和配置
 
-使用 Docker 启动 Neo4j：
+使用 Docker 启动一个供实验用的空库。先设置环境变量 `NEO4J_PASSWORD`，下面的应用和 Neo4j 使用同一密码。
 
 ```bash
 # 拉取并启动 Neo4j
@@ -107,14 +122,15 @@ docker run -d \
   --name neo4j \
   -p 7474:7474 \
   -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/password \
+  -e NEO4J_AUTH=neo4j/${NEO4J_PASSWORD} \
   -e NEO4J_PLUGINS='["apoc", "graph-data-science"]' \
   neo4j:5.15-community
 ```
 
 访问 Neo4j 浏览器：http://localhost:7474
+
 - 用户名：neo4j
-- 密码：password
+- 密码：`NEO4J_PASSWORD` 的值
 
 ### 4.2 Ollama 安装和配置
 
@@ -125,12 +141,14 @@ curl -fsSL https://ollama.com/install.sh | sh
 # 启动服务
 ollama serve
 
-# 拉取模型
-ollama pull llama3.1:8b
+# 在另一个终端拉取项目默认使用的模型
+ollama pull qwen3:0.6b
 ollama pull mxbai-embed-large
 ```
 
 ### 4.3 Maven 依赖
+
+项目的 [pom.xml](../../../spring-ai-ollama-rag-neo4j/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -139,6 +157,11 @@ ollama pull mxbai-embed-large
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
+    </dependency>
+    <!-- For Markdown -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -155,91 +178,20 @@ ollama pull mxbai-embed-large
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
+    <!-- For LLM Observe: Spring-AI + LangFuse + Byte Buddy + AOP
+    <dependency>
+       <groupId>org.springframework.ai</groupId>
+       <artifactId>spring-ai-langfuse-spring-boot-starter</artifactId>
+    </dependency> -->
     <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
+        <artifactId>spring-ai-starter-model-chat-memory-repository-neo4j</artifactId>
     </dependency>
     <!-- For Vector Store  -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -262,10 +214,20 @@ ollama pull mxbai-embed-large
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -280,23 +242,30 @@ ollama pull mxbai-embed-large
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-neo4j</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.4 应用配置
+
+项目的 [application.properties](../../../spring-ai-ollama-rag-neo4j/src/main/resources/application.properties) 配置了
+Ollama，Neo4j 的地址和认证信息需要另外提供。下面把它们一起写到扩展示例的 `application.yml` 中。
 
 ```yaml
 spring:
@@ -307,20 +276,18 @@ spring:
     ollama:
       base-url: http://localhost:11434
       chat:
-        enabled: true
         options:
-          model: llama3.1:8b
+          model: ${OLLAMA_CHAT_MODEL:qwen3:0.6b}
           temperature: 0.7
       embedding:
-        enabled: true
         options:
-          model: mxbai-embed-large
+          model: ${OLLAMA_EMBED_MODEL:mxbai-embed-large}
   
   neo4j:
     uri: bolt://localhost:7687
     authentication:
       username: neo4j
-      password: password
+      password: ${NEO4J_PASSWORD}
 
 server:
   port: 8080
@@ -335,7 +302,7 @@ import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Driver;
 import org.neo4j.driver.GraphDatabase;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.vectorstore.Neo4jVectorStore;
+import org.springframework.ai.vectorstore.neo4j.Neo4jVectorStore;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -363,10 +330,11 @@ public class Neo4jConfig {
     
     @Bean
     public VectorStore vectorStore(EmbeddingModel embeddingModel, Driver driver) {
-        return Neo4jVectorStore.builder(embeddingModel, driver)
-                .withLabel("Document")
-                .withEmbeddingProperty("embedding")
-                .withIndexName("vector-index")
+        return Neo4jVectorStore.builder(driver, embeddingModel)
+                .embeddingDimension(1024)
+                .label("Document")
+                .embeddingProperty("embedding")
+                .indexName("vector-index")
                 .initializeSchema(true)
                 .build();
     }
@@ -394,9 +362,9 @@ public class RagService {
     private final VectorStore vectorStore;
     private final ChatClient chatClient;
     
-    public RagService(VectorStore vectorStore, ChatClient chatClient) {
+    public RagService(VectorStore vectorStore, ChatClient.Builder builder) {
         this.vectorStore = vectorStore;
-        this.chatClient = chatClient;
+        this.chatClient = builder.build();
     }
     
     public void addDocuments(List<Map<String, String>> docs) {
@@ -415,12 +383,12 @@ public class RagService {
     
     public Map<String, Object> query(String question) {
         List<Document> relevantDocs = vectorStore.similaritySearch(
-                SearchRequest.query(question).withTopK(3)
+                SearchRequest.builder().query(question).topK(3).build()
         );
         
         String context = relevantDocs.stream()
                 .map(doc -> String.format("- %s (来源: %s)", 
-                        doc.getContent(), 
+                        doc.getText(),
                         doc.getMetadata().get("source")))
                 .collect(Collectors.joining("\n"));
         
@@ -444,7 +412,7 @@ public class RagService {
                 "answer", response,
                 "sourceDocuments", relevantDocs.stream()
                         .map(doc -> Map.of(
-                                "content", doc.getContent(),
+                                "content", doc.getText(),
                                 "metadata", doc.getMetadata()
                         ))
                         .toList()
@@ -453,7 +421,7 @@ public class RagService {
     
     public List<Document> searchSimilar(String query, int topK) {
         return vectorStore.similaritySearch(
-                SearchRequest.query(query).withTopK(topK)
+                SearchRequest.builder().query(query).topK(topK).build()
         );
     }
 }
@@ -465,6 +433,7 @@ public class RagService {
 package io.github.partmeai.genai.controller;
 
 import io.github.partmeai.genai.service.RagService;
+import org.neo4j.driver.Driver;
 import org.springframework.ai.document.Document;
 import org.springframework.web.bind.annotation.*;
 
@@ -477,8 +446,20 @@ public class RagController {
     
     private final RagService ragService;
     
-    public RagController(RagService ragService) {
+    private final Driver driver;
+
+    public RagController(RagService ragService, Driver driver) {
         this.ragService = ragService;
+        this.driver = driver;
+    }
+
+    @GetMapping("/stats")
+    public Map<String, Long> getGraphStats() {
+        try (org.neo4j.driver.Session session = driver.session()) {
+            long count = session.run("MATCH (d:Document) RETURN count(d) AS total")
+                    .single().get("total").asLong();
+            return Map.of("documents", count);
+        }
     }
     
     @PostMapping("/documents")
@@ -525,6 +506,8 @@ public class SpringAiGenAIStackApplication {
 
 #### 4.9.1 本地运行
 
+本节和第 5 节使用手写的 `spring-ai-genai-stack`。默认嵌入模型对应 1024 维，换模型时要核对向量维度并使用匹配的索引。
+
 ```bash
 # 启动 Neo4j
 docker start neo4j
@@ -532,14 +515,16 @@ docker start neo4j
 # 确保 Ollama 正在运行
 ollama serve
 
-# 启动应用
+# 在另一个终端，从仓库根目录安装公共模块再启动手写示例
+mvn -pl spring-ai-common -am install -DskipTests
 cd spring-ai-genai-stack
 mvn spring-boot:run
 ```
 
 #### 4.9.2 Docker Compose 部署
 
-创建 `docker-compose.yml`：
+在手写应用目录下准备好打包应用的 `Dockerfile`，再创建 `docker-compose.yml`。使用 `host.docker.internal` 访问宿主机上的
+Ollama，要确保容器能访问这个地址。
 
 ```yaml
 version: '3.8'
@@ -550,7 +535,7 @@ services:
       - "7474:7474"
       - "7687:7687"
     environment:
-      - NEO4J_AUTH=neo4j/password
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD}
       - NEO4J_PLUGINS=["apoc", "graph-data-science"]
     volumes:
       - neo4j_data:/data
@@ -560,6 +545,7 @@ services:
     ports:
       - "8080:8080"
     environment:
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
       - SPRING_NEO4J_URI=bolt://neo4j:7687
       - SPRING_AI_OLLAMA_BASE_URL=http://host.docker.internal:11434
     depends_on:
@@ -577,11 +563,12 @@ volumes:
 
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 添加文档 | POST | `/api/rag/documents` | 添加文档到向量存储 |
-| RAG 查询 | POST | `/api/rag/query` | 使用 RAG 进行查询 |
-| 相似度搜索 | GET | `/api/rag/search` | 执行相似度搜索 |
+| 接口       | 方法 | 路径                 | 说明                     |
+|------------|------|----------------------|--------------------------|
+| 添加文档   | POST | `/api/rag/documents` | 添加文档到向量存储       |
+| RAG 查询   | POST | `/api/rag/query`     | 使用 RAG 进行查询        |
+| 相似度搜索 | GET  | `/api/rag/search`    | 执行相似度搜索           |
+| 文档统计   | GET  | `/api/rag/stats`     | 统计 `Document` 节点数量 |
 
 #### 5.1.2 接口使用示例
 
@@ -625,19 +612,20 @@ curl -X POST http://localhost:8080/api/rag/query \
 ```
 
 响应：
+
 ```json
 {
   "question": "什么是 Spring AI？",
   "context": "...",
   "answer": "Spring AI 是一个用于 AI 应用开发的框架...",
-  "sourceDocuments": [...]
+  "sourceDocuments": [{"content": "...", "metadata": {"source": "spring-ai-docs"}}]
 }
 ```
 
 ##### 相似度搜索
 
 ```bash
-curl "http://localhost:8080/api/rag/search?query=Spring%20框架&topK=3"
+curl -G "http://localhost:8080/api/rag/search" --data-urlencode "query=Spring 框架" -d "topK=3"
 ```
 
 ### 5.2 Python 客户端
@@ -707,7 +695,7 @@ print("\nSearching...")
 results = client.search("Spring 框架", top_k=2)
 for i, doc in enumerate(results):
     print(f"\nResult {i+1}:")
-    print(f"Content: {doc['content']}")
+    print(f"Content: {doc['text']}")
     print(f"Metadata: {doc['metadata']}")
 ```
 
@@ -723,12 +711,12 @@ public class GenAIClient {
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String queryWithGraph(String question) {
-        String url = BASE_URL + "/rag/query?question={question}";
-        return restTemplate.getForObject(url, String.class, question);
+        String url = BASE_URL + "/rag/query";
+        return restTemplate.postForObject(url, Map.of("question", question), String.class);
     }
 
     public Map<String, Object> getGraphStats() {
-        return restTemplate.getForObject(BASE_URL + "/graph/stats", Map.class);
+        return restTemplate.getForObject(BASE_URL + "/rag/stats", Map.class);
     }
 }
 ```
@@ -747,12 +735,34 @@ curl http://localhost:11434/api/tags
 
 ### 6.2 启动应用
 
+现在直接运行仓库里的 Neo4j 模块。在仓库根目录执行以下命令，使用第 4.1 节的实验库。开启 `initialize-schema`
+会在库中初始化索引，已有索引时先确认名称和维度是否匹配。
+
 ```bash
-cd spring-ai-genai-stack
-mvn spring-boot:run
+export SPRING_NEO4J_URI=bolt://localhost:7687
+export SPRING_NEO4J_AUTHENTICATION_USERNAME=neo4j
+export SPRING_NEO4J_AUTHENTICATION_PASSWORD="$NEO4J_PASSWORD"
+mvn -pl spring-ai-ollama-rag-neo4j -am package
+java -jar spring-ai-ollama-rag-neo4j/target/spring-ai-ollama-rag-neo4j-1.0.0-SNAPSHOT.jar \
+  --spring.ai.vectorstore.neo4j.embedding-dimension=1024 \
+  --spring.ai.vectorstore.neo4j.initialize-schema=true
 ```
 
 ### 6.3 简单测试
+
+项目接口的前缀是 `/ai/rag`，每次提交一个文本片段。先记下返回的 `id`，再看检索结果和回答的 `sources` 中有没有这条记录。
+
+```bash
+curl -fsS -X POST http://localhost:8080/ai/rag/documents \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Spring AI 是一个用于 AI 应用开发的框架。"}'
+curl -fsS -G http://localhost:8080/ai/rag/search \
+  --data-urlencode 'query=什么是 Spring AI？' -d 'topK=1'
+curl -fsS -G http://localhost:8080/ai/rag/ask \
+  --data-urlencode 'query=什么是 Spring AI？' -d 'topK=1'
+```
+
+如果运行的是第 4.9 节的扩展示例，使用下面的 POST 请求。
 
 ```bash
 curl -X POST http://localhost:8080/api/rag/query \
@@ -762,7 +772,8 @@ curl -X POST http://localhost:8080/api/rag/query \
 
 ### 6.4 性能基准
 
-> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Neo4j 官方文档](https://neo4j.com/docs/) 或 [Ollama 官方文档](https://ollama.com/docs)。
+> ⚠️ 注：性能基准数据待补充。如需性能数据，请参考 [Neo4j 官方文档](https://neo4j.com/docs/)
+> 或 [Ollama 官方文档](https://ollama.com/docs)。
 
 ## 七、最佳实践
 
@@ -775,11 +786,11 @@ curl -X POST http://localhost:8080/api/rag/query \
 
 ### 7.1 组件推荐
 
-| 场景 | 推荐配置 |
-|------|----------|
-| 小规模应用 | Neo4j Community + Ollama Llama 3.1:8b |
-| 中等规模 | Neo4j Enterprise + Ollama Llama 3.1:70b |
-| 生产环境 | Neo4j Aura + 托管 LLM 服务 |
+| 场景       | 推荐配置                                |
+|------------|-----------------------------------------|
+| 小规模应用 | Neo4j Community + Ollama Llama 3.1:8b   |
+| 中等规模   | Neo4j Enterprise + Ollama Llama 3.1:70b |
+| 生产环境   | Neo4j Aura + 托管 LLM 服务              |
 
 ### 7.2 Neo4j 连接问题
 
@@ -792,7 +803,7 @@ curl -X POST http://localhost:8080/api/rag/query \
 
 **Q: Neo4j 向量索引创建失败怎么办？**
 
-- 确认使用 Neo4j 5.0+ 版本
+- 先核对 Neo4j 版本是否支持当前向量索引语法
 - 检查 APOC 插件是否正确安装
 - 查看初始化日志确认错误原因
 
@@ -819,11 +830,11 @@ curl -X POST http://localhost:8080/api/rag/query \
 - Spring AI Neo4j Vector Store：https://docs.spring.io/spring-ai/reference/api/vectorstores/neo4j-vector-store.html
 - Neo4j 官方文档：https://neo4j.com/docs/
 - Ollama 官方文档：https://ollama.ai/docs
-- 示例模块：spring-ai-genai-stack
+- 示例模块：spring-ai-ollama-rag-neo4j
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../../README.md#-许可证)。
 
 ### 8.2 致谢
 

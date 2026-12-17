@@ -4,9 +4,13 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
-
 本项目是 Spring AI 框架下集成 DeepSeek-OCR 2 视觉语言模型的示例，展示了如何在 Java/Spring Boot 应用中实现本地化的 OCR 服务。
+
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-ocr-deepseek
+
+**本地路径**：[`spring-ai-ollama-ocr-deepseek/`](../../../spring-ai-ollama-ocr-deepseek/)
 
 ### 1.2 核心功能
 
@@ -21,12 +25,13 @@
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama / vLLM | - | 模型推理服务 |
-| DeepSeek-OCR-2 | - | OCR 视觉语言模型 |
+| 技术栈         | 版本  | 说明             |
+|----------------|-------|------------------|
+| Java           | 17+   | 编程语言         |
+| Spring Boot    | 4.2.0 | 基础框架         |
+| Spring AI      | 2.1.0 | AI 能力集成      |
+| Ollama / vLLM  | -     | 模型推理服务     |
+| DeepSeek-OCR-2 | -     | OCR 视觉语言模型 |
 
 ## 三、核心架构
 
@@ -46,19 +51,19 @@ Explore more human-like visual encoding.
 
 #### 3.1.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
+| 特性                   | 说明                                           |
+|------------------------|------------------------------------------------|
 | **Visual Causal Flow** | 创新的视觉因果流架构，实现更接近人类视觉的编码 |
-| **动态分辨率** | 支持 (0-6)×768×768 + 1×1024×1024 分辨率 |
-| **视觉令牌优化** | (0-6)×144 + 256 视觉令牌 ✅ |
-| **多任务支持** | 文档解析、表格提取、公式识别、图表分析 |
-| **双语优化** | 中英文深度优化，支持多语言文档 |
-| **OmniDocBench 领先** | 在主要文档理解基准上取得业界领先结果 |
+| **动态分辨率**         | 支持 (0-6)×768×768 + 1×1024×1024 分辨率        |
+| **视觉令牌优化**       | (0-6)×144 + 256 视觉令牌 ✅                    |
+| **多任务支持**         | 文档解析、表格提取、公式识别、图表分析         |
+| **双语优化**           | 中英文深度优化，支持多语言文档                 |
+| **OmniDocBench 领先**  | 在主要文档理解基准上取得业界领先结果           |
 
 #### 3.1.3 支持模式
 
 - **动态分辨率**
-  - 默认：`(0-6)×768×768 + 1×1024×1024` → `(0-6)×144 + 256` 视觉令牌 ✅
+    - 默认：`(0-6)×768×768 + 1×1024×1024` → `(0-6)×144 + 256` 视觉令牌 ✅
 
 #### 3.1.4 主要 Prompt 格式
 
@@ -73,6 +78,7 @@ DeepSeek-OCR 2 使用特定的 Prompt 格式：
 ```
 
 **关键标记说明**：
+
 - `<image>` - 图片输入标记
 - `<|grounding|>` - 启用布局感知模式，提取文档结构
 - **注意**：所有 Prompt 必须以 `<image>` 开头
@@ -97,6 +103,7 @@ flash-attn==2.7.3  # 需要 --no-build-isolation 安装
 参考 [🌟GitHub](https://github.com/deepseek-ai/DeepSeek-OCR-2/) 获取模型推理加速和 PDF 处理等指南。
 
 **主要功能**：
+
 - **图片处理**：流式输出
 - **PDF 处理**：并发处理（速度与 DeepSeek-OCR 相当）
 - **批量评估**：支持 OmniDocBench v1.5 等基准测试
@@ -104,6 +111,7 @@ flash-attn==2.7.3  # 需要 --no-build-isolation 安装
 #### 3.1.7 致谢
 
 我们感谢以下有价值的模型和思想：
+
 - [DeepSeek-OCR](https://github.com/deepseek-ai/DeepSeek-OCR/)
 - [Vary](https://github.com/Ucas-HaoranWei/Vary/)
 - [GOT-OCR2.0](https://github.com/Ucas-HaoranWei/GOT-OCR2.0/)
@@ -149,67 +157,103 @@ spring-ai-ollama-ocr-deepseek/
 
 #### 4.1.1 Maven 依赖
 
+项目的 [pom.xml](../../../spring-ai-ollama-ocr-deepseek/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
+
 ```xml
 <dependencies>
-    <!-- Spring AI Ollama -->
+    <dependency>
+        <groupId>com.github.partmeai</groupId>
+        <artifactId>spring-ai-common</artifactId>
+        <version>${revision}</version>
+    </dependency>
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
+    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-ollama</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
+            </exclusion>
+        </exclusions>
     </dependency>
-    
-    <!-- Spring AI 重试 -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    
-    <!-- API 文档 -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-log4j2</artifactId>
+    </dependency>
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            </exclusion>
+        </exclusions>
     </dependency>
-    
-    <!-- Web 服务器 -->
+    <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>${springdoc.version}</version>
+    </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-devtools</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 #### 4.1.2 应用配置
 
+下面是项目的 [application.properties](../../../spring-ai-ollama-ocr-deepseek/src/main/resources/application.properties)。
+
 ```properties
-# Ollama / vLLM 配置
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=deepseek-ai/DeepSeek-OCR-2
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:deepseek-ai/DeepSeek-OCR-2}
 spring.ai.ollama.chat.options.temperature=0
 spring.ai.ollama.embedding.enabled=false
-
-# Spring AI 重试配置
 spring.ai.retry.max-attempts=3
 spring.ai.retry.backoff.initial-interval=2000
 spring.ai.retry.backoff.multiplier=2
 spring.ai.retry.backoff.max-interval=5000
-
-# Server 配置
+spring.ai.retry.on-client-errors=true
 server.port=8080
 spring.application.name=spring-ai-ollama-ocr-deepseek
-
-# Swagger 配置
 springdoc.swagger-ui.path=/swagger-ui.html
 springdoc.api-docs.path=/api-docs
+logging.config=classpath:conf/log4j2-dev.xml
 ```
 
 #### 4.1.3 配置说明
 
-| 配置项 | 说明 | 推荐值 |
-|--------|------|--------|
-| `spring.ai.ollama.base-url` | Ollama/vLLM 服务地址 | `http://localhost:11434` 或 `http://localhost:8000/v1` |
-| `spring.ai.ollama.chat.options.model` | 模型名称 | `deepseek-ai/DeepSeek-OCR-2` |
-| `spring.ai.ollama.chat.options.temperature` | 温度参数 | `0`（确定性输出） |
-| `spring.ai.retry.max-attempts` | 最大重试次数 | `3` |
+| 配置项                                      | 说明            | 推荐值                       |
+|---------------------------------------------|-----------------|------------------------------|
+| `spring.ai.ollama.base-url`                 | Ollama 服务地址 | `http://localhost:11434`     |
+| `spring.ai.ollama.chat.options.model`       | 模型名称        | `deepseek-ai/DeepSeek-OCR-2` |
+| `spring.ai.ollama.chat.options.temperature` | 温度参数        | `0`（确定性输出）            |
+| `spring.ai.retry.max-attempts`              | 最大重试次数    | `3`                          |
 
 ---
 
@@ -232,7 +276,21 @@ public class OcrRequest {
     @Schema(description = "自定义 Prompt（可选）")
     private String prompt;
 
-    // getter/setter
+    public String getImageBase64() {
+        return imageBase64;
+    }
+
+    public void setImageBase64(String imageBase64) {
+        this.imageBase64 = imageBase64;
+    }
+
+    public String getPrompt() {
+        return prompt;
+    }
+
+    public void setPrompt(String prompt) {
+        this.prompt = prompt;
+    }
 }
 ```
 
@@ -257,6 +315,14 @@ public class OcrResponse {
     @Schema(description = "处理时间（毫秒）")
     private long processingTime;
 
+    public OcrResponse() {
+    }
+
+    public OcrResponse(boolean success, String result) {
+        this.success = success;
+        this.result = result;
+    }
+
     public static OcrResponse success(String result, long processingTime) {
         OcrResponse response = new OcrResponse(true, result);
         response.setProcessingTime(processingTime);
@@ -267,6 +333,38 @@ public class OcrResponse {
         OcrResponse response = new OcrResponse(false, null);
         response.setError(error);
         return response;
+    }
+
+    public boolean isSuccess() {
+        return success;
+    }
+
+    public void setSuccess(boolean success) {
+        this.success = success;
+    }
+
+    public String getResult() {
+        return result;
+    }
+
+    public void setResult(String result) {
+        this.result = result;
+    }
+
+    public String getError() {
+        return error;
+    }
+
+    public void setError(String error) {
+        this.error = error;
+    }
+
+    public long getProcessingTime() {
+        return processingTime;
+    }
+
+    public void setProcessingTime(long processingTime) {
+        this.processingTime = processingTime;
     }
 }
 ```
@@ -280,12 +378,13 @@ package io.github.partmeai.ollama.service;
 
 import io.github.partmeai.ollama.response.OcrResponse;
 import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.chat.messages.Media;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
+import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MimeTypeUtils;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 
@@ -294,7 +393,7 @@ public class DeepSeekOcrService {
 
     private final OllamaChatModel chatModel;
 
-    // DeepSeek-OCR 2 Prompt 模板
+    private static final String PROMPT_DOCUMENT = "<image>\n<|grounding|>Convert the document to markdown.";
     private static final String PROMPT_MARKDOWN = "<image>\n<|grounding|>Convert the document to markdown.";
     private static final String PROMPT_FREE_OCR = "<image>\nFree OCR.";
     private static final String PROMPT_TABLE = "<image>\n<|grounding|>Extract the table content.";
@@ -303,6 +402,10 @@ public class DeepSeekOcrService {
     @Autowired
     public DeepSeekOcrService(OllamaChatModel chatModel) {
         this.chatModel = chatModel;
+    }
+
+    public OcrResponse parseDocument(String imageBase64) {
+        return processImage(imageBase64, PROMPT_DOCUMENT);
     }
 
     public OcrResponse convertToMarkdown(String imageBase64) {
@@ -323,22 +426,26 @@ public class DeepSeekOcrService {
 
     public OcrResponse processImage(String imageBase64, String prompt) {
         long startTime = System.currentTimeMillis();
-        
+
+        Media imageMedia;
         try {
-            // 构建图片媒体对象
-            Media imageMedia = new Media(MimeTypeUtils.IMAGE_JPEG, imageBase64);
-            
-            // 构建用户消息
-            UserMessage userMessage = new UserMessage(prompt, List.of(imageMedia));
+            imageMedia = ImageInput.decode(imageBase64);
+        } catch (IllegalArgumentException ex) {
+            return OcrResponse.error("请输入有效的 JPEG 或 PNG 图片");
+        }
+        try {
+            UserMessage userMessage = UserMessage.builder().text(prompt).media(imageMedia).build();
             Prompt chatPrompt = new Prompt(List.of(userMessage));
-            
-            // 调用模型
+
             String result = chatModel.call(chatPrompt).getResult().getOutput().getText();
-            
+
+            if (!StringUtils.hasText(result)) {
+                return OcrResponse.error("模型没有返回识别内容");
+            }
             long processingTime = System.currentTimeMillis() - startTime;
             return OcrResponse.success(result, processingTime);
-        } catch (Exception e) {
-            return OcrResponse.error("OCR 处理失败: " + e.getMessage());
+        } catch (Exception ex) {
+            return OcrResponse.error("OCR 调用失败，请检查服务和模型配置");
         }
     }
 
@@ -361,8 +468,13 @@ import io.github.partmeai.ollama.service.DeepSeekOcrService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Flux;
 
 @RestController
 @RequestMapping("/v1/ocr")
@@ -374,6 +486,13 @@ public class OcrController {
     @Autowired
     public OcrController(DeepSeekOcrService ocrService) {
         this.ocrService = ocrService;
+    }
+
+    @PostMapping("/document")
+    @Operation(summary = "文档解析", description = "解析复杂文档并转换为 Markdown")
+    public ResponseEntity<OcrResponse> parseDocument(@RequestBody OcrRequest request) {
+        OcrResponse response = ocrService.parseDocument(request.getImageBase64());
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/markdown")
@@ -407,12 +526,8 @@ public class OcrController {
     @PostMapping("/custom")
     @Operation(summary = "自定义 Prompt", description = "使用自定义 Prompt 进行 OCR")
     public ResponseEntity<OcrResponse> customOcr(@RequestBody OcrRequest request) {
-        String prompt = request.getPrompt() != null 
-            ? request.getPrompt() 
-            : "<image>\n<|grounding|>Convert the document to markdown.";
-        OcrResponse response = ocrService.processImageWithCustomPrompt(
-            request.getImageBase64(), prompt
-        );
+        String prompt = request.getPrompt() != null ? request.getPrompt() : "<image>\n<|grounding|>Convert the document to markdown.";
+        OcrResponse response = ocrService.processImageWithCustomPrompt(request.getImageBase64(), prompt);
         return ResponseEntity.ok(response);
     }
 }
@@ -421,6 +536,10 @@ public class OcrController {
 ---
 
 ### 4.3 部署方式
+
+项目的 `OllamaChatModel` 访问 Ollama 原生接口。模型名 `deepseek-ai/DeepSeek-OCR-2` 是配置默认值，请用 `ollama list`
+核对本机支持图片输入的模型标签，名称不同时设置 `OLLAMA_CHAT_MODEL`。以下其他推理服务可以单独实验，不能直接把 OpenAI 兼容的
+`/v1` 地址填到 `spring.ai.ollama.base-url`。
 
 #### 4.3.1 Ollama 部署
 
@@ -433,11 +552,12 @@ curl -fsSL https://ollama.com/install.sh | sh
 
 ##### 配置模型
 
-由于 DeepSeek-OCR-2 可能未在 Ollama 官方仓库发布，可通过以下方式：
+如果已经准备好当前 Ollama 版本支持的多模态模型文件和相应的 Modelfile，可以给它取一个本地名字。仅有模型仓库名时，先确认
+Ollama 能否加载对应格式。
 
 ```bash
-# 创建 Modelfile
-echo 'FROM deepseek-ai/DeepSeek-OCR-2' > Modelfile
+# 检查 Modelfile 中的 FROM 是否指向可用模型
+test -f Modelfile
 
 # 创建模型
 ollama create deepseek-ocr-2 -f Modelfile
@@ -461,7 +581,7 @@ spring.ai.ollama.chat.options.model=deepseek-ocr-2
 ##### 安装 vLLM
 
 ```bash
-pip install vllm>=0.6.0
+pip install "vllm>=0.6.0"
 ```
 
 ##### 启动服务
@@ -476,9 +596,10 @@ vllm serve deepseek-ai/DeepSeek-OCR-2 \
 
 ##### 配置 Spring AI
 
-```properties
-spring.ai.ollama.base-url=http://localhost:8000/v1
-spring.ai.ollama.chat.options.model=deepseek-ai/DeepSeek-OCR-2
+这里先单独检查 vLLM 的模型列表。要在 Spring AI 中调用它，需要另配 OpenAI 兼容客户端并调整服务层注入的模型。
+
+```bash
+curl http://localhost:8000/v1/models
 ```
 
 ---
@@ -487,15 +608,19 @@ spring.ai.ollama.chat.options.model=deepseek-ai/DeepSeek-OCR-2
 
 ### 5.1 API 接口说明
 
+[ImageInput](../../../spring-ai-common/src/main/java/io/github/partmeai/examples/media/ImageInput.java)
+会根据图片内容判断格式。每次传一张 JPEG 或 PNG，解码后不超过 8 MiB，宽乘高不超过 1600 万像素。PDF 需要先转成图片。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/v1/ocr/markdown` | 文档转 Markdown |
-| POST | `/v1/ocr/free` | 纯文本 OCR |
-| POST | `/v1/ocr/table` | 表格提取 |
-| POST | `/v1/ocr/formula` | 公式提取 |
-| POST | `/v1/ocr/custom` | 自定义 Prompt |
+| 方法 | 路径               | 说明                                      |
+|------|--------------------|-------------------------------------------|
+| POST | `/v1/ocr/document` | 解析文档，与 `/markdown` 使用相同的提示词 |
+| POST | `/v1/ocr/markdown` | 文档转 Markdown                           |
+| POST | `/v1/ocr/free`     | 纯文本 OCR                                |
+| POST | `/v1/ocr/table`    | 表格提取                                  |
+| POST | `/v1/ocr/formula`  | 公式提取                                  |
+| POST | `/v1/ocr/custom`   | 自定义 Prompt                             |
 
 #### 5.1.2 请求格式
 
@@ -525,19 +650,20 @@ spring.ai.ollama.chat.options.model=deepseek-ai/DeepSeek-OCR-2
 
 ```bash
 # 文档转 Markdown
-curl -X POST http://localhost:8080/v1/ocr/markdown \
-  -H "Content-Type: application/json" \
-  -d '{"imageBase64": "'$(base64 -w 0 document.png)'"}'
+{ printf '%s' '{"imageBase64":"'; base64 < document.png | tr -d '\r\n'; printf '%s' '"}'; } | \
+  curl -sS http://localhost:8080/v1/ocr/markdown \
+    -H "Content-Type: application/json" --data-binary @-
 
 # 表格提取
-curl -X POST http://localhost:8080/v1/ocr/table \
-  -H "Content-Type: application/json" \
-  -d '{"imageBase64": "'$(base64 -w 0 table.png)'"}'
+{ printf '%s' '{"imageBase64":"'; base64 < table.png | tr -d '\r\n'; printf '%s' '"}'; } | \
+  curl -sS http://localhost:8080/v1/ocr/table \
+    -H "Content-Type: application/json" --data-binary @-
 ```
 
 #### 5.2.2 Java 客户端
 
 ```java
+import io.github.partmeai.ollama.response.OcrResponse;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -606,18 +732,23 @@ print(markdown)
 #### 6.1.1 编译
 
 ```bash
-cd spring-ai-examples/spring-ai-ollama-ocr-deepseek
-mvn clean package -DskipTests
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-ocr-deepseek -am package
 ```
 
 #### 6.1.2 运行
 
 ```bash
-java -jar target/spring-ai-ollama-ocr-deepseek-1.0.0-SNAPSHOT.jar
+java -jar spring-ai-ollama-ocr-deepseek/target/spring-ai-ollama-ocr-deepseek-1.0.0-SNAPSHOT.jar
 
 # 或使用 Maven
-mvn spring-boot:run
+mvn -pl spring-ai-common -am install -DskipTests
+mvn -pl spring-ai-ollama-ocr-deepseek spring-boot:run
 ```
+
+项目的 [DeepSeekOcrServiceTest](../../../spring-ai-ollama-ocr-deepseek/src/test/java/io/github/partmeai/ollama/service/DeepSeekOcrServiceTest.java)
+用模拟模型检查了 PNG、提示词、非法输入和空结果。可以故意把 `imageBase64` 传成 `!`，检查响应里的 `success` 是否为 `false`
+。HTTP 200 只表示控制器返回了结果，失败原因要看 `error`。
 
 #### 6.1.3 访问 API 文档
 
@@ -633,43 +764,43 @@ mvn spring-boot:run
 
 DeepSeek-OCR 2 在主要文档理解基准测试中表现优异，特别是在以下方面：
 
-| 任务 | 性能表现 |
-|------|----------|
+| 任务         | 性能表现                               |
+|--------------|----------------------------------------|
 | **文档解析** | 高质量 Markdown 输出，保持原始文档结构 |
-| **表格识别** | 准确提取表格内容，支持复杂表格结构 |
-| **公式识别** | 高精度数学公式提取和渲染 |
-| **双语文档** | 中英文混合文档处理能力强 |
-| **复杂布局** | 支持多栏、图表、代码块等复杂布局 |
+| **表格识别** | 准确提取表格内容，支持复杂表格结构     |
+| **公式识别** | 高精度数学公式提取和渲染               |
+| **双语文档** | 中英文混合文档处理能力强               |
+| **复杂布局** | 支持多栏、图表、代码块等复杂布局       |
 
 #### 6.2.2 动态分辨率优势
 
 DeepSeek-OCR 2 采用创新的动态分辨率支持：
 
-| 分辨率配置 | 视觉令牌 | 优势 |
-|------------|----------|------|
-| `(0-6)×768×768 + 1×1024×1024` | `(0-6)×144 + 256` | 灵活适配不同文档尺寸 |
-| 多尺度处理 | 自适应视觉令牌分配 | 优化计算效率 |
-| 高分辨率支持 | 256 视觉令牌 | 保留细节信息 |
+| 分辨率配置                    | 视觉令牌           | 优势                 |
+|-------------------------------|--------------------|----------------------|
+| `(0-6)×768×768 + 1×1024×1024` | `(0-6)×144 + 256`  | 灵活适配不同文档尺寸 |
+| 多尺度处理                    | 自适应视觉令牌分配 | 优化计算效率         |
+| 高分辨率支持                  | 256 视觉令牌       | 保留细节信息         |
 
 #### 6.2.3 推理效率
 
-| 指标 | 性能 |
-|------|------|
-| **视觉编码效率** | 高效的视觉因果流架构 |
-| **内存使用** | 优化的视觉令牌管理 |
-| **并发处理** | 支持批量文档处理 |
+| 指标                     | 性能                      |
+|--------------------------|---------------------------|
+| **视觉编码效率**         | 高效的视觉因果流架构      |
+| **内存使用**             | 优化的视觉令牌管理        |
+| **并发处理**             | 支持批量文档处理          |
 | **与 DeepSeek-OCR 相当** | 在 PDF 处理上保持同等速度 |
 
 #### 6.2.4 实际场景表现
 
 DeepSeek-OCR 2 在实际业务场景中表现稳健：
 
-| 场景 | 优势 |
-|------|------|
-| **技术文档** | 准确识别代码片段和技术图表 |
-| **学术论文** | 保持公式和参考文献格式 |
-| **商业报告** | 提取表格数据和关键指标 |
-| **多语言文档** | 支持中英文混合内容 |
+| 场景           | 优势                       |
+|----------------|----------------------------|
+| **技术文档**   | 准确识别代码片段和技术图表 |
+| **学术论文**   | 保持公式和参考文献格式     |
+| **商业报告**   | 提取表格数据和关键指标     |
+| **多语言文档** | 支持中英文混合内容         |
 
 ---
 
@@ -699,7 +830,7 @@ String prompt = "<image>\n<|grounding|>Convert the document to markdown.";
 调整 JVM 参数：
 
 ```bash
-java -Xmx4g -jar target/spring-ai-ollama-ocr-deepseek-1.0.0-SNAPSHOT.jar
+java -Xmx4g -jar spring-ai-ollama-ocr-deepseek/target/spring-ai-ollama-ocr-deepseek-1.0.0-SNAPSHOT.jar
 ```
 
 ---

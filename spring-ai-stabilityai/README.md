@@ -8,7 +8,6 @@
 - [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
 - [ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
 
-
 ### 依赖要点
 
 - 主要 Starter：`spring-ai-starter-model-stability-ai（以模块 pom 为准）`
@@ -22,7 +21,6 @@
 mvn -pl spring-ai-stabilityai -am package
 java -jar spring-ai-stabilityai/target/spring-ai-stabilityai-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
 
 ### 故障排除
 

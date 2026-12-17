@@ -1,6 +1,7 @@
 # spring-ai-sql
 
-`POST /sql` 传 `{"question":"How many books are there?"}`。配置 `ZHIPUAI_API_KEY`、`ZHIPUAI_BASE_URL`、`ZHIPUAI_MODEL`。本地 H2 含 9 本书。可运行 `python3 -B scripts/verify-ollama.py sql` 用本地兼容端点验收。
+`POST /sql` 传 `{"question":"How many books are there?"}`。配置 `ZHIPUAI_API_KEY`、`ZHIPUAI_BASE_URL`、`ZHIPUAI_MODEL`。本地
+H2 含 9 本书。可运行 `python3 -B scripts/verify-ollama.py sql` 用本地兼容端点验收。
 
 在仓库根目录执行。运行前先查阅[模型、服务配置与验收指南](../docs/upgrade-acceptance.md)。
 

@@ -3,10 +3,8 @@ package io.github.partmeai.ollama;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
@@ -14,17 +12,17 @@ import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
 import java.io.IOException;
-import java.time.Duration;
-import java.util.stream.Collectors;
-import org.springframework.util.StringUtils;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 演示将提示模板用于本地模型生成。
@@ -73,7 +71,7 @@ public class Ollama_Evaluation_Assistant_Test {
 
         // 1、系统提示词
         Resource systemResource = new ClassPathResource("prompts/evaluation/words_of_wish_by_teacher_prompt.st");
-        String systemPrompt =  systemResource.getContentAsString(StandardCharsets.UTF_8);
+        String systemPrompt = systemResource.getContentAsString(StandardCharsets.UTF_8);
 
         SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("{prompt}");
         Message systemMessage = systemPromptTemplate.createMessage(Map.of("prompt", systemPrompt));
@@ -132,7 +130,7 @@ public class Ollama_Evaluation_Assistant_Test {
                 "  }\n" +
                 "}";
 
-        List<Message> messages  = List.of(systemMessage, new UserMessage(input_text),
+        List<Message> messages = List.of(systemMessage, new UserMessage(input_text),
                 new UserMessage("请以老师的视角，帮我写一个给小明的教师寄语，150字以内！"));
 
         // 3. 提示词对象
@@ -160,7 +158,7 @@ public class Ollama_Evaluation_Assistant_Test {
 
         // 1、系统提示词
         Resource systemResource = new ClassPathResource("prompts/evaluation/words_of_wish_by_family_prompt.st");
-        String systemPrompt =  systemResource.getContentAsString(StandardCharsets.UTF_8);
+        String systemPrompt = systemResource.getContentAsString(StandardCharsets.UTF_8);
 
         SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("{prompt}");
         Message systemMessage = systemPromptTemplate.createMessage(Map.of("prompt", systemPrompt));
@@ -219,7 +217,7 @@ public class Ollama_Evaluation_Assistant_Test {
                 "  }\n" +
                 "}";
 
-        List<Message> messages  = List.of(systemMessage, new UserMessage(input_text),
+        List<Message> messages = List.of(systemMessage, new UserMessage(input_text),
                 new UserMessage("请以爸爸的视角，请帮我写一个小明的家长寄语，150字以内！"));
 
         // 3. 提示词对象

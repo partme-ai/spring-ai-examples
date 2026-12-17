@@ -1,11 +1,11 @@
 package io.github.partmeai.ollama;
 
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.context.annotation.Bean;
 import io.github.partmeai.examples.rag.RagConfiguration;
-import org.springframework.context.annotation.Import;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 
 /**
  * 启动使用 cassandra 向量存储的检索增强问答示例。

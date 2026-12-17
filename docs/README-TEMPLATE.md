@@ -6,4 +6,5 @@
 2. 标明必填环境变量、默认端口、模型能力和服务前置条件。区分本地 Ollama、云厂商原生 SDK、OpenAI 兼容网关。避免写入密钥、私有服务地址。
 3. 从根目录给出 `mvn -pl <模块> -am package` 和 `java -jar <模块>/target/<模块>-1.0.0-SNAPSHOT.jar`。应用若依赖另一个示例，列出启动顺序。
 4. 提供实际请求、成功返回字段、异常处理和清理步骤。数据写入示例只面向隔离测试环境。
-5. 说明自动化测试覆盖范围与真实验收条件。引用[运行与验证指南](upgrade-acceptance.md)，RAG 模块引用[公共接口](2-Spring%20AI%20入门实践/RAG-SHARED.md)。
+5. 说明自动化测试覆盖范围与真实验收条件。引用[运行与验证指南](upgrade-acceptance.md)，RAG
+   模块引用[公共接口](2-Spring%20AI%20入门实践/RAG-SHARED.md)。

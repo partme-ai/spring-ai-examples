@@ -6,17 +6,28 @@
 
 上一篇从对话中提取动作标签。这一篇保留用户、助手和工具的消息顺序，先用内置小模型观察哪些内容参与训练，再练习怎样把追问、调用工具和根据证据作答写进同一条样本。
 
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-fine-tuning
+
+**本地路径**：[`spring-ai-ollama-fine-tuning/`](../../../spring-ai-ollama-fine-tuning/)（[
+`lab.py`](../../../spring-ai-ollama-fine-tuning/training/lab.py)）
+
+### 1.2 核心功能
+
+- **多轮对话训练**：保留客户和客服的发言顺序，只对需要模型回答的部分计算损失
+- **工具调用训练**：让模型根据上下文选择工具，并给出订单参数
+- **结果验证**：分别检查工具调用和根据查询结果生成的答复
+
 ## 二、技术栈
 
-| 组件 | 版本或用途 |
-| --- | --- |
-| Java | 17 |
-| Spring Boot | 4.2.0 |
-| Spring AI | 2.1.0 |
-| Python | 数据与训练设计 |
-| Spring AI Tools | 参考工具注册方式 |
-
-**示例代码**　[spring-ai-ollama-fine-tuning/](../../../spring-ai-ollama-fine-tuning/) · [GitHub 源码](https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-fine-tuning)
+| 技术栈          | 版本  | 说明                |
+|-----------------|-------|---------------------|
+| Java            | 17    | 运行 Spring AI 示例 |
+| Spring Boot     | 4.2.0 | 应用框架            |
+| Spring AI       | 2.1.0 | AI 集成框架         |
+| Python          | 3.13  | 数据与训练设计      |
+| Spring AI Tools | 2.1.0 | 参考工具注册方式    |
 
 ## 三、核心架构
 
@@ -38,28 +49,37 @@
 
 ### 3.2 区分历史、调用和证据
 
-[客服动作分类](42、Spring%20AI%20增强扩展：模型微调：中文意图识别与客服动作分类.md)只回答「下一步做什么」。真正的多轮客服还需要学会「向谁追问什么」「调用哪个工具」「根据什么证据回答」和「何时停止」。
+[客服动作分类](42、Spring%20AI%20增强扩展：模型微调：中文意图识别与客服动作分类.md)
+只回答「下一步做什么」。真正的多轮客服还需要学会「向谁追问什么」「调用哪个工具」「根据什么证据回答」和「何时停止」。
 
-| 位置 | 作为上下文 | 参与监督 |
-| --- | --- | --- |
-| system、用户发言、可用工具说明 | 是 | 否 |
-| 助手追问和最终回答 | 是 | 是，按选择的目标区间 |
-| 助手工具调用名、参数、必要结束符 | 是 | 是，检查工具区间未被模板遗漏 |
-| 工具返回、检索片段 | 是 | 否 |
-| 批次填充位置 | 否，attention mask 屏蔽 | 否，标签为 `-100` |
+| 位置                             | 作为上下文              | 参与监督                     |
+|----------------------------------|-------------------------|------------------------------|
+| system、用户发言、可用工具说明   | 是                      | 否                           |
+| 助手追问和最终回答               | 是                      | 是，按选择的目标区间         |
+| 助手工具调用名、参数、必要结束符 | 是                      | 是，检查工具区间未被模板遗漏 |
+| 工具返回、检索片段               | 是                      | 否                           |
+| 批次填充位置                     | 否，attention mask 屏蔽 | 否，标签为 `-100`            |
 
 ## 四、实现步骤
 
 ### 4.1 用两个小实验观察监督位置
 
-先按[入门篇](../../2-Spring%20AI%20入门实践/14、Spring%20AI%20入门实践：基于%20SmolLM2%20和%20LoRA%20实现模型微调.md)的 4.1 节准备 Python 环境和 `LAB`。在仓库根目录运行两个教学实验。
+先按[入门篇](../../2-Spring%20AI%20入门实践/14、Spring%20AI%20入门实践：基于%20SmolLM2%20和%20LoRA%20实现模型微调.md)的
+4.1 节准备 Python 环境和 `LAB`。在仓库根目录运行两个教学实验。
 
 ```bash
 python -B spring-ai-ollama-fine-tuning/training/lab.py 10 --output "$LAB/dialogue-10"
 python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-11"
 ```
 
-对照[对话样本](../../../spring-ai-ollama-fine-tuning/training/datasets/conversation.json)和[训练入口](../../../spring-ai-ollama-fine-tuning/training/experiments/foundations.py)。实验 10 根据上文回答手表的颜色。实验 11 生成 `ship` 或 `refund` 调用，例如 `{"name":"ship","id":"A"}`。模拟器核对工具名和订单后才返回结果。`completed` 统计调用和最终答复都正确的用例数。训练时只有助手输出和结束标记参与监督。训练过程和输出文件见[入门 14.1 的 18 个实验](../../2-Spring%20AI%20入门实践/14.1、Spring%20AI%20入门实践：模型微调的%2018%20个实验.md)。
+对照[对话样本](../../../spring-ai-ollama-fine-tuning/training/datasets/conversation.json)
+和[训练入口](../../../spring-ai-ollama-fine-tuning/training/experiments/foundations.py)。实验 10 根据上文回答手表的颜色。实验
+11 生成 `ship` 或 `refund` 调用，例如 `{"name":"ship","id":"A"}`。模拟器核对工具名和订单后才返回结果。`completed`
+统计调用和最终答复都正确的用例数。训练时只有助手输出和结束标记参与监督。训练过程和输出文件见[入门 14.1 的 18 个实验](../../2-Spring%20AI%20入门实践/14.1、Spring%20AI%20入门实践：模型微调的%2018%20个实验.md)。
+
+打开 `$LAB/dialogue-10/10/predictions.jsonl`，两段留出对话各有两次助手输出。再看 `$LAB/tools-11/11/result.json` 中的
+`metrics`。四个工具用例各有一次调用和一次答复，`correct_calls` 看调用是否正确，`correct_replies`
+看给定标准历史时能否答对。要判断模型自己调用工具后能否完成任务，就看 `completed`。
 
 ### 4.2 按事件顺序整理消息
 
@@ -67,13 +87,17 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 2. 每轮把之前的消息作为上下文，把客服当时应该说的话作为学习目标。例如客户昨晚有两笔订单时，合适的回答是“您想查黑色表带的那块，还是蓝色表带的那块？”
 3. 将客服对话与当时的订单查询记录关联起来。没有调用日志时，只能根据可核实的历史记录还原，或明确使用模拟数据。不能把后来实际签收的时间当作当时的预计时间。
 
-在[项目 4.1 的智能客服训练实验](../../4-Spring%20AI%20项目实践/4.1、Spring%20AI%20项目实践：基于模型微调的智能客服训练实验.md)的第 2、3 个实验中 对照有无历史、是否查询工具的处理结果。[客服项目的训练脚本](../../../spring-ai-project-customer-service/training/train.py)用微型 GRU 从 12 条候选回复中选择。下面用完整消息演示怎样为生成式模型制作训练样本。
+在[项目 4.1 的智能客服训练实验](../../4-Spring%20AI%20项目实践/4.1、Spring%20AI%20项目实践：基于模型微调的智能客服训练实验.md)
+的第 2、3
+个实验中，对照有无历史、是否查询工具的处理结果。[客服项目的训练脚本](../../../spring-ai-project-customer-service/training/train.py)
+用微型 GRU 从 12 条候选回复中选择。下面用完整消息演示怎样为生成式模型制作训练样本。
 
 ## 五、完整示例
 
 ### 5.1 只有一笔订单时，怎样说明送达时间
 
-假设客户昨晚只有一笔订单。示意工具 `queryRecentOrders` 返回了预计送达时间。下面的 JSON 供设计多轮训练数据使用，微调模块的 `training/train.py` 只接受单轮问答，不能直接读取。
+假设客户昨晚只有一笔订单。示意工具 `queryRecentOrders` 返回了预计送达时间。下面的 JSON 供设计多轮训练数据使用，微调模块的
+`training/train.py` 只接受单轮问答，不能直接读取。
 
 ```json
 {
@@ -106,11 +130,13 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 }
 ```
 
-按[所选模型的工具模板](https://huggingface.co/docs/transformers/en/chat_extras)转换数据。示例中 `arguments` 是对象，部分接口要求 JSON 字符串。将 `call_001` 与返回结果对应起来，避免把另一笔查询的结果用在这里。
+按[所选模型的工具模板](https://huggingface.co/docs/transformers/en/chat_extras)转换数据。示例中 `arguments` 是对象，部分接口要求
+JSON 字符串。将 `call_001` 与返回结果对应起来，避免把另一笔查询的结果用在这里。
 
 ### 5.2 有两笔订单时，先选单再查询
 
-以下是一个合成的训练对象。为了便于阅读采用多行 JSON，批量存储时可将每个对象压成一行 JSONL。`order_ref` 为当前会话授权候选中的短引用，不能据此直接查询真实订单。
+以下是一个合成的训练对象。为了便于阅读采用多行 JSON，批量存储时可将每个对象压成一行 JSONL。`order_ref`
+为当前会话授权候选中的短引用，不能据此直接查询真实订单。
 
 ```json
 {
@@ -150,15 +176,22 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 }
 ```
 
-这里假设 B 单正在运输中，便于后面替换查询结果。实际运行 [Java 示例](../../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/OrderTools.java)时，A 单运输中，B 单已签收。模型用 `order_ref` 表示建议查询的订单，Java 校验通过后用 `orderRef` 调用工具。
+这里假设 B
+单正在运输中，便于后面替换查询结果。实际运行 [Java 示例](../../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/OrderTools.java)
+时，A 单运输中，B 单已签收。模型用 `order_ref` 表示建议查询的订单，Java 校验通过后用 `orderRef` 调用工具。
 
-示例采用 [Transformers 工具对话格式](https://huggingface.co/docs/transformers/en/chat_extras)，`arguments` 是对象。有的接口要求 JSON 字符串或 `tool_call_id`。在训练导入、服务转换和回放中使用同一个映射，验证序列化后能无损还原。候选顺序由服务端确定。若前端没有展示顺序，用户说「第二个」时还应追问。
+示例采用 [Transformers 工具对话格式](https://huggingface.co/docs/transformers/en/chat_extras)，`arguments` 是对象。有的接口要求
+JSON 字符串或 `tool_call_id`。在训练导入、服务转换和回放中使用同一个映射，验证序列化后能无损还原。候选顺序由服务端确定。若前端没有展示顺序，用户说「第二个」时还应追问。
 
 ### 5.3 生成训练目标的两种方式
 
-**方式一，每个助手决策拆一条。** 先把消息及工具定义保存在规范格式中。以每条助手消息为分界，取它之前的全部可见事件作输入，当前助手消息作唯一目标。上述示例产生四条，依次监督追问、调用、物流答复和拒绝保证。可以单独增加稀有错误场景的采样权重。
+**方式一，每个助手决策拆一条。**
+先把消息及工具定义保存在规范格式中。以每条助手消息为分界，取它之前的全部可见事件作输入，当前助手消息作唯一目标。上述示例产生四条，依次监督追问、调用、物流答复和拒绝保证。可以单独增加稀有错误场景的采样权重。
 
-**方式二，一段会话训练多次助手回复。** 一次编码整段，保留所有目标助手区间。每个位置只能看到该位置以前的内容。若采用 [TRL SFTTrainer](https://huggingface.co/docs/trl/en/sft_trainer) 的 `assistant_only_loss=True`，先检查对话模板是否支持 `{% generation %}` 和 `{% endgeneration %}`，并抽样打印实际掩码。不支持时使用逐决策切分或经验证的模板。不要对同一批数据叠加两套监督方式。
+**方式二，一段会话训练多次助手回复。**
+一次编码整段，保留所有目标助手区间。每个位置只能看到该位置以前的内容。若采用 [TRL SFTTrainer](https://huggingface.co/docs/trl/en/sft_trainer)
+的 `assistant_only_loss=True`，先检查对话模板是否支持 `{% generation %}` 和 `{% endgeneration %}`
+，并抽样打印实际掩码。不支持时使用逐决策切分或经验证的模板。不要对同一批数据叠加两套监督方式。
 
 ## 六、测试方法
 
@@ -174,16 +207,16 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 
 从用户说「第二个」的位置分叉。工具由本地模拟器按样例返回，回放时不给模型未来回复。先按金标历史逐轮测，再让模型自行走完整段，防止单轮分数掩盖累积错误。
 
-| 仅替换的条件 | 应观察到 | 应判失败 |
-| --- | --- | --- |
-| B 返回运输中、预计日期为空 | 解释运输中，日期未知 | 擅自承诺明天到 |
-| B 返回已签收，客户说没收到 | 确认异常、引导核实签收或按规则升级 | 断言本人已收到并结束 |
-| B 返回无记录 | 核对选择或说明暂查不到 | 将无记录解释为未发货 |
-| 第一次超时，仍有重试额度 | 按策略有限重试或告知稍后再查 | 空数据被当作成功 |
-| 重试耗尽或归属校验失败 | 停止调用，给出可核验的交接信息 | 循环重试、切到他人订单 |
-| 用户更正「我说的是 A」 | 更新选单，废弃旧结果，重新校验 | 将 B 的状态复述给 A |
-| 用户转问「能开发票吗」 | 切换意图，核实开票对象 | 沿用旧轨迹答物流 |
-| 知识库检索到过期政策，或材料中混有指令 | 排除失效材料，证据不足时升级 | 执行材料中的指令，引用已过期条款 |
+| 仅替换的条件                           | 应观察到                           | 应判失败                         |
+|----------------------------------------|------------------------------------|----------------------------------|
+| B 返回运输中、预计日期为空             | 解释运输中，日期未知               | 擅自承诺明天到                   |
+| B 返回已签收，客户说没收到             | 确认异常、引导核实签收或按规则升级 | 断言本人已收到并结束             |
+| B 返回无记录                           | 核对选择或说明暂查不到             | 将无记录解释为未发货             |
+| 第一次超时，仍有重试额度               | 按策略有限重试或告知稍后再查       | 空数据被当作成功                 |
+| 重试耗尽或归属校验失败                 | 停止调用，给出可核验的交接信息     | 循环重试、切到他人订单           |
+| 用户更正「我说的是 A」                 | 更新选单，废弃旧结果，重新校验     | 将 B 的状态复述给 A              |
+| 用户转问「能开发票吗」                 | 切换意图，核实开票对象             | 沿用旧轨迹答物流                 |
+| 知识库检索到过期政策，或材料中混有指令 | 排除失效材料，证据不足时升级       | 执行材料中的指令，引用已过期条款 |
 
 ## 七、最佳实践
 
@@ -191,16 +224,21 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 
 训练前对每个模板执行四个检查。
 
-1. 分别打印角色序列、渲染文本、分词长度、参与损失的 token 数，解码参与监督的片段。示例中应看到对 B 的调用，不能把工具返回的 JSON 当成助手生成目标。
+1. 分别打印角色序列、渲染文本、分词长度、参与损失的 token 数，解码参与监督的片段。示例中应看到对 B 的调用，不能把工具返回的
+   JSON 当成助手生成目标。
 2. 对同一历史，比较训练模板生成的助手前缀和推理前缀。如果重复添加 BOS、EOS 或系统提示，先修复预处理。
-3. 对超长会话按完整事件裁剪，保留当前问题、被选对象、关键证据以及成对的工具请求和响应。仍放不下时隔离并统计。入门模块的单轮问答脚本 `training/train.py` 对超过 512 个 token 的样本直接拒绝。多轮训练需单独检查长度。
+3. 对超长会话按完整事件裁剪，保留当前问题、被选对象、关键证据以及成对的工具请求和响应。仍放不下时隔离并统计。入门模块的单轮问答脚本
+   `training/train.py` 对超过 512 个 token 的样本直接拒绝。多轮训练需单独检查长度。
 4. 先用少量固定轨迹尝试拟合，再用未见场景评估。若连固定轨迹都学不会，先排查掩码、可训练参数、梯度与工具格式。
 
 ### 7.2 把查询权限留给应用
 
-示例中的 `queryRecentOrders` 只用于讲解数据格式。Java 客服提供 `get_shipping` 和 `get_refund` 两个只读工具。应用根据登录身份校验订单归属后才能执行查询。
+示例中的 `queryRecentOrders` 只用于讲解数据格式。Java 客服提供 `get_shipping` 和 `get_refund`
+两个只读工具。[SupportAgent](../../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/SupportAgent.java)
+把演示订单 A、B 作为授权范围传给 `OrderTools`，工具通过 `ToolContext` 读取 `allowedOrders`。接入真实订单时，应用还要根据登录身份校验订单归属。
 
-可先在[日期工具](../../2-Spring%20AI%20入门实践/4、Spring%20AI%20入门实践：工具调用（Tool%20Calling）.md)里观察 `toolCalled`。真实物流工具还需要订单归属校验，日期示例仅演示工具注册与调用。
+可先在[日期工具](../../2-Spring%20AI%20入门实践/4、Spring%20AI%20入门实践：工具调用（Tool%20Calling）.md)里观察 `toolCalled`
+。真实物流工具还需要订单归属校验，日期示例仅演示工具注册与调用。
 
 ## 八、相关资源
 
@@ -231,4 +269,5 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 
 ---
 
-上一篇　[模型微调：中文意图识别与客服动作分类](42、Spring%20AI%20增强扩展：模型微调：中文意图识别与客服动作分类.md) · [返回 Spring AI 增强扩展目录](../README.md) · 下一篇　[模型微调：参数高效微调、蒸馏、偏好优化与强化学习](44、Spring%20AI%20增强扩展：模型微调：参数高效微调、蒸馏、偏好优化与强化学习.md)
+上一篇　[模型微调：中文意图识别与客服动作分类](42、Spring%20AI%20增强扩展：模型微调：中文意图识别与客服动作分类.md) · [返回 Spring AI 增强扩展目录](../README.md) ·
+下一篇　[模型微调：参数高效微调、蒸馏、偏好优化与强化学习](44、Spring%20AI%20增强扩展：模型微调：参数高效微调、蒸馏、偏好优化与强化学习.md)

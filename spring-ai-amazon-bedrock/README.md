@@ -1,13 +1,13 @@
 ## spring-ai-amazon-bedrock
 
-> 演示 **Spring AI** 与 **Amazon Bedrock** 的 Chat 等能力集成。依赖版本由父 POM 管理（Spring Boot 4.2.0 / Spring AI 2.1.0）。
+> 演示 **Spring AI** 与 **Amazon Bedrock** 的 Chat 等能力集成。依赖版本由父 POM 管理（Spring Boot 4.2.0 / Spring AI
+> 2.1.0）。
 
 ## 官方文档对应
 
 - [Spring AI Reference — Introduction](https://docs.spring.io/spring-ai/reference/index.html)
 - [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)
 - [ChatClient API](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
-
 
 ### 依赖要点
 
@@ -22,7 +22,6 @@
 mvn -pl spring-ai-amazon-bedrock -am package
 java -jar spring-ai-amazon-bedrock/target/spring-ai-amazon-bedrock-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
-
 
 ### 故障排除
 

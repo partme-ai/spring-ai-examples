@@ -2,9 +2,30 @@
 
 ## 一、项目概述
 
-图像识别（Vision）是多模态大语言模型的重要功能，允许模型理解和分析图像内容。通过 Ollama，我们可以在本地运行支持视觉的模型，并使用 Spring AI 构建图像识别应用。
+图像识别（Vision）是多模态大语言模型的重要功能，允许模型理解和分析图像内容。通过 Ollama，我们可以在本地运行支持视觉的模型，并使用
+Spring AI 构建图像识别应用。
+
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-vision
+
+**本地路径**：[`spring-ai-ollama-vision/`](../../spring-ai-ollama-vision/)
+
+### 1.2 核心功能
+
+- **图像识别**：通过 `/v1/vision` 提交 JPEG 或 PNG 图片，生成图片描述
+- **图像问答**：在 `prompt` 中指定问题，让模型根据图片内容回答
+- **多图分析（扩展示例）**：同时提交多张图片，比较图片之间的差异
 
 ## 二、技术栈
+
+| 技术栈      | 版本        | 说明                 |
+|-------------|-------------|----------------------|
+| Java        | 17+         | 编程语言             |
+| Spring Boot | 4.2.0       | 应用框架             |
+| Spring AI   | 2.1.0       | AI 集成框架          |
+| Ollama      | -           | 本地运行视觉语言模型 |
+| Gemma 3     | `gemma3:4b` | 项目默认视觉模型     |
 
 ### 2.1 LLaVA
 
@@ -40,7 +61,7 @@ ollama run moondream
 spring-ai-ollama-vision/
 ├── src/main/java/io/github/partmeai/ollama/
 │   ├── controller/
-│   │   └── VisionController.java
+│   │   └── ChatController.java
 │   └── SpringAiOllamaApplication.java
 └── src/main/resources/
     └── application.properties
@@ -58,24 +79,33 @@ spring-ai-ollama-vision/
 4. 拉取支持视觉的模型：
 
 ```bash
-ollama pull llava
-ollama pull bakllava
-ollama pull moondream
+ollama pull gemma3:4b
+
+# 也可以拉取其他视觉模型
+# ollama pull llava
+# ollama pull bakllava
+# ollama pull moondream
 ```
 
 ### 4.2 添加依赖
 
-在 `pom.xml` 文件中添加以下依赖：
+项目的 [`pom.xml`](../../spring-ai-ollama-vision/pom.xml) 通过 `spring-ai-common` 引入了图片校验工具 `ImageInput`
+。主要依赖如下。
 
 ```xml
 <dependencies>
+    <dependency>
+        <groupId>com.github.partmeai</groupId>
+        <artifactId>spring-ai-common</artifactId>
+        <version>${revision}</version>
+    </dependency>
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-ollama</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 
@@ -84,7 +114,7 @@ ollama pull moondream
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>1.1.4</version>
+            <version>2.1.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -98,22 +128,31 @@ ollama pull moondream
 
 ```properties
 # Ollama 基础配置
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 
 # Chat 模型配置
 spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=llava
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:gemma3:4b}
 ```
+
+使用 LLaVA 时，在启动应用前设置 `export OLLAMA_CHAT_MODEL=llava`。
 
 ## 五、完整示例
 
 ### 5.1 图像识别基础
 
-使用 Ollama 进行图像识别：
+项目中的 [
+`ChatController`](../../spring-ai-ollama-vision/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)
+接收 Base64 图片，调用 [
+`ImageInput`](../../spring-ai-common/src/main/java/io/github/partmeai/examples/media/ImageInput.java)
+检查图片的格式和大小。下面再演示文件上传、URL 和多张图片的处理方式。
 
 ```java
+package io.github.partmeai.ollama.controller;
+
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.messages.Media;
+import org.springframework.ai.content.Media;
+import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -140,23 +179,26 @@ public class VisionController {
     public String analyzeImage(@RequestParam("file") MultipartFile file, 
                                 @RequestParam(value = "question", defaultValue = "描述这张图片") String question) throws IOException {
         // 将图片转换为 Base64 或 URL
-        String imageUrl = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(file.getBytes());
-        
-        UserMessage userMessage = new UserMessage(question, List.of(new Media(imageUrl)));
+        String base64 = java.util.Base64.getEncoder().encodeToString(file.getBytes());
+        Media media = ImageInput.decode(base64);
+        UserMessage userMessage = UserMessage.builder().text(question).media(media).build();
         Prompt prompt = new Prompt(List.of(userMessage));
         
-        return chatModel.call(prompt).getResult().getOutput().getContent();
+        return chatModel.call(prompt).getResult().getOutput().getText();
     }
 }
 ```
 
 ### 5.2 从 URL 识别图像
 
-从网络 URL 识别图像：
+从网络 URL 识别图像。示例只允许读取预先配置的图片，`VISION_IMAGE_URL` 由服务端设置为可信的 HTTPS 地址。
 
 ```java
+package io.github.partmeai.ollama.controller;
+
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.messages.Media;
+import org.springframework.ai.content.Media;
+import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -166,17 +208,34 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-public class VisionController {
+public class UrlVisionController {
 
     private final ChatModel chatModel;
-
+    public UrlVisionController(ChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
     @GetMapping("/vision/analyze-url")
     public String analyzeImageFromUrl(@RequestParam String imageUrl,
-                                       @RequestParam(value = "question", defaultValue = "描述这张图片") String question) {
-        UserMessage userMessage = new UserMessage(question, List.of(new Media(imageUrl)));
+                                       @RequestParam(value = "question", defaultValue = "描述这张图片") String question) throws java.io.IOException, InterruptedException {
+        if (!imageUrl.startsWith("https://") || !imageUrl.equals(System.getenv("VISION_IMAGE_URL"))) {
+            throw new IllegalArgumentException("请使用已配置的图片地址");
+        }
+        java.net.http.HttpRequest request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(imageUrl))
+            .timeout(java.time.Duration.ofSeconds(10)).build();
+        java.net.http.HttpResponse<java.io.InputStream> response = java.net.http.HttpClient.newHttpClient()
+            .send(request, java.net.http.HttpResponse.BodyHandlers.ofInputStream());
+        Media media;
+        try (java.io.InputStream in = response.body()) {
+            if (response.statusCode() != 200) {
+                throw new java.io.IOException("图片下载失败");
+            }
+            byte[] bytes = in.readNBytes(8 * 1024 * 1024 + 1);
+            media = ImageInput.decode(java.util.Base64.getEncoder().encodeToString(bytes));
+        }
+        UserMessage userMessage = UserMessage.builder().text(question).media(media).build();
         Prompt prompt = new Prompt(List.of(userMessage));
         
-        return chatModel.call(prompt).getResult().getOutput().getContent();
+        return chatModel.call(prompt).getResult().getOutput().getText();
     }
 }
 ```
@@ -186,8 +245,11 @@ public class VisionController {
 同时分析多张图像：
 
 ```java
+package io.github.partmeai.ollama.controller;
+
 import org.springframework.ai.chat.model.ChatModel;
-import org.springframework.ai.chat.messages.Media;
+import org.springframework.ai.content.Media;
+import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -203,21 +265,23 @@ import java.util.List;
 public class MultiVisionController {
 
     private final ChatModel chatModel;
-
+    public MultiVisionController(ChatModel chatModel) {
+        this.chatModel = chatModel;
+    }
     @PostMapping("/vision/analyze-multiple")
     public String analyzeMultipleImages(@RequestParam("files") MultipartFile[] files,
                                          @RequestParam(value = "question", defaultValue = "比较这些图片") String question) throws IOException {
         List<Media> mediaList = new ArrayList<>();
         
         for (MultipartFile file : files) {
-            String imageUrl = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(file.getBytes());
-            mediaList.add(new Media(imageUrl));
+            String base64 = java.util.Base64.getEncoder().encodeToString(file.getBytes());
+            mediaList.add(ImageInput.decode(base64));
         }
         
-        UserMessage userMessage = new UserMessage(question, mediaList);
+        UserMessage userMessage = UserMessage.builder().text(question).media(mediaList).build();
         Prompt prompt = new Prompt(List.of(userMessage));
         
-        return chatModel.call(prompt).getResult().getOutput().getContent();
+        return chatModel.call(prompt).getResult().getOutput().getText();
     }
 }
 ```
@@ -230,14 +294,29 @@ public class MultiVisionController {
 2. 启动应用：
 
 ```bash
-cd spring-ai-ollama-vision
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-vision -am package
+java -jar spring-ai-ollama-vision/target/spring-ai-ollama-vision-1.0.0-SNAPSHOT.jar
 ```
 
-3. 访问 API 端点：
-   - `POST /vision/analyze` - 上传图片进行分析
-   - `GET /vision/analyze-url?imageUrl=...` - 从 URL 分析图片
-   - `POST /vision/analyze-multiple` - 分析多张图片
+3. 使用本地的 `image.jpg` 测试 `POST /v1/vision`。
+
+```bash
+python3 - <<'PY' | curl -sS "http://localhost:8080/v1/vision" \
+  -H "Content-Type: application/json" --data-binary @-
+import base64, json, pathlib
+image = base64.b64encode(pathlib.Path("image.jpg").read_bytes()).decode()
+print(json.dumps({"imageBase64": image, "prompt": "描述这张图片"}))
+PY
+```
+
+返回的 `generation` 就是图片描述。图片支持 JPEG 和 PNG，解码后不超过 8 MiB。`GET /v1/generate` 用于普通文本对话。
+
+添加第五章的扩展示例后，还可以调用以下接口。
+
+- `POST /vision/analyze` - 上传图片进行分析
+- `GET /vision/analyze-url?imageUrl=...` - 从 URL 分析图片
+- `POST /vision/analyze-multiple` - 分析多张图片
 
 ## 七、最佳实践
 

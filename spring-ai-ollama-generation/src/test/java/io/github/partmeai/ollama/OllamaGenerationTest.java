@@ -2,16 +2,18 @@ package io.github.partmeai.ollama;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.util.StringUtils;
-import java.time.Duration;
-import java.util.stream.Collectors;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
+
+import java.time.Duration;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 演示或验证本地模型的对话生成调用。
@@ -23,10 +25,10 @@ import reactor.core.publisher.Flux;
  */
 public class OllamaGenerationTest {
 
-   /**
-    * 执行对话或文本生成的 Spring AI 模型。
-    */
-   private OllamaChatModel chatModel;
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
+    private OllamaChatModel chatModel;
 
     /**
      * 准备当前测试用例需要的依赖和测试数据。

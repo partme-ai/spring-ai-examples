@@ -2,33 +2,65 @@
 
 ## 一、项目概述
 
-Spring AI Gateway 是一个开源的 AI 网关项目，提供了路由、限流、监控等功能，帮助开发者更方便地管理和使用 AI 模型。它作为 AI 服务的统一入口，简化了 AI 模型的调用和管理。
+Spring AI Gateway 是一个开源的 AI 网关项目，规划了路由、限流、监控等功能，帮助开发者更方便地管理和使用 AI 模型。它作为 AI
+服务的统一入口，简化了 AI 模型的调用和管理。
 
-## 二、核心架构
+我们先看一下[网关项目的 pom.xml](../../../spring-ai-gateway/pom.xml)。这是与 `spring-ai-examples` 并列的独立工程，使用
+Java 17、Spring Boot 3.2.3 和 Spring AI 0.8.1。本教程的示例仓库使用 Spring Boot 4.2.0 和 Spring AI 2.1.0，两个工程的依赖版本要分开看。
 
-### 2.1 核心功能
+### 1.1 代码地址
 
-#### 2.1.1 路由转发
+**GitHub**：https://github.com/partme-ai/spring-ai-gateway
 
-Spring AI Gateway 支持将请求路由到不同的 AI 模型服务，实现模型的动态切换和负载均衡。
+**本地路径**：[`../spring-ai-gateway/`](../../../spring-ai-gateway/)
 
-#### 2.1.2 限流控制
+### 1.2 核心功能
 
-通过集成 Guava 等限流库，Spring AI Gateway 可以控制 API 的调用频率，防止系统过载。
+下面的功能由本篇手写的网关示例实现，独立网关工程中的转发逻辑还不完整。
 
-#### 2.1.3 监控与可观察性
+- **路由转发**：按请求路径将调用转发给 OpenAI 或 Ollama
+- **限流控制**：使用 Guava 限制请求频率，超过限制时返回 HTTP 429
+- **监控指标**：通过 Prometheus 查看被限流的请求数
 
-集成 Prometheus 和 LangFuse，提供详细的监控指标和追踪信息。
+## 二、技术栈
 
-#### 2.1.4 配置管理
+| 技术栈               | 版本       | 说明                             |
+|----------------------|------------|----------------------------------|
+| Java                 | 17         | 编程语言                         |
+| Spring Boot          | 3.2.3      | 独立网关项目使用的应用框架       |
+| Spring AI            | 0.8.1      | 独立网关项目使用的 AI 集成框架   |
+| Spring Boot WebFlux  | 4.2.0      | 本篇手写示例中的路由转发         |
+| Guava                | 33.8.0-jre | 手写示例中的请求限流             |
+| Actuator、Micrometer | -          | 手写示例中的 Prometheus 指标导出 |
 
-支持从配置文件或配置中心读取配置，实现动态配置更新。
+## 三、核心架构
 
-#### 2.1.5 向量数据库支持
+### 3.1 核心功能
 
-集成多种向量数据库，支持 RAG 应用场景。
+#### 3.1.1 路由转发
 
-### 2.2 项目结构
+路由转发的目标是将请求发给不同的 AI
+模型服务。服务端的 [ChatController](../../../spring-ai-gateway/spring-ai-gateway-server/src/main/java/org/springframework/ai/gateway/server/controller/ChatController.java)
+已经定义了 `GET /v1/generate`、`GET /v1/prompt` 和 `GET /v1/chat/completions`。目前 `NestedChatClient.call` 和
+`NestedStreamingChatClient.stream` 还返回 `null`，动态切换和负载均衡有待实现。
+
+#### 3.1.2 限流控制
+
+我们可以通过集成 Guava 等限流库，控制 API 的调用频率，防止系统过载。
+
+#### 3.1.3 监控与可观察性
+
+计划集成 Prometheus 和 LangFuse，提供详细的监控指标和追踪信息。
+
+#### 3.1.4 配置管理
+
+服务端通过配置文件设置模型和端口，接入配置中心后还可以做动态更新。
+
+#### 3.1.5 向量数据库支持
+
+计划集成多种向量数据库，支持 RAG 应用场景。
+
+### 3.2 项目结构
 
 ```
 spring-ai-gateway/
@@ -42,64 +74,71 @@ spring-ai-gateway/
 └── pom.xml
 ```
 
-## 三、实现步骤
+上面是父 POM 中的七个模块。路由 Starter 主要定义了依赖，限流、配置、向量和两个监控 Starter 目前只有 `Main.java`
+入口示例。下面我们自己写一个简单的网关，试一下路由、限流和指标导出。
 
-### 3.1 添加依赖
+## 四、实现步骤
 
-在 `pom.xml` 文件中添加以下依赖：
+### 4.1 添加依赖
+
+网关服务端坐标为 `io.github.partmeai:spring-ai-gateway-server:1.0.0-SNAPSHOT`
+，模块的 [pom.xml](../../../spring-ai-gateway/spring-ai-gateway-server/pom.xml) 使用 Spring Web 和盘古、智谱等模型依赖。
+
+第 4～6 节单独建一个 Spring Boot 4.2.0 示例，使用本教程[父项目](../../pom.xml) 中的 Guava 版本。我们在 `pom.xml` 中添加以下依赖。
 
 ```xml
 <dependencies>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-gateway-server</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webflux</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-gateway-router-spring-boot-starter</artifactId>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>33.8.0-jre</version>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-gateway-rateLimit-guava-spring-boot-starter</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-gateway-prometheus-spring-boot-starter</artifactId>
+        <groupId>io.micrometer</groupId>
+        <artifactId>micrometer-registry-prometheus</artifactId>
     </dependency>
 </dependencies>
 ```
 
-### 3.2 配置网关
+### 4.2 配置网关
 
-在 `application.properties` 文件中配置网关相关设置：
+网关项目的 `application.yaml` 中业务端口是 8080，管理端口是 50000。我们在手写示例的 `application.properties`
+中沿用这两个端口，另外给两个上游地址和限流速率起几个配置名，在第 5 节读取。
 
 ```properties
 # 网关配置
-spring.ai.gateway.server.port=8080
+server.address=127.0.0.1
+server.port=8080
 
 # 路由配置
-spring.ai.gateway.router.routes[0].id=openai
-spring.ai.gateway.router.routes[0].uri=https://api.openai.com
-spring.ai.gateway.router.routes[0].predicates[0]=Path=/openai/**
-
-spring.ai.gateway.router.routes[1].id=ollama
-spring.ai.gateway.router.routes[1].uri=http://localhost:11434
-spring.ai.gateway.router.routes[1].predicates[0]=Path=/ollama/**
+gateway.openai.url=https://api.openai.com
+gateway.ollama.url=http://localhost:11434
 
 # 限流配置
-spring.ai.gateway.ratelimit.guava.enabled=true
-spring.ai.gateway.ratelimit.guava.rate=10
-spring.ai.gateway.ratelimit.guava.capacity=20
+gateway.rate=10
 
 # 监控配置
-spring.ai.gateway.prometheus.enabled=true
+management.server.address=127.0.0.1
+management.server.port=50000
+management.endpoints.web.exposure.include=health,prometheus
 ```
 
-### 3.3 启动网关
+### 4.3 启动网关
 
-创建主应用类：
+网关项目已经有 `org.springframework.ai.gateway.server.SpringAiGatewayApplication`。我们在独立示例中也创建一个同名的主应用类，第
+5 节的三个配置类放在同一个包下。
 
 ```java
+package io.github.partmeai.gateway;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -113,32 +152,84 @@ public class SpringAiGatewayApplication {
 }
 ```
 
-## 四、完整示例
+## 五、完整示例
 
-### 4.1 路由转发模块
+### 5.1 路由转发模块
+
+这里用 WebFlux 分别转发两个 POST 请求，保留上游响应状态和内容类型。为了便于观察，本例只测试非流式请求，Ollama 调用时传入
+`"stream": false`。
 
 ```java
-import org.springframework.ai.gateway.router.RouterFunctionConfig;
+package io.github.partmeai.gateway;
+
+import com.google.common.util.concurrent.RateLimiter;
+import io.micrometer.core.instrument.Counter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.RouterFunctions;
+import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
+import reactor.core.publisher.Mono;
 
 @Configuration
 public class GatewayConfig {
 
     @Bean
-    public RouterFunction<ServerResponse> routerFunction(RouterFunctionConfig routerFunctionConfig) {
-        return routerFunctionConfig.routerFunction();
+    public RouterFunction<ServerResponse> routerFunction(
+            @Value("${gateway.openai.url}") String openai,
+            @Value("${gateway.ollama.url}") String ollama,
+            RateLimiter limiter, Counter rejected) {
+        WebClient client = WebClient.create();
+        return RouterFunctions.route()
+                .POST("/openai/v1/chat/completions",
+                        req -> forward(req, client, openai + "/v1/chat/completions", true))
+                .POST("/ollama/api/chat",
+                        req -> forward(req, client, ollama + "/api/chat", false))
+                .filter((req, next) -> {
+                    if (limiter.tryAcquire()) {
+                        return next.handle(req);
+                    }
+                    rejected.increment();
+                    return ServerResponse.status(429).build();
+                })
+                .build();
     }
 
+    private Mono<ServerResponse> forward(ServerRequest req, WebClient client,
+                                         String url, boolean passAuthorization) {
+        String auth = req.headers().firstHeader(HttpHeaders.AUTHORIZATION);
+        return req.bodyToMono(byte[].class).flatMap(body -> client.post().uri(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .headers(headers -> {
+                    if (passAuthorization && auth != null) {
+                        headers.set(HttpHeaders.AUTHORIZATION, auth);
+                    }
+                })
+                .bodyValue(body)
+                .exchangeToMono(response -> response.bodyToMono(byte[].class)
+                        .defaultIfEmpty(new byte[0])
+                        .flatMap(bytes -> ServerResponse.status(response.statusCode())
+                                .contentType(response.headers().contentType()
+                                        .orElse(MediaType.APPLICATION_JSON))
+                                .bodyValue(bytes))));
+    }
 }
 ```
 
-### 4.2 限流模块
+### 5.2 限流模块
+
+两个路由共用一个本地限流器。`RateLimiter.create(10)` 设置的是每秒平均许可数，空闲后可以突发，不能用第二个参数指定容量。
 
 ```java
-import org.springframework.ai.gateway.ratelimit.guava.GuavaRateLimiter;
+package io.github.partmeai.gateway;
+
+import com.google.common.util.concurrent.RateLimiter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -146,44 +237,63 @@ import org.springframework.context.annotation.Configuration;
 public class RateLimitConfig {
 
     @Bean
-    public GuavaRateLimiter guavaRateLimiter() {
-        return new GuavaRateLimiter(10, 20);
+    public RateLimiter guavaRateLimiter(@Value("${gateway.rate}") double rate) {
+        return RateLimiter.create(rate);
     }
-
 }
 ```
 
-### 4.3 监控模块
+### 5.3 监控模块
 
 ```java
-import org.springframework.ai.gateway.prometheus.PrometheusMetricsConfig;
-import org.springframework.context.annotation.Import;
+package io.github.partmeai.gateway;
+
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@Import(PrometheusMetricsConfig.class)
 public class MetricsConfig {
 
+    @Bean
+    public Counter rejected(MeterRegistry registry) {
+        return registry.counter("gateway.rejected");
+    }
 }
 ```
 
-## 五、测试方法
+## 六、测试方法
 
-1. **启动网关**：运行 `SpringAiGatewayApplication` 类
+1. **启动网关**  运行第 4.3 节手写的 `SpringAiGatewayApplication`，准备好 Ollama 和 `qwen3:0.6b` 模型。
 2. **测试路由转发**：
+   ```bash
+   curl -X POST http://localhost:8080/ollama/api/chat \
+     -H "Content-Type: application/json" \
+     -d '{"model":"qwen3:0.6b","stream":false,"messages":[{"role":"user","content":"Hello"}]}'
+   ```
+
+   也可以用自己的 OpenAI 模型和凭据测试第二条路由。请求会转发到外部服务并可能产生费用。
+
    ```bash
    curl -X POST http://localhost:8080/openai/v1/chat/completions \
      -H "Content-Type: application/json" \
-     -H "Authorization: Bearer your-api-key" \
-     -d '{"model": "gpt-5.4-mini", "messages": [{"role": "user", "content": "Hello"}]}'
+     -H @- \
+     -d '{"model":"gpt-5.4-mini","messages":[{"role":"user","content":"Hello"}]}' <<EOF
+   Authorization: Bearer $OPENAI_API_KEY
+   EOF
    ```
-3. **测试限流**：快速发送多个请求，观察限流效果
+3. **测试限流**  可以把 `gateway.rate` 临时改成 1 并重启，向本地 Ollama 路由并发发起多次请求，观察超出许可的请求是否返回
+   429。
 4. **查看监控指标**：
    ```bash
-   curl http://localhost:8080/actuator/prometheus
+   curl -fsS http://localhost:50000/actuator/prometheus | grep "^gateway_rejected_total"
    ```
 
-## 六、最佳实践
+限流时计数器会递增。当前示例仓库还有一个 [Prometheus 模块](../../spring-ai-ollama-observation-prometheus/)
+，可以对照查看模型调用耗时。两个示例的业务端口相同，请分开启动。
+
+## 七、最佳实践
 
 1. **路由配置**：根据业务需求配置合适的路由规则
 2. **限流设置**：根据系统承载能力设置合理的限流参数
@@ -191,7 +301,7 @@ public class MetricsConfig {
 4. **安全配置**：配置适当的认证和授权机制
 5. **高可用性**：部署多个网关实例，实现负载均衡
 
-### 6.1 部署建议
+### 7.1 部署建议
 
 1. **容器化部署**：使用 Docker 容器化部署网关
 2. **Kubernetes 集成**：在 Kubernetes 集群中部署，实现自动扩缩容
@@ -199,7 +309,7 @@ public class MetricsConfig {
 4. **服务发现**：集成 Eureka 或 Consul 实现服务发现
 5. **日志管理**：集成 ELK 或 Loki 实现日志收集和分析
 
-## 七、相关资源
+## 八、相关资源
 
 - [Spring AI Gateway 项目](../../../spring-ai-gateway/)
 - [Spring AI 官方文档](https://spring.io/projects/spring-ai)

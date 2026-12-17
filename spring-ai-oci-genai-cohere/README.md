@@ -2,7 +2,8 @@
 
 使用 `spring-ai-starter-model-openai`。需要指定可用的 OpenAI 兼容网关和模型，默认 localhost:8000 仅为示例地址。
 
-配置变量包括 `OCI_GENAI_COHERE_API_KEY`、`OCI_GENAI_COHERE_BASE_URL`、`OCI_GENAI_COHERE_MODEL`、`OCI_GENAI_COHERE_EMBED_MODEL`。请按服务实际能力设置嵌入模型。
+配置变量包括 `OCI_GENAI_COHERE_API_KEY`、`OCI_GENAI_COHERE_BASE_URL`、`OCI_GENAI_COHERE_MODEL`、
+`OCI_GENAI_COHERE_EMBED_MODEL`。请按服务实际能力设置嵌入模型。
 
 应用入口包括 `/ai/generate`、`/ai/generateStream`、`/sql`、`/v1/embedding`。
 

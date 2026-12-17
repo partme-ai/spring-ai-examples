@@ -28,16 +28,6 @@ import java.time.Duration;
 public class EdgeTtsAudioSpeechClient implements SpeechClient, StreamingSpeechClient {
 
     /**
-     * 当前类使用的日志记录器。
-     */
-    private final Logger logger = LoggerFactory.getLogger(getClass());
-
-    /**
-     * 未由请求覆盖时使用的默认模型选项。
-     */
-    private final EdgeTtsAudioSpeechOptions defaultOptions;
-
-    /**
      * 执行带重试的上游调用的模板。
      */
     public final RetryTemplate retryTemplate = RetryTemplate.builder()
@@ -45,7 +35,14 @@ public class EdgeTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
             .retryOn(OllamaApiException.class)
             .exponentialBackoff(Duration.ofMillis(2000), 5, Duration.ofMillis(3 * 60000))
             .build();
-
+    /**
+     * 当前类使用的日志记录器。
+     */
+    private final Logger logger = LoggerFactory.getLogger(getClass());
+    /**
+     * 未由请求覆盖时使用的默认模型选项。
+     */
+    private final EdgeTtsAudioSpeechOptions defaultOptions;
     /**
      * 访问语音服务的底层 API 客户端。
      */
@@ -60,8 +57,8 @@ public class EdgeTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
      */
     public EdgeTtsAudioSpeechClient(EdgeTtsAudioApi audioApi) {
         this(audioApi, EdgeTtsAudioSpeechOptions.builder()
-                        .withVoice(ApiUtils.DEFAULT_VOICE)
-                        .build());
+                .withVoice(ApiUtils.DEFAULT_VOICE)
+                .build());
     }
 
     /**
@@ -119,7 +116,7 @@ public class EdgeTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
                 return new SpeechResponse(new Speech());
             }
             logger.info("Speech response: {}", speech);
-            if(speech.code() == 1){
+            if (speech.code() == 1) {
                 logger.error("Error response returned, Code: {}, Msg: {}", speech.code(), speech.msg());
                 throw new OllamaApiException("Error response returned, Code: " + speech.code() + ", Msg: " + speech.msg());
             }
@@ -168,8 +165,7 @@ public class EdgeTtsAudioSpeechClient implements SpeechClient, StreamingSpeechCl
         if (prompt.getOptions() != null) {
             if (prompt.getOptions() instanceof EdgeTtsAudioSpeechOptions runtimeOptions) {
                 options = merge(runtimeOptions, options);
-            }
-            else {
+            } else {
                 throw new IllegalArgumentException("Prompt options are not of type SpeechOptions: "
                         + prompt.getOptions().getClass().getSimpleName());
             }

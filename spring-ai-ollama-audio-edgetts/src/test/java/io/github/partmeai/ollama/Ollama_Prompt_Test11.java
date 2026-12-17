@@ -2,10 +2,9 @@ package io.github.partmeai.ollama;
 
 import io.github.partmeai.ollama.api.EdgeTtsNativeAudioApi;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.ollama.OllamaChatModel;
@@ -43,11 +42,11 @@ public class Ollama_Prompt_Test11 {
      */
     public static void main(String[] args) throws IOException {
 
-         var ollamaApi = OllamaApi.builder().build();
+        var ollamaApi = OllamaApi.builder().build();
         var chatModel = OllamaChatModel.builder().ollamaApi(ollamaApi).build();
 
         Resource systemResource = new ClassPathResource("prompts/system-message.st");
-        String systemPrompt =  systemResource.getContentAsString(StandardCharsets.UTF_8);
+        String systemPrompt = systemResource.getContentAsString(StandardCharsets.UTF_8);
 
         SystemPromptTemplate systemPromptTemplate = new SystemPromptTemplate("{prompt}");
         Message systemMessage = systemPromptTemplate.createMessage(Map.of("prompt", systemPrompt));
@@ -105,7 +104,7 @@ public class Ollama_Prompt_Test11 {
                 "  }\n" +
                 "}";
 
-        List<Message> messages  = List.of(systemMessage, new UserMessage(input_text), new UserMessage("请一步步的分析前面给的数据，写200字关于小明的综合评价评语，不需要分析过程，只需要返回评语"));
+        List<Message> messages = List.of(systemMessage, new UserMessage(input_text), new UserMessage("请一步步的分析前面给的数据，写200字关于小明的综合评价评语，不需要分析过程，只需要返回评语"));
 
         Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
                 .model("qwen2")
@@ -135,7 +134,7 @@ public class Ollama_Prompt_Test11 {
             text = StringUtils.replace(text, "\"", "");
             text = StringUtils.replace(text, "'", "");
             InputStream stream = chatTtsClient.call(text);
-            if(Objects.nonNull(stream)){
+            if (Objects.nonNull(stream)) {
                 System.out.println("<<< 音频开始播放...");
                 AudioPlayer.playMP3(stream);
                 System.out.println(">>> 音频播放完");

@@ -6,32 +6,36 @@
 
 ## 一、项目概述
 
+本例使用 Whisper 将一段 WAV 音频转换为文字，再介绍如何用 Edge-TTS 和 ChatTTS 将文字合成为语音。
+
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-audio-whisper
 
-**本地路径**：`spring-ai-ollama-audio-whisper/`
+**本地路径**：[`spring-ai-ollama-audio-whisper/`](../../spring-ai-ollama-audio-whisper/)
 
 ### 1.2 核心功能
 
-| 功能 | 实现方案 | 性能指标 |
-|------|----------|----------|
-| 语音识别 (STT) | Whisper C++ / Ollama | 实时率 < 0.5x |
-| 语音合成 (TTS) | Edge-TTS / ChatTTS | 生成速度 > 20x |
-| 多模态链路 | Ollama ChatClient | 端到端延迟 < 2s |
+下表和后面的性能数据用于选型参考。运行本例时，语音识别由 `whisper-cli` 在本地完成，不需要调用 Ollama。
+
+| 功能           | 实现方案           | 性能指标        |
+|----------------|--------------------|-----------------|
+| 语音识别 (STT) | whisper.cpp        | 实时率 < 0.5x   |
+| 语音合成 (TTS) | Edge-TTS / ChatTTS | 生成速度 > 20x  |
+| 多模态链路     | Ollama ChatClient  | 端到端延迟 < 2s |
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 应用框架 |
-| Spring AI | 1.1.4 | AI 集成框架 |
-| Whisper.cpp | 1.4.0 | 语音识别 (STT) |
-| Edge-TTS Java | 1.3.1 | 语音合成 (TTS) |
-| Ollama | latest | 文本模型 |
-| Java | 17+ | 编程语言 |
+| 技术栈        | 版本   | 说明                                                |
+|---------------|--------|-----------------------------------------------------|
+| Java          | 17+    | 编程语言                                            |
+| Spring Boot   | 4.2.0  | 应用框架                                            |
+| Spring AI     | 2.1.0  | AI 集成框架                                         |
+| whispercpp    | 1.4.0  | Java 依赖版本，转录接口另外调用本机的 `whisper-cli` |
+| Edge-TTS Java | 1.3.4  | 语音合成 (TTS)                                      |
+| Ollama        | latest | 文本模型                                            |
 
 ---
 
@@ -49,22 +53,22 @@ Whisper 是 OpenAI 开发的通用语音识别模型，基于 Transformer 架构
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
-| **多语言支持** | 支持 99 种语言 |
-| **鲁棒性** | 对口音、背景噪音有较强鲁棒性 |
-| **零样本迁移** | 无需微调即可识别新语言 |
-| **模型大小** | base (74M) ~ large-v3 (1550M) |
+| 特性           | 说明                          |
+|----------------|-------------------------------|
+| **多语言支持** | 支持 99 种语言                |
+| **鲁棒性**     | 对口音、背景噪音有较强鲁棒性  |
+| **零样本迁移** | 无需微调即可识别新语言        |
+| **模型大小**   | base (74M) ~ large-v3 (1550M) |
 
 **可用模型**
 
-| 模型 | 参数量 | 准确率 (LibriSpeech) | 实时率 | 内存占用 |
-|------|--------|---------------------|--------|----------|
-| tiny | 39M | 92.1% | 0.18x | 500MB |
-| base | 74M | 94.5% | 0.32x | 1GB |
-| small | 244M | 96.2% | 0.45x | 2GB |
-| medium | 769M | 97.8% | 0.68x | 5GB |
-| large-v3 | 1550M | 98.7% | 1.20x | 10GB |
+| 模型     | 参数量 | 准确率 (LibriSpeech) | 实时率 | 内存占用 |
+|----------|--------|----------------------|--------|----------|
+| tiny     | 39M    | 92.1%                | 0.18x  | 500MB    |
+| base     | 74M    | 94.5%                | 0.32x  | 1GB      |
+| small    | 244M   | 96.2%                | 0.45x  | 2GB      |
+| medium   | 769M   | 97.8%                | 0.68x  | 5GB      |
+| large-v3 | 1550M  | 98.7%                | 1.20x  | 10GB     |
 
 ### 3.3 Edge-TTS 语音合成
 
@@ -74,21 +78,21 @@ Edge-TTS 是微软 Edge 浏览器提供的在线语音合成服务，支持 40+ 
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
-| **多语言** | 40+ 语言，200+ 音色 |
+| 特性         | 说明                   |
+|--------------|------------------------|
+| **多语言**   | 40+ 语言，200+ 音色    |
 | **神经网络** | 基于神经网络的语音合成 |
 | **免费使用** | 无需 API Key，直接调用 |
-| **高质量** | MOS 评分 4.5/5 |
+| **高质量**   | MOS 评分 4.5/5         |
 
 **支持的语言示例**
 
-| 语言 | 代码 | 音色示例 |
-|------|------|----------|
+| 语言         | 代码  | 音色示例                    |
+|--------------|-------|-----------------------------|
 | 中文（简体） | zh-CN | XiaoxiaoNeural, YunxiNeural |
-| 英语（美国） | en-US | JennyNeural, GuyNeural |
-| 日语 | ja-JP | NanamiNeural, KeitaNeural |
-| 韩语 | ko-KR | SunHiNeural, InJoonNeural |
+| 英语（美国） | en-US | JennyNeural, GuyNeural      |
+| 日语         | ja-JP | NanamiNeural, KeitaNeural   |
+| 韩语         | ko-KR | SunHiNeural, InJoonNeural   |
 
 ### 3.4 ChatTTS 对话合成
 
@@ -98,11 +102,11 @@ ChatTTS 是专门为对话场景优化的开源语音合成模型，支持中英
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
-| **对话优化** | 专门针对对话场景训练 |
+| 特性         | 说明                     |
+|--------------|--------------------------|
+| **对话优化** | 专门针对对话场景训练     |
 | **韵律控制** | 支持笑声、停顿等韵律标记 |
-| **多说话人** | 支持多种音色和情感 |
+| **多说话人** | 支持多种音色和情感       |
 
 ### 3.5 EmotiVoice 情感语音合成
 
@@ -112,12 +116,12 @@ EmotiVoice 是网易有道开源的多语言文本转语音引擎，支持情感
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
-| **情感语音合成** | 支持多种情感表达 |
-| **多语言支持** | 支持多种语言 |
-| **开源免费** | 完全开源，免费使用 |
-| **丰富情感** | 支持多种情感选择 |
+| 特性             | 说明               |
+|------------------|--------------------|
+| **情感语音合成** | 支持多种情感表达   |
+| **多语言支持**   | 支持多种语言       |
+| **开源免费**     | 完全开源，免费使用 |
+| **丰富情感**     | 支持多种情感选择   |
 
 ### 3.6 MARS5-TTS 高质量语音合成
 
@@ -127,12 +131,12 @@ MARS5-TTS 是 CAMB.AI 开源的高质量文本转语音模型，支持多种语�
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
+| 特性           | 说明               |
+|----------------|--------------------|
 | **高质量语音** | 出色的语音合成质量 |
-| **多语言支持** | 支持多种语言 |
-| **多种风格** | 支持多种声音风格 |
-| **开源免费** | 完全开源，免费使用 |
+| **多语言支持** | 支持多种语言       |
+| **多种风格**   | 支持多种声音风格   |
+| **开源免费**   | 完全开源，免费使用 |
 
 ### 3.7 UnifiedTTS 统一 TTS 框架
 
@@ -142,23 +146,23 @@ UnifiedTTS 是一个统一的文本转语音框架，整合了多种 TTS 引擎�
 
 **核心特性**
 
-| 特性 | 说明 |
-|------|------|
-| **统一接口** | 统一的接口，多种 TTS 引擎 |
-| **多引擎支持** | 支持多种 TTS 引擎 |
-| **灵活切换** | 灵活切换不同的 TTS 引擎 |
-| **开源免费** | 完全开源，免费使用 |
+| 特性           | 说明                      |
+|----------------|---------------------------|
+| **统一接口**   | 统一的接口，多种 TTS 引擎 |
+| **多引擎支持** | 支持多种 TTS 引擎         |
+| **灵活切换**   | 灵活切换不同的 TTS 引擎   |
+| **开源免费**   | 完全开源，免费使用        |
 
 ### 3.8 子模块一览
 
-| 模块 | 说明 | 主要依赖 |
-|------|------|----------|
-| spring-ai-ollama-audio-whisper | 语音识别（Whisper） | whispercpp:1.4.0 |
-| spring-ai-ollama-audio-edgetts | Edge-TTS 语音合成 | tts-edge-java:1.3.1 |
-| spring-ai-ollama-audio-chattts | ChatTTS 语音合成 | Python + ChatTTS |
-| spring-ai-ollama-audio-emoti | Emoti 语音合成 | Python + EmotiVoice |
-| spring-ai-ollama-audio-mars5tts | MARS5 语音合成 | Python + MARS5 |
-| spring-ai-ollama-audio-unifiedtts | 统一 TTS 抽象 | 自定义抽象层 |
+| 模块                              | 说明                | 主要依赖              |
+|-----------------------------------|---------------------|-----------------------|
+| spring-ai-ollama-audio-whisper    | 语音识别（Whisper） | whisper-cli、模型文件 |
+| spring-ai-ollama-audio-edgetts    | Edge-TTS 语音合成   | tts-edge-java:1.3.4   |
+| spring-ai-ollama-audio-chattts    | ChatTTS 语音合成    | Python + ChatTTS      |
+| spring-ai-ollama-audio-emoti      | Emoti 语音合成      | Python + EmotiVoice   |
+| spring-ai-ollama-audio-mars5tts   | MARS5 语音合成      | Python + MARS5        |
+| spring-ai-ollama-audio-unifiedtts | 统一 TTS 抽象       | 自定义抽象层          |
 
 ### 3.9 音频处理项目结构
 
@@ -172,33 +176,28 @@ spring-ai-ollama-audio-whisper/
 │   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
-│   │   │               └── whisper/
-│   │   │                   ├── WhisperApplication.java
+│   │   │               └── ollama/
+│   │   │                   ├── SpringAiOllamaApplication.java
 │   │   │                   ├── controller/
-│   │   │                   │   └── WhisperController.java
-│   │   │                   ├── service/
-│   │   │                   │   ├── WhisperService.java
-│   │   │                   │   └── impl/
-│   │   │                   │       └── WhisperServiceImpl.java
+│   │   │                   │   └── TranscriptionController.java
 │   │   │                   └── config/
-│   │   │                       └── WhisperConfig.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
-│       └── WhisperServiceTest.java
+│       └── java/
 └── pom.xml
 ```
 
 ### 3.10 文件说明
 
-| 文件路径 | 说明 |
-|----------|------|
-| `WhisperApplication.java` | Spring Boot 应用入口 |
-| `WhisperController.java` | REST API 控制器，处理 HTTP 请求 |
-| `WhisperService.java` | 语音识别服务接口定义 |
-| `WhisperServiceImpl.java` | Whisper C++ 调用实现 |
-| `WhisperConfig.java` | Whisper 配置类，加载模型 |
-| `application.yml` | 应用配置文件 |
+| 文件路径                                                                                                                                          | 说明                                       |
+|---------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| `SpringAiOllamaApplication.java`                                                                                                                  | Spring Boot 应用入口                       |
+| [`TranscriptionController`](../../spring-ai-ollama-audio-whisper/src/main/java/io/github/partmeai/ollama/controller/TranscriptionController.java) | 校验 WAV 文件，调用 whisper-cli 并返回文本 |
+| `application.properties`                                                                                                                          | 应用配置文件，设置上传大小限制             |
+| `WhisperService.java`                                                                                                                             | 语音识别服务接口定义（扩展示例）           |
+| `WhisperServiceImpl.java`                                                                                                                         | Whisper C++ 调用实现（扩展示例）           |
+| `AudioController.java`                                                                                                                            | 指定语言、批量识别等接口（扩展示例）       |
 
 ---
 
@@ -206,95 +205,101 @@ spring-ai-ollama-audio-whisper/
 
 ### 4.1 Maven 依赖
 
-**Whisper 模块依赖**：
+Whisper 模块的 [`pom.xml`](../../spring-ai-ollama-audio-whisper/pom.xml) 中包含以下依赖。
 
 ```xml
 <dependencies>
-    <!-- Spring AI Common -->
+    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-
-    <!-- Ollama Chat Model -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-ollama</artifactId>
-    </dependency>
-
-    <!-- Chat Memory -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-
-    <!-- Whisper C++ Binding -->
+    <!-- For Whisper CPP -->
     <dependency>
         <groupId>io.github.ggerganov</groupId>
         <artifactId>whispercpp</artifactId>
-        <version>1.4.0</version>
+        <version>${whispercpp.version}</version>
     </dependency>
-
-    <!-- Audio Processing -->
+    <!-- For Mp3 Play -->
     <dependency>
         <groupId>javazoom</groupId>
         <artifactId>jlayer</artifactId>
-        <version>1.0.1</version>
     </dependency>
-
-    <!-- Validation -->
+    <!-- For Markdown -->
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-validation</artifactId>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
-
-    <!-- Log4j2 -->
+    <!-- For Chat Completion & Embedding -->
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-ollama</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
+            </exclusion>
+        </exclusions>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-autoconfigure-retry</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.retry</groupId>
+        <artifactId>spring-retry</artifactId>
+    </dependency>
+    <!-- For Log4j2 -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-
-    <!-- Knife4j -->
+    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            </exclusion>
+        </exclusions>
     </dependency>
-
     <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-
-    <!-- Undertow -->
+    <!-- For Embed Tomcat -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
-
-    <!-- Test -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-test</artifactId>
         <scope>test</scope>
     </dependency>
-
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-
+    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.testcontainers</groupId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
@@ -306,41 +311,26 @@ spring-ai-ollama-audio-whisper/
 <dependency>
     <groupId>io.github.whitemagic2014</groupId>
     <artifactId>tts-edge-java</artifactId>
-    <version>1.3.1</version>
+    <version>1.3.4</version>
 </dependency>
 ```
 
 ### 4.2 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-ollama-audio-whisper
+`src/main/resources/application.properties` 中设置了上传文件的大小。
 
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        enabled: true
-        options:
-          model: llama3.2
-          temperature: 0.7
-
-# Whisper 配置
-whisper:
-  model: base
-  language: auto
-  task: transcribe
-
-server:
-  port: 8080
-
-# Log4j2 配置
-logging:
-  config: classpath:log4j2.xml
+```properties
+spring.servlet.multipart.max-file-size=10MB
+spring.servlet.multipart.max-request-size=11MB
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 ```
 
+启动前设置 `WHISPER_MODEL`，指向本地模型文件。`WHISPER_CLI` 默认是 `whisper-cli`，如果命令不在 PATH 中，可以指定可执行文件的完整路径。
+
 ### 4.3 WhisperService 接口设计
+
+项目的 `POST /v1/audio/transcriptions` 一次识别一个 WAV 文件。下面以独立的 `WhisperApplication` 为例，增加指定语言、批量识别和耗时统计。
 
 ```java
 package io.github.partmeai.whisper.service;
@@ -388,8 +378,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.whispercpp.WhisperContext;
-import org.whispercpp.params.WhisperFullParams;
+import org.springframework.beans.factory.annotation.Value;
+import java.util.concurrent.TimeUnit;
+import java.io.IOException;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -403,46 +394,55 @@ public class WhisperServiceImpl implements WhisperService {
 
     private static final Logger logger = LoggerFactory.getLogger(WhisperServiceImpl.class);
 
-    private final WhisperContext context;
+    private final String executable;
+    private final String modelPath;
 
-    public WhisperServiceImpl() {
+    public WhisperServiceImpl(@Value("${WHISPER_CLI:whisper-cli}") String executable,
+                              @Value("${WHISPER_MODEL}") String modelPath) {
+        this.executable = executable;
+        this.modelPath = modelPath;
+    }
+
+    private String recognize(MultipartFile audio, String language) throws IOException, InterruptedException {
+        File tempFile = File.createTempFile("audio", ".wav");
+        File output = File.createTempFile("result", ".txt");
         try {
-            // 初始化 Whisper 模型
-            String modelPath = System.getProperty("whisper.model.path", "models/ggml-base.bin");
-            this.context = new WhisperContext(modelPath);
-            logger.info("Whisper 模型加载成功: {}", modelPath);
-        } catch (Exception e) {
-            logger.error("Whisper 模型加载失败", e);
-            throw new RuntimeException("Whisper 模型加载失败", e);
+            audio.transferTo(tempFile);
+            Process process = new ProcessBuilder(executable, "-m", modelPath, "-f", tempFile.getAbsolutePath(),
+                    "-l", language, "-nt", "-np").redirectOutput(output)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            try {
+                if (!process.waitFor(90, TimeUnit.SECONDS)) {
+                    throw new IOException("转录超时");
+                }
+                String result = Files.readString(output.toPath()).strip();
+                if (process.exitValue() != 0 || result.isEmpty()) {
+                    throw new IOException("无法转录，请检查模型及音频");
+                }
+                return result;
+            } finally {
+                if (process.isAlive()) {
+                    process.destroyForcibly();
+                }
+            }
+        } finally {
+            Files.deleteIfExists(tempFile.toPath());
+            Files.deleteIfExists(output.toPath());
         }
     }
 
     @Override
     public Map<String, Object> transcribe(MultipartFile audio) {
         try {
-            // 保存临时文件
-            File tempFile = File.createTempFile("audio", ".wav");
-            audio.transferTo(tempFile);
-
             logger.info("开始识别音频文件: {}, 大小: {} bytes", audio.getOriginalFilename(), audio.getSize());
-
-            // 调用 Whisper 识别
-            WhisperFullParams params = WhisperFullParams.builder()
-                .language("auto")
-                .task(WhisperFullParams.Task.TRANSCRIBE)
-                .build();
-
             long startTime = System.currentTimeMillis();
-            String result = context.transcribe(tempFile.getAbsolutePath(), params);
+            String result = recognize(audio, "auto");
             long duration = System.currentTimeMillis() - startTime;
-
-            // 清理临时文件
-            Files.deleteIfExists(tempFile.toPath());
 
             Map<String, Object> response = new HashMap<>();
             response.put("text", result);
             response.put("language", detectLanguage(result));
-            response.put("duration", audio.getSize() / 32000.0); // 估算时长
+            response.put("duration", audio.getSize() / 32000.0); // 按 16 kHz、16 位、单声道 PCM 估算秒数
             response.put("processingTime", duration);
             response.put("timestamp", System.currentTimeMillis());
 
@@ -450,7 +450,10 @@ public class WhisperServiceImpl implements WhisperService {
 
             return response;
 
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("转录中断", e);
+        } catch (IOException e) {
             logger.error("Whisper 识别失败", e);
             throw new RuntimeException("Whisper 识别失败: " + e.getMessage(), e);
         }
@@ -459,26 +462,17 @@ public class WhisperServiceImpl implements WhisperService {
     @Override
     public Map<String, Object> transcribe(MultipartFile audio, String language) {
         try {
-            File tempFile = File.createTempFile("audio", ".wav");
-            audio.transferTo(tempFile);
-
-            // 指定语言的识别
-            WhisperFullParams params = WhisperFullParams.builder()
-                .language(language)
-                .task(WhisperFullParams.Task.TRANSCRIBE)
-                .build();
-
-            String result = context.transcribe(tempFile.getAbsolutePath(), params);
-
-            Files.deleteIfExists(tempFile.toPath());
-
+            String result = recognize(audio, language);
             return Map.of(
                 "text", result,
                 "language", language,
                 "timestamp", System.currentTimeMillis()
             );
 
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("转录中断", e);
+        } catch (IOException e) {
             throw new RuntimeException("Whisper 识别失败", e);
         }
     }
@@ -536,7 +530,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -557,7 +551,7 @@ public class AudioController {
     @PostMapping("/stt")
     @Operation(summary = "语音转文本", description = "将音频文件转换为文本")
     public Map<String, Object> speechToText(
-        @Parameter(description = "音频文件 (WAV/MP3)")
+        @Parameter(description = "音频文件 (WAV)")
         @RequestParam("audio") MultipartFile audio
     ) {
         return whisperService.transcribe(audio);
@@ -566,7 +560,7 @@ public class AudioController {
     @PostMapping("/stt/{language}")
     @Operation(summary = "语音转文本（指定语言）", description = "将音频文件转换为指定语言的文本")
     public Map<String, Object> speechToText(
-        @Parameter(description = "音频文件 (WAV/MP3)")
+        @Parameter(description = "音频文件 (WAV)")
         @RequestParam("audio") MultipartFile audio,
         @Parameter(description = "语言代码 (zh, en, ja 等)")
         @PathVariable String language
@@ -586,6 +580,9 @@ public class AudioController {
 ```
 
 ### 4.6 主应用类
+
+独立示例的启动类如下。直接运行仓库模块时使用 [
+`SpringAiOllamaApplication`](../../spring-ai-ollama-audio-whisper/src/main/java/io/github/partmeai/ollama/SpringAiOllamaApplication.java)。
 
 ```java
 package io.github.partmeai.whisper;
@@ -613,22 +610,28 @@ public class WhisperApplication {
 
 ##### 步骤 1：安装依赖
 
-```bash
-# 安装 Ollama
-curl -fsSL https://ollama.com/install.sh | sh
+先按 [whisper.cpp](https://github.com/ggml-org/whisper.cpp) 的说明准备好 `whisper-cli`。在项目根目录执行以下命令。
 
-# 下载模型
-ollama pull llama3.2
+```bash
+# 检查本地语音识别程序
+whisper-cli --help
+
+# 需要同时使用文本对话时，再安装 Ollama 并拉取模型
+# curl -fsSL https://ollama.com/install.sh | sh
+# ollama pull qwen3:0.6b
 
 # 下载 Whisper 模型
 mkdir -p models
-cd models
-wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+wget -O models/ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+export WHISPER_MODEL="$PWD/models/ggml-base.bin"
 ```
 
 ##### 步骤 2：运行应用
 
 ```bash
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-ollama-audio-whisper
 mvn spring-boot:run
 ```
@@ -636,20 +639,24 @@ mvn spring-boot:run
 ##### 步骤 3：验证服务
 
 ```bash
-# 检查健康状态
-curl http://localhost:8080/actuator/health
+# 上传一段 WAV 音频
+curl -X POST http://localhost:8080/v1/audio/transcriptions -F "file=@test.wav"
 
-# 访问 API 文档
-open http://localhost:8080/doc.html
+# 查看 API 文档
+open http://localhost:8080/swagger-ui.html
 ```
 
 #### 4.7.2 Docker 部署
 
 ##### 步骤 1：构建镜像
 
+在模块目录中先执行 `mvn package`。以下示例使用与容器架构匹配的静态链接版 `whisper-cli`，请将可执行文件和 `models` 目录放到
+Dockerfile 同一目录下。
+
 ```dockerfile
 # Dockerfile
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17-jre
+COPY --chmod=755 whisper-cli /usr/local/bin/whisper-cli
 
 WORKDIR /app
 
@@ -677,7 +684,7 @@ docker run -d \
   --name whisper-service \
   -p 8080:8080 \
   -v $(pwd)/models:/app/models \
-  -e WHISPER_MODEL_PATH=/models/ggml-base.bin \
+  -e WHISPER_MODEL=/app/models/ggml-base.bin \
   spring-ai-whisper:latest
 ```
 
@@ -692,12 +699,9 @@ mvn clean package -DskipTests
 ##### 步骤 2：运行 JAR
 
 ```bash
-java -jar \
-  -Xms2g \
-  -Xmx4g \
-  -Dwhisper.model.path=/models/ggml-base.bin \
-  -Dserver.port=8080 \
-  target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
+export WHISPER_MODEL=/models/ggml-base.bin
+java -Xms2g -Xmx4g -Dserver.port=8080 \
+  -jar target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
 ```
 
 ##### 步骤 3：配置系统服务（systemd）
@@ -712,7 +716,9 @@ After=network.target
 Type=simple
 User=whisper
 WorkingDirectory=/opt/whisper
-ExecStart=/usr/bin/java -jar /opt/whisper/spring-ai-ollama-audio-whisper.jar
+Environment=WHISPER_MODEL=/opt/whisper/models/ggml-base.bin
+Environment=WHISPER_CLI=/usr/local/bin/whisper-cli
+ExecStart=/usr/bin/java -jar /opt/whisper/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
 Restart=always
 RestartSec=10
 
@@ -734,23 +740,28 @@ sudo systemctl enable whisper
 
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 | 请求类型 |
-|------|------|------|----------|
-| POST | `/api/audio/stt` | 语音转文本 | multipart/form-data |
+项目自带的接口是 `POST /v1/audio/transcriptions`，表单字段为 `file`。文件应为不超过 10 MiB 的 WAV，返回示例为
+`{"text":"你好，这是一个语音识别测试。"}`。下面的接口和各语言客户端使用第 4.3～4.6 节的扩展示例。
+
+| 方法 | 路径                        | 说明                   | 请求类型            |
+|------|-----------------------------|------------------------|---------------------|
+| POST | `/api/audio/stt`            | 语音转文本             | multipart/form-data |
 | POST | `/api/audio/stt/{language}` | 语音转文本（指定语言） | multipart/form-data |
-| POST | `/api/audio/stt/batch` | 批量语音识别 | multipart/form-data |
+| POST | `/api/audio/stt/batch`      | 批量语音识别           | multipart/form-data |
 
 #### 5.1.2 请求/响应示例
 
 ##### 语音转文本
 
 **请求**：
+
 ```bash
 curl -X POST http://localhost:8080/api/audio/stt \
   -F "audio=@test.wav"
 ```
 
 **响应**：
+
 ```json
 {
   "text": "你好，这是一个语音识别测试。",
@@ -764,12 +775,14 @@ curl -X POST http://localhost:8080/api/audio/stt \
 ##### 指定语言识别
 
 **请求**：
+
 ```bash
 curl -X POST http://localhost:8080/api/audio/stt/zh \
   -F "audio=@chinese-audio.wav"
 ```
 
 **响应**：
+
 ```json
 {
   "text": "这是一段中文语音",
@@ -781,6 +794,7 @@ curl -X POST http://localhost:8080/api/audio/stt/zh \
 ##### 批量语音识别
 
 **请求**：
+
 ```bash
 curl -X POST http://localhost:8080/api/audio/stt/batch \
   -F "audios=@audio1.wav" \
@@ -788,6 +802,7 @@ curl -X POST http://localhost:8080/api/audio/stt/batch \
 ```
 
 **响应**：
+
 ```json
 [
   {
@@ -1182,6 +1197,9 @@ main();
 ### 6.1 编译项目
 
 ```bash
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-ollama-audio-whisper
 mvn clean install -DskipTests
 ```
@@ -1189,39 +1207,37 @@ mvn clean install -DskipTests
 ### 6.2 启动应用
 
 **开发模式**：
+
 ```bash
 mvn spring-boot:run
 ```
 
 **生产模式**：
+
 ```bash
 java -jar target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
 ```
 
 **带参数启动**：
+
 ```bash
-java -jar \
-  -Xms2g \
-  -Xmx4g \
-  -Dwhisper.model.path=/models/ggml-base.bin \
-  -Dserver.port=8080 \
-  target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
+export WHISPER_MODEL=/models/ggml-base.bin
+java -Xms2g -Xmx4g -Dserver.port=8080 \
+  -jar target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
 ```
 
 ### 6.3 验证服务
 
 ```bash
-# 检查健康状态
-curl http://localhost:8080/actuator/health
-
-# 访问 Knife4j API 文档
-open http://localhost:8080/doc.html
+# 查看接口说明
+open http://localhost:8080/swagger-ui.html
 
 # 测试语音识别
-curl -X POST http://localhost:8080/api/audio/stt \
-  -F "audio=@test.wav" \
-  | jq '.'
+curl -X POST http://localhost:8080/v1/audio/transcriptions -F "file=@test.wav" | jq '.'
 ```
+
+如果 WAV 文件头不正确，接口返回 400。模型文件不存在或无法启动 `whisper-cli` 时返回 503，转录失败返回 422，超过 90 秒返回
+504。
 
 ---
 
@@ -1234,25 +1250,27 @@ curl -X POST http://localhost:8080/api/audio/stt \
 **测试环境**：M1 MacBook Pro, 16GB RAM, macOS 14
 
 | 模型大小 | 参数量 | 准确率 (LibriSpeech) | 实时率 | 内存占用 | CPU 使用率 |
-|----------|--------|---------------------|--------|----------|-----------|
-| tiny | 39M | 92.1% | 0.18x | 500MB | 40% |
-| base | 74M | 94.5% | 0.32x | 1GB | 60% |
-| small | 244M | 96.2% | 0.45x | 2GB | 80% |
-| medium | 769M | 97.8% | 0.68x | 5GB | 120% |
-| large-v3 | 1550M | 98.7% | 1.20x | 10GB | 200% |
+|----------|--------|----------------------|--------|----------|------------|
+| tiny     | 39M    | 92.1%                | 0.18x  | 500MB    | 40%        |
+| base     | 74M    | 94.5%                | 0.32x  | 1GB      | 60%        |
+| small    | 244M   | 96.2%                | 0.45x  | 2GB      | 80%        |
+| medium   | 769M   | 97.8%                | 0.68x  | 5GB      | 120%       |
+| large-v3 | 1550M  | 98.7%                | 1.20x  | 10GB     | 200%       |
 
 **说明**：
+
 - 实时率 < 1.0 表示处理速度快于实时播放
 - base 模型在准确率和速度之间达到最佳平衡
 
 #### 6.4.2 TTS 语音合成性能
 
-| 方案 | 平均生成速度 | MOS 评分 | 多语言 | 部署方式 | 延迟 |
-|------|-------------|----------|--------|----------|------|
-| Edge-TTS | 25x 实时 | 4.5/5 | 40+ | 云服务 | 200-500ms |
-| ChatTTS | 15x 实时 | 4.2/5 | 中英文 | 本地部署 | 100-300ms |
+| 方案     | 平均生成速度 | MOS 评分 | 多语言 | 部署方式 | 延迟      |
+|----------|--------------|----------|--------|----------|-----------|
+| Edge-TTS | 25x 实时     | 4.5/5    | 40+    | 云服务   | 200-500ms |
+| ChatTTS  | 15x 实时     | 4.2/5    | 中英文 | 本地部署 | 100-300ms |
 
 **说明**：
+
 - 生成速度指相对于实时播放的倍速
 - MOS (Mean Opinion Score) 是语音质量的主观评分标准
 
@@ -1260,12 +1278,12 @@ curl -X POST http://localhost:8080/api/audio/stt \
 
 **场景**：用户语音 → Ollama 对话 → TTS 播报
 
-| 环节 | 耗时 | 说明 |
-|------|------|------|
-| Whisper 识别 (base) | 1.5s | 5秒音频 |
-| Ollama 对话 | 0.8s | llama3.2 模型 |
-| Edge-TTS 合成 | 0.3s | 50字文本 |
-| **总延迟** | **2.6s** | 可接受范围 |
+| 环节                | 耗时     | 说明          |
+|---------------------|----------|---------------|
+| Whisper 识别 (base) | 1.5s     | 5秒音频       |
+| Ollama 对话         | 0.8s     | llama3.2 模型 |
+| Edge-TTS 合成       | 0.3s     | 50字文本      |
+| **总延迟**          | **2.6s** | 可接受范围    |
 
 ---
 
@@ -1276,6 +1294,7 @@ curl -X POST http://localhost:8080/api/audio/stt \
 #### Q1: Whisper 模型加载失败怎么办？
 
 **症状**：
+
 ```
 Failed to load Whisper model: models/ggml-base.bin
 ```
@@ -1283,24 +1302,27 @@ Failed to load Whisper model: models/ggml-base.bin
 **解决方案**：
 
 1. 确认模型文件存在
+
 ```bash
 ls -lh models/ggml-base.bin
 ```
 
 2. 校验模型文件完整性
+
 ```bash
-# base 模型的 MD5
-md5sum models/ggml-base.bin
-# 应输出: c0d47bb138daa6afdcb7db1ff83ec6c5
+# 和下载页面提供的 SHA-256 校验值比对
+shasum -a 256 "$WHISPER_MODEL"
 ```
 
 3. 重新下载模型
+
 ```bash
 cd models
 wget https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
 ```
 
 4. 检查内存是否充足
+
 ```bash
 free -h
 # base 模型需要至少 1GB 可用内存
@@ -1309,6 +1331,7 @@ free -h
 #### Q2: 语音识别准确率低？
 
 **可能原因**：
+
 1. 音频质量差（噪音、回声）
 2. 模型语言不匹配
 3. 音频格式不支持
@@ -1317,18 +1340,22 @@ free -h
 **解决方案**：
 
 1. 使用更大的模型
-```yaml
-whisper:
-  model: small  # 或 medium, large-v3
+
+```bash
+# 先下载相应的模型文件，再设置路径并重新启动应用
+export WHISPER_MODEL="$PWD/models/ggml-small.bin"
 ```
 
-2. 指定正确的语言
+2. 指定正确的语言（第 4.5 节的扩展接口）
+
 ```bash
 curl -X POST http://localhost:8080/api/audio/stt/zh \
   -F "audio=@chinese.wav"
 ```
 
 3. 音频预处理
+   下面是预处理参数的示例。使用仓库的转录接口时，先在上传前完成采样率转换和静音处理。
+
 ```yaml
 whisper:
   sample-rate: 16000
@@ -1337,6 +1364,7 @@ whisper:
 ```
 
 4. 提高音频质量
+
 - 使用 16kHz 采样率
 - 减少背景噪音
 - 避免音频压缩
@@ -1344,6 +1372,7 @@ whisper:
 #### Q3: 批量识别内存溢出？
 
 **症状**：
+
 ```
 java.lang.OutOfMemoryError: Java heap space
 ```
@@ -1351,25 +1380,28 @@ java.lang.OutOfMemoryError: Java heap space
 **解决方案**：
 
 1. 增加 JVM 堆内存
+
 ```bash
 java -Xms4g -Xmx8g \
-  -jar target/spring-ai-ollama-audio-whisper.jar
+  -jar target/spring-ai-ollama-audio-whisper-1.0.0-SNAPSHOT.jar
 ```
 
 2. 限制批量大小
+
 ```java
 @Value("${whisper.batch.max-size:10}")
 private int maxBatchSize;
 
 public List<Map<String, Object>> batchTranscribe(List<MultipartFile> audioFiles) {
-    List<MultipartFile> batch = audioFiles.stream()
-        .limit(maxBatchSize)
-        .collect(Collectors.toList());
-    // ...
+    if (audioFiles.size() > maxBatchSize) {
+        throw new IllegalArgumentException("请分批提交音频");
+    }
+    return audioFiles.stream().map(this::transcribe).toList();
 }
 ```
 
 3. 使用流式处理
+
 ```java
 public Stream<Map<String, Object>> streamTranscribe(Stream<MultipartFile> audioFiles) {
     return audioFiles.map(this::transcribe);
@@ -1379,6 +1411,7 @@ public Stream<Map<String, Object>> streamTranscribe(Stream<MultipartFile> audioF
 #### Q4: Edge-TTS 无法调用？
 
 **症状**：
+
 ```
 Failed to connect to Edge-TTS service
 ```
@@ -1386,12 +1419,15 @@ Failed to connect to Edge-TTS service
 **解决方案**：
 
 1. 检查网络连接
+
 ```bash
 # 测试 Edge-TTS 服务
 curl -I https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1
 ```
 
 2. 配置代理（如需要）
+   以下代理参数需由调用 Edge-TTS 的客户端读取。
+
 ```yaml
 edge-tts:
   proxy:
@@ -1406,23 +1442,27 @@ edge-tts:
 **优化方案**：
 
 1. 使用更小的模型
+
 ```yaml
 whisper:
   model: tiny  # 或 base
 ```
 
 2. 启用 GPU 加速（如果支持）
+
 ```bash
 # 安装 CUDA 版本的 whisper.cpp
 ```
 
 3. 调整线程数
+
 ```yaml
 whisper:
   threads: 4  # 根据 CPU 核心数调整
 ```
 
 4. 使用异步处理
+
 ```java
 @Async
 public CompletableFuture<Map<String, Object>> transcribeAsync(MultipartFile audio) {
@@ -1437,11 +1477,11 @@ public CompletableFuture<Map<String, Object>> transcribeAsync(MultipartFile audi
 ### 8.1 官方文档
 
 - **Spring AI Audio**：https://docs.spring.io/spring-ai/reference/api/audio/
-  - Audio Transcriptions（语音转录）
-  - Audio Speech（语音合成）
+    - Audio Transcriptions（语音转录）
+    - Audio Speech（语音合成）
 - **Whisper.cpp**：https://github.com/ggerganov/whisper.cpp
-  - Benchmark（性能基准）
-  - API Reference（API 参考）
+    - Benchmark（性能基准）
+    - API Reference（API 参考）
 - **Edge-TTS Java**：https://github.com/WhiteMagic2014/tts-edge-java
 - **ChatTTS**：https://github.com/2noise/ChatTTS
 
@@ -1472,13 +1512,14 @@ public CompletableFuture<Map<String, Object>> transcribeAsync(MultipartFile audi
 - **Edge-TTS Java**：MIT License
 - **ChatTTS**：MIT License
 
-本项目遵循 Apache License 2.0 开源许可证，第三方组件遵循各自许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)，第三方组件遵循各自许可证。
 
 ---
 
 ### 8.6 致谢
 
-- **OpenAI Whisper 团队**：提供基于 Transformer 的端到端语音识别模型，在 99 种语言的语音识别任务上达到 SOTA 性能，对口音和背景噪音具有强鲁棒性
+- **OpenAI Whisper 团队**：提供基于 Transformer 的端到端语音识别模型，在 99 种语言的语音识别任务上达到 SOTA
+  性能，对口音和背景噪音具有强鲁棒性
 - **Georgi Gerganov**：开发 whisper.cpp，将 Whisper 模型高效移植到 C/C++，实现 CPU 环境下的实时推理，使语音识别在边缘设备上成为可能
 - **Microsoft**：提供 Edge-TTS 在线语音合成服务，支持 40+ 语言和 200+ 音色，基于神经网络的语音合成技术达到 MOS 4.5/5 的高质量评分
 - **ChatTTS 开源社区**：提供专门针对对话场景优化的语音合成方案，支持韵律控制和多说话人，使 AI 对话更加自然

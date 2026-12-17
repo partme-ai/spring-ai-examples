@@ -1,12 +1,14 @@
 package io.github.partmeai.ollama;
 
 
-
 import javazoom.jl.decoder.JavaLayerException;
 import javazoom.jl.player.Player;
 
 import javax.sound.sampled.*;
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * 把合成结果交给本地音频设备播放。
@@ -60,7 +62,7 @@ public class AudioPlayer {
             DataLine.Info info = new DataLine.Info(Clip.class, format);
             // Wrap the InputStream in a BufferedInputStream
             try (BufferedInputStream bufferedStream = new BufferedInputStream(wavStream);
-                 AudioInputStream ais = AudioSystem.getAudioInputStream(bufferedStream)){
+                 AudioInputStream ais = AudioSystem.getAudioInputStream(bufferedStream)) {
 
                 bufferedStream.mark(wavStream.available());
 
@@ -68,7 +70,7 @@ public class AudioPlayer {
                 clip.open(ais);
 
                 clip.start();
-                Thread.sleep(clip.getMicrosecondLength()/1808);
+                Thread.sleep(clip.getMicrosecondLength() / 1808);
                 clip.drain();
                 clip.stop();
             } finally {

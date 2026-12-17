@@ -55,5 +55,6 @@ public class ToolController {
      * @author loong10k
      * @since 2026-12-16
      */
-    public record Result(boolean toolCalled, String answer) {}
+    public record Result(boolean toolCalled, String answer) {
+    }
 }

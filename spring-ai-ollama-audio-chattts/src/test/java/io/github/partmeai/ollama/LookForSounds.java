@@ -19,7 +19,7 @@ public class LookForSounds {
     /**
      * 用于定位条目的键集合。
      */
-    private static final String[] keys = { "a", "ai", "an", "ang", "ao", "ba", "bai", "ban", "bang", "bao", "bei",
+    private static final String[] keys = {"a", "ai", "an", "ang", "ao", "ba", "bai", "ban", "bang", "bao", "bei",
             "ben", "beng", "bi", "bian", "biao", "bie", "bin", "bing", "bo", "bu", "ca", "cai", "can", "cang", "cao",
             "ce", "ceng", "cha", "chai", "chan", "chang", "chao", "che", "chen", "cheng", "chi", "chong", "chou", "chu",
             "chuai", "chuan", "chuang", "chui", "chun", "chuo", "ci", "cong", "cou", "cu", "cuan", "cui", "cun", "cuo",
@@ -46,11 +46,11 @@ public class LookForSounds {
             "yao", "ye", "yi", "yin", "ying", "yo", "yong", "you", "yu", "yuan", "yue", "yun", "za", "zai", "zan",
             "zang", "zao", "ze", "zei", "zen", "zeng", "zha", "zhai", "zhan", "zhang", "zhao", "zhe", "zhen", "zheng",
             "zhi", "zhong", "zhou", "zhu", "zhua", "zhuai", "zhuan", "zhuang", "zhui", "zhun", "zhuo", "zi", "zong",
-            "zou", "zu", "zuan", "zui", "zun", "zuo" };
+            "zou", "zu", "zuan", "zui", "zun", "zuo"};
     /**
      * 传给接口或经过映射的值集合。
      */
-    private static final int[] values = { -20319, -20317, -20304, -20295, -20292, -20283, -20265, -20257, -20242,
+    private static final int[] values = {-20319, -20317, -20304, -20295, -20292, -20283, -20265, -20257, -20242,
             -20230, -20051, -20036, -20032, -20026, -20002, -19990, -19986, -19982, -19976, -19805, -19784, -19775,
             -19774, -19763, -19756, -19751, -19746, -19741, -19739, -19728, -19725, -19715, -19540, -19531, -19525,
             -19515, -19500, -19484, -19479, -19467, -19289, -19288, -19281, -19275, -19270, -19263, -19261, -19249,
@@ -80,7 +80,7 @@ public class LookForSounds {
             -11798, -11781, -11604, -11589, -11536, -11358, -11340, -11339, -11324, -11303, -11097, -11077, -11067,
             -11055, -11052, -11045, -11041, -11038, -11024, -11020, -11019, -11018, -11014, -10838, -10832, -10815,
             -10800, -10790, -10780, -10764, -10587, -10544, -10533, -10519, -10331, -10329, -10328, -10322, -10315,
-            -10309, -10307, -10296, -10281, -10274, -10270, -10262, -10260, -10256, -10254 };
+            -10309, -10307, -10296, -10281, -10274, -10270, -10262, -10260, -10256, -10254};
 
     /**
      * 获取中文code码
@@ -117,8 +117,8 @@ public class LookForSounds {
         } else if (code < -20319 || code > -10247) { // 不知道的字符
             return null;
         }
-        for(int i = values.length-1; i >= 0; i--) {
-            if(values[i] <= code)
+        for (int i = values.length - 1; i >= 0; i--) {
+            if (values[i] <= code)
                 return keys[i];
         }
         return null;
@@ -155,7 +155,7 @@ public class LookForSounds {
     public List<String> getNcnFullSpell(String cnstr) throws Exception {
         char[] py = cnstr.toCharArray();
         List<String> result = new ArrayList<String>();
-        for(int i=0; i < py.length; i++) {
+        for (int i = 0; i < py.length; i++) {
             try {
                 result.add(getFullSpell(py[i]));
             } catch (Exception e) {

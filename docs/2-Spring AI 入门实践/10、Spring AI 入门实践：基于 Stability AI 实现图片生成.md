@@ -2,15 +2,18 @@
 
 ## 一、项目概述
 
-图片生成功能允许开发者通过文本描述来生成高质量的图像。Spring AI 提供了统一的图片生成接口，支持多种图像生成模型。本文将介绍如何使用 Spring AI 集成 Stability AI 进行图片生成，包括简单生成、自定义选项、批量生成等功能。
+图片生成功能允许开发者通过文本描述来生成高质量的图像。Spring AI 提供了统一的图片生成接口，支持多种图像生成模型。本文将介绍如何使用
+Spring AI 集成 Stability AI 进行图片生成，包括简单生成、自定义选项、批量生成等功能。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-stabilityai
 
-**本地路径**：`spring-ai-stabilityai/`
+**本地路径**：[`spring-ai-stabilityai/`](../../spring-ai-stabilityai/)
 
 ### 1.2 核心功能
+
+本例实现了文本到图像的生成。自定义选项和批量生成见第 4.5 节的扩展示例，图片编辑、变体和异步任务需要另行接入。
 
 - **文本到图像**：通过描述生成图像
 - **自定义选项**：配置尺寸、质量、风格等
@@ -21,11 +24,14 @@
 
 ## 二、技术栈
 
-确保已安装：
-- JDK 17+
-- Maven 3.8+
-- IntelliJ IDEA 或 Eclipse
-- Stability AI API 密钥
+| 技术栈       | 版本  | 说明                                       |
+|--------------|-------|--------------------------------------------|
+| Java         | 17+   | 编程语言                                   |
+| Spring Boot  | 4.2.0 | 应用框架                                   |
+| Spring AI    | 2.1.0 | AI 集成框架                                |
+| Maven        | 3.8+  | 项目构建和依赖管理                         |
+| IDE          | -     | IntelliJ IDEA 或 Eclipse                   |
+| Stability AI | -     | 使用 Stability AI API 密钥调用图像生成模型 |
 
 ## 三、核心架构
 
@@ -35,21 +41,21 @@
 
 ### 3.2 常用图像生成模型
 
-| 模型 | 提供商 | 特点 |
-|------|--------|------|
+| 模型             | 提供商       | 特点           |
+|------------------|--------------|----------------|
 | Stable Diffusion | Stability AI | 开源、可自定义 |
-| DALL-E | OpenAI | 高质量、易用 |
-| Midjourney | Midjourney | 艺术风格强 |
-| Imagen | Google | 真实感强 |
+| DALL-E           | OpenAI       | 高质量、易用   |
+| Midjourney       | Midjourney   | 艺术风格强     |
+| Imagen           | Google       | 真实感强       |
 
 ### 3.3 核心概念
 
-| 概念 | 说明 |
-|------|------|
-| ImageModel | 图像生成的统一抽象接口 |
-| ImagePrompt | 封装文本提示和生成选项 |
-| ImageResponse | 包含生成结果和元数据 |
-| ImageOptions | 配置生成参数（尺寸、质量等） |
+| 概念          | 说明                         |
+|---------------|------------------------------|
+| ImageModel    | 图像生成的统一抽象接口       |
+| ImagePrompt   | 封装文本提示和生成选项       |
+| ImageResponse | 包含生成结果和元数据         |
+| ImageOptions  | 配置生成参数（尺寸、质量等） |
 
 ### 3.4 项目结构
 
@@ -66,17 +72,17 @@ spring-ai-stabilityai/
 │   │   │                   └── controller/
 │   │   │                       └── ChatController.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
 └── pom.xml
 ```
 
 ### 3.5 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `SpringAiStabilityAiApplication` | 主应用类 |
-| `ChatController` | REST API 控制器 |
+| 类名                             | 职责            |
+|----------------------------------|-----------------|
+| `SpringAiStabilityAiApplication` | 主应用类        |
+| `ChatController`                 | REST API 控制器 |
 
 ## 四、实现步骤
 
@@ -85,6 +91,8 @@ spring-ai-stabilityai/
 访问 [Stability AI](https://platform.stability.ai/) 注册账户并获取 API 密钥。
 
 ### 4.2 Maven 依赖
+
+下面是独立项目的依赖配置。仓库中的 [`pom.xml`](../../spring-ai-stabilityai/pom.xml) 使用父项目统一管理版本。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -97,7 +105,7 @@ spring-ai-stabilityai/
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.6</version>
+        <version>4.2.0</version>
     </parent>
 
     <groupId>com.github.partmeai</groupId>
@@ -106,13 +114,13 @@ spring-ai-stabilityai/
 
     <properties>
         <java.version>17</java.version>
-        <spring-ai.version>1.1.4</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
         <dependency>
@@ -143,43 +151,55 @@ spring-ai-stabilityai/
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-stabilityai
+在 `src/main/resources/application.properties` 中通过环境变量读取密钥。
 
-  ai:
-    stabilityai:
-      api-key: ${STABILITYAI_API_KEY:your-api-key}
-      image:
-        enabled: true
-        options:
-          model: stable-diffusion-xl
-          width: 1024
-          height: 1024
-          n: 1
-
-server:
-  port: 8080
+```properties
+spring.ai.stabilityai.api-key=${STABILITYAI_API_KEY}
 ```
+
+生成图片的宽度、高度和数量可以在调用时设置，具体取值以所用模型支持的范围为准。
 
 ### 4.4 主应用类
 
 ```java
 package io.github.partmeai.stabilityai;
 
+import org.springframework.ai.image.ImageModel;
+import org.springframework.ai.image.ImagePrompt;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.function.RouterFunction;
+import org.springframework.web.servlet.function.RouterFunctions;
+import org.springframework.web.servlet.function.ServerResponse;
 
 @SpringBootApplication
 public class SpringAiStabilityAiApplication {
+
     public static void main(String[] args) {
         SpringApplication.run(SpringAiStabilityAiApplication.class, args);
+    }
+
+    /**
+     * 函数式路由示例：直接使用 {@link ImageModel}，避免单独引入 spring-ai-client 模块。
+     */
+    @Bean
+    RouterFunction<ServerResponse> routes(ImageModel imageModel) {
+        return RouterFunctions.route()
+            .GET("/ask", req ->
+                ServerResponse.ok().body(
+                    imageModel.call(new ImagePrompt(req.param("question")
+                            .orElse("A mountain at dawn")))))
+            .build();
     }
 }
 ```
 
 ### 4.5 REST 控制器
+
+项目中的 [
+`ChatController`](../../spring-ai-stabilityai/src/main/java/io/github/partmeai/stabilityai/controller/ChatController.java)
+使用 `ImageModel`，`GET /v1/generate` 直接返回 `ImageResponse`。下面增加一个控制器，演示如何读取图片数据和自定义生成选项。
 
 ```java
 package io.github.partmeai.stabilityai.controller;
@@ -187,8 +207,8 @@ package io.github.partmeai.stabilityai.controller;
 import org.springframework.ai.image.Image;
 import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.image.ImageResponse;
-import org.springframework.ai.stabilityai.StabilityAiImageModel;
-import org.springframework.ai.stabilityai.StabilityAiImageOptions;
+import org.springframework.ai.image.ImageModel;
+import org.springframework.ai.stabilityai.api.StabilityAiImageOptions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -197,12 +217,12 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/v1")
-public class ChatController {
+@RequestMapping("/demo/v1")
+public class ImageGenerationController {
 
-    private final StabilityAiImageModel imageModel;
+    private final ImageModel imageModel;
 
-    public ChatController(StabilityAiImageModel imageModel) {
+    public ImageGenerationController(ImageModel imageModel) {
         this.imageModel = imageModel;
     }
 
@@ -213,8 +233,8 @@ public class ChatController {
         Image image = response.getResult().getOutput();
 
         return Map.of(
-            "url", image.getUrl(),
-            "revisedPrompt", image.getRevisedPrompt()
+            "url", java.util.Objects.toString(image.getUrl(), ""),
+            "b64Json", java.util.Objects.toString(image.getB64Json(), "")
         );
     }
 
@@ -226,10 +246,9 @@ public class ChatController {
         Integer n = (Integer) request.getOrDefault("n", 1);
 
         StabilityAiImageOptions options = StabilityAiImageOptions.builder()
-                .withModel("stable-diffusion-xl")
-                .withWidth(width)
-                .withHeight(height)
-                .withN(Math.min(n, 4))
+            .width(width)
+            .height(height)
+            .n(Math.max(1, Math.min(n, 4)))
                 .build();
 
         ImagePrompt imagePrompt = new ImagePrompt(prompt, options);
@@ -239,8 +258,8 @@ public class ChatController {
                 .map(result -> {
                     Image image = result.getOutput();
                     return Map.<String, Object>of(
-                        "url", image.getUrl(),
-                        "revisedPrompt", image.getRevisedPrompt()
+                    "url", java.util.Objects.toString(image.getUrl(), ""),
+                    "b64Json", java.util.Objects.toString(image.getB64Json(), "")
                     );
                 })
                 .collect(Collectors.toList());
@@ -258,6 +277,9 @@ public class ChatController {
 #### 4.6.1 本地运行
 
 ```bash
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-stabilityai
 export STABILITYAI_API_KEY=your-api-key
 mvn spring-boot:run
@@ -266,9 +288,9 @@ mvn spring-boot:run
 #### 4.6.2 打包部署
 
 ```bash
-mvn clean package -DskipTests
-export STABILITYAI_API_KEY=your-api-key
-java -jar target/spring-ai-stabilityai-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -pl spring-ai-stabilityai -am package
+java -jar spring-ai-stabilityai/target/spring-ai-stabilityai-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -277,32 +299,43 @@ java -jar target/spring-ai-stabilityai-1.0.0-SNAPSHOT.jar
 
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单生成 | GET | `/v1/generate` | 通过 URL 参数生成图片 |
-| 选项生成 | POST | `/v1/generate` | 带自定义选项的图片生成 |
-
-#### 5.1.2 接口使用示例
-
-##### 简单生成
+可以直接调用项目中的接口。
 
 ```bash
 curl -G "http://localhost:8080/v1/generate" \
   --data-urlencode "message=A red apple on white background"
 ```
 
+也可以用 `GET /ask?question=...`。两种方式都返回 `ImageResponse`。图片数据可能是 Base64，不能假定一定有 URL。以下接口和客户端示例对应第
+4.5 节。
+
+| 接口     | 方法 | 路径                | 说明                   |
+|----------|------|---------------------|------------------------|
+| 简单生成 | GET  | `/demo/v1/generate` | 通过 URL 参数生成图片  |
+| 选项生成 | POST | `/demo/v1/generate` | 带自定义选项的图片生成 |
+
+#### 5.1.2 接口使用示例
+
+##### 简单生成
+
+```bash
+curl -G "http://localhost:8080/demo/v1/generate" \
+  --data-urlencode "message=A red apple on white background"
+```
+
 响应：
+
 ```json
 {
-  "url": "https://...",
-  "revisedPrompt": "A red apple on white background"
+  "url": "",
+  "b64Json": "..."
 }
 ```
 
 ##### 自定义选项生成
 
 ```bash
-curl -X POST http://localhost:8080/v1/generate \
+curl -X POST http://localhost:8080/demo/v1/generate \
   -H "Content-Type: application/json" \
   -d '{
     "prompt": "A beautiful sunset over the ocean",
@@ -313,14 +346,13 @@ curl -X POST http://localhost:8080/v1/generate \
 ```
 
 响应：
+
 ```json
 {
   "count": 2,
   "images": [
-    {
-      "url": "https://...",
-      "revisedPrompt": "..."
-    }
+    {"url": "", "b64Json": "..."},
+    {"url": "", "b64Json": "..."}
   ]
 }
 ```
@@ -329,17 +361,15 @@ curl -X POST http://localhost:8080/v1/generate \
 
 ```python
 import requests
-import urllib.parse
 
 class ImageGenerationClient:
     def __init__(self, base_url="http://localhost:8080"):
         self.base_url = base_url
 
     def generate(self, prompt):
-        encoded_prompt = urllib.parse.quote(prompt)
         response = requests.get(
-            f"{self.base_url}/v1/generate",
-            params={"message": encoded_prompt}
+            f"{self.base_url}/demo/v1/generate",
+            params={"message": prompt}
         )
         return response.json()
 
@@ -351,7 +381,7 @@ class ImageGenerationClient:
             "n": n
         }
         response = requests.post(
-            f"{self.base_url}/v1/generate",
+            f"{self.base_url}/demo/v1/generate",
             json=data
         )
         return response.json()
@@ -360,7 +390,7 @@ client = ImageGenerationClient()
 
 # 简单生成
 result = client.generate("一只可爱的猫咪")
-print(f"图片 URL: {result['url']}")
+print("图片 URL:", result["url"] or "图片已通过 b64Json 返回")
 
 # 自定义选项
 result = client.generate_with_options(
@@ -394,12 +424,12 @@ public class ImageGenerationClient {
     }
 
     public Map<String, Object> generate(String prompt) {
-        String url = baseUrl + "/v1/generate?message=" + encode(prompt);
-        return restTemplate.getForObject(url, Map.class);
+        String url = baseUrl + "/demo/v1/generate?message=" + encode(prompt);
+        return restTemplate.getForObject(java.net.URI.create(url), Map.class);
     }
 
     public Map<String, Object> generateWithOptions(String prompt, int width, int height, int n) {
-        String url = baseUrl + "/v1/generate";
+        String url = baseUrl + "/demo/v1/generate";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -418,7 +448,7 @@ public class ImageGenerationClient {
 
     private String encode(String value) {
         try {
-            return java.net.URLEncoder.encode(value, "UTF-8");
+            return java.net.URLEncoder.encode(value, "UTF-8").replace("+", "%20");
         } catch (Exception e) {
             throw new RuntimeException("编码失败", e);
         }
@@ -429,7 +459,8 @@ public class ImageGenerationClient {
 
         // 简单生成
         Map<String, Object> result = client.generate("一只可爱的猫咪");
-        System.out.println("图片 URL: " + result.get("url"));
+        System.out.println("图片 URL: " + ("".equals(result.get("url")) ?
+                "图片已通过 b64Json 返回" : result.get("url")));
 
         // 自定义选项
         result = client.generateWithOptions("美丽的山水风景", 1024, 768, 2);
@@ -444,14 +475,15 @@ public class ImageGenerationClient {
 
 ```bash
 # 设置 API 密钥
-export STABILITYAI_API_KEY=your-api-key
+: "${STABILITYAI_API_KEY:?请先设置 STABILITYAI_API_KEY}"
 ```
 
 ### 6.2 启动应用
 
 ```bash
-cd spring-ai-stabilityai
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -pl spring-ai-stabilityai -am package
+java -jar spring-ai-stabilityai/target/spring-ai-stabilityai-1.0.0-SNAPSHOT.jar
 ```
 
 ### 6.3 简单测试
@@ -466,6 +498,7 @@ curl -G "http://localhost:8080/v1/generate" \
 **待补充**：Stability AI 官方暂未提供公开的性能基准数据。
 
 如需了解模型性能信息，请访问：
+
 - Stability AI 官方文档：https://platform.stability.ai/docs
 - Stable Diffusion 基准测试：https://platform.stability.ai/docs/benchmarking
 
@@ -489,6 +522,7 @@ curl -G "http://localhost:8080/v1/generate" \
 **Q: 如何生成特定风格的图片？**
 
 在提示词中明确说明风格，例如：
+
 - "印象派风格的风景画"
 - "赛博朋克风格的城市夜景"
 - "水彩画风格的花卉"
@@ -518,7 +552,7 @@ curl -G "http://localhost:8080/v1/generate" \
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)。
 
 ### 8.2 致谢
 

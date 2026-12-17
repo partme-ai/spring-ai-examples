@@ -1,30 +1,480 @@
-{"group":"S01","split":"train","questions":["我的包裹呢","买错了怎么申请退款","退款申请交了三天了，钱呢","我想开电子发票","怎么修改昵称"],"followup":"昨天晚上下单的那块","order":"A","shipping":"IN_TRANSIT","refund":"FAILED","closing":"明天能到吗"}
-{"group":"S02","split":"train","questions":["我的快递到哪了","手表能退吗","帮我查退款进度","怎么开发票","你好"],"followup":"昨天买的","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"帮我催一下"}
-{"group":"S03","split":"train","questions":["物流到哪了","还没申请，能退款吗","退款一直不到账","发票抬头写错了","怎么改密码"],"followup":"昨晚下单的","order":"A","shipping":"FAILED","refund":"REFUNDING","closing":"现在是什么情况"}
-{"group":"S04","split":"train","questions":["手表发货了吗","刚收到表如何退货","昨天申请退款了怎么还没到账","发票能补开吗","会员积分怎么兑换"],"followup":"上周买的那个","order":"B","shipping":"FAILED","refund":"FAILED","closing":"还要等几天"}
-{"group":"S05","split":"train","questions":["查询物流","如何退款","退钱进展怎么样","发票在哪下载","你叫什么名字"],"followup":"买给朋友的","order":"A","shipping":"IN_TRANSIT","refund":"REFUNDING","closing":"帮我确认一下"}
-{"group":"S06","split":"train","questions":["帮忙看下配送进度","过几天还能退吗","退货审核到哪一步了","请开票","如何设置手表时间"],"followup":"上次下单的","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"有消息了吗"}
-{"group":"S07","split":"train","questions":["快递好久没来","包装拆了可以退货吗","退款审核通过了吗","我需要报销凭证","你会说英语吗"],"followup":"最新那一笔","order":"A","shipping":"FAILED","refund":"FAILED","closing":"现在进展怎么样"}
-{"group":"S08","split":"train","questions":["查一下快件状态","想要退钱在哪里申请","我的退款什么时候能到账","怎么补开发票","能不能换头像"],"followup":"昨天的那件","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"明天出差来得及吗"}
-{"group":"S09","split":"train","questions":["我的手表到哪儿了","如何申请退货退款","退货申请提交了，能看看进度吗","买手表的票在哪里","今天营业吗"],"followup":"昨天下单送人的","order":"A","shipping":"IN_TRANSIT","refund":"REFUNDING","closing":"能保证明天好吗"}
-{"group":"S10","split":"train","questions":["包裹一直没收到","售后退款需要哪些条件","能查下退款到哪里了","开票可以填公司吗","谢谢你"],"followup":"刚才说的那一个","order":"B","shipping":"DELIVERED","refund":"FAILED","closing":"请再看看"}
-{"group":"S11","split":"train","questions":["物流多久能送到","这款手表买重了能退吗","帮查售后退款进度","我想开张发票","有人吗"],"followup":"就是黑色的","order":"A","shipping":"FAILED","refund":"REFUNDING","closing":"可以快点吗"}
-{"group":"S12","split":"train","questions":["我下的单什么时候发货","我要申请退款","钱已经退了吗","开具发票需要什么","怎么注册新账号"],"followup":"购买两件的订单","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"还是不清楚"}
-{"group":"S13","split":"train","questions":["查下订单快递","想退货怎么办","怎么还没有收到退款","我要增值税发票","会员名怎么修改"],"followup":"早上那次","order":"A","shipping":"IN_TRANSIT","refund":"FAILED","closing":"今天能到吗"}
-{"group":"S14","split":"train","questions":["昨晚买的手表寄出来没","退货的条件是什么","售后退款审核了好几天","开票税号怎么填","我的优惠券呢"],"followup":"前天那笔","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"麻烦核实"}
-{"group":"S15","split":"train","questions":["我的件到哪里啦","换货还是退款怎么申请","退回去了，钱呢","请问怎么索取发票","今天天气如何"],"followup":"蓝色表带的","order":"A","shipping":"FAILED","refund":"REFUNDING","closing":"帮忙跟进一下"}
-{"group":"S16","split":"train","questions":["订单物流查询","申请退款要交什么资料","款项退到银行卡了吗","我需要电子票据","个人资料怎么改"],"followup":"刚刚提到的那块","order":"B","shipping":"DELIVERED","refund":"FAILED","closing":"什么时候有结果"}
-{"group":"S17","split":"train","questions":["帮查物流状态","不喜欢可以退吗","退款申请处理完了吗","能给我开发票报销吗","怎么找人工"],"followup":"周一那次","order":"A","shipping":"IN_TRANSIT","refund":"REFUNDING","closing":"明天一定行吧"}
-{"group":"S18","split":"train","questions":["快递派送了吗","买错颜色怎么申请退款","提交后一直没有退钱","我想开发票","你是谁"],"followup":"上回购买的","order":"B","shipping":"FAILED","refund":"REFUNDING","closing":"还能赶上么"}
-{"group":"S19","split":"train","questions":["我的手表怎么还没到","退货政策是什么","为什么退款还没到","怎么开公司抬头","怎么解绑账号"],"followup":"给家人买的","order":"A","shipping":"FAILED","refund":"FAILED","closing":"要等到哪天"}
-{"group":"S20","split":"train","questions":["订单现在运输到哪了","手表坏了能退货吗","钱退了两天卡里还没见到","可以重开发票吗","积分是怎么用的"],"followup":"下单时间最晚的","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"尽快帮我处理"}
-{"group":"S21","split":"valid","questions":["物流有更新吗","收到三天还可以退吗","申请的退款审批完了吗","能否发张发票","周末开门吗"],"followup":"昨夜买的那份","order":"A","shipping":"IN_TRANSIT","refund":"REFUNDING","closing":"看到进度了吗"}
-{"group":"S22","split":"valid","questions":["查包裹派送进展","怎么发起退货","退款退回卡里了吗","我想获取电子发票","我想改头像"],"followup":"订单列表第二笔","order":"B","shipping":"DELIVERED","refund":"FAILED","closing":"求确认"}
-{"group":"S23","split":"valid","questions":["手表快递几时发","商品有问题想退钱怎么办","退货款怎么还没回来","开票入口在哪个页面","能修改我的昵称吗"],"followup":"前天晚上那单","order":"A","shipping":"FAILED","refund":"REFUNDING","closing":"明天到底行不行"}
-{"group":"S24","split":"valid","questions":["订单怎么还没派送","退货需要满足哪些条件","退款处理到哪一步了","发票可以重新申请吗","积分能换啥"],"followup":"这个月第一单","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"消息准确吗"}
-{"group":"S25","split":"test","questions":["查一下我的包裹","手表拆封了还能退吗","昨天申请退款了怎么还没打款","买手表的电子发票在哪里下载","怎样修改会员昵称"],"followup":"昨天晚上买表的那单","order":"A","shipping":"FAILED","refund":"FAILED","closing":"能保证明天送到吗"}
-{"group":"S26","split":"test","questions":["手表的物流到哪里了","退货要准备哪些材料","退款进度在哪里能看到","开票信息写成公司抬头怎么做","如何恢复出厂设置"],"followup":"上一周的那次","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"现在查到了没有"}
-{"group":"S27","split":"test","questions":["快件怎么一直停在中转站","买错了可以退钱吗","售后申请审核进度在哪里查","发票能发到邮箱吗","能帮我查会员积分吗"],"followup":"说的是白色那件","order":"A","shipping":"FAILED","refund":"REFUNDING","closing":"你能确认明天吗"}
-{"group":"S28","split":"test","questions":["昨天下单的手表发货了没有","新买的如何申请退款","手表退回去了钱还没到","报销要电子票如何开","怎么更换头像"],"followup":"刚才说的第二块表","order":"B","shipping":"DELIVERED","refund":"FAILED","closing":"我急着出差"}
-{"group":"S29","split":"test","questions":["东西已经寄出来了吗","退货怎么操作呢","退款为何迟迟没到账","给我开公司发票","请问营业时间"],"followup":"订单号最靠前那笔","order":"A","shipping":"IN_TRANSIT","refund":"REFUNDING","closing":"什么时候能办好"}
-{"group":"S30","split":"test","questions":["快递是不是已经签收了","退货退款有条件限制吗","我想知道退钱的进度","补发票需要什么资料","晚上好"],"followup":"买给孩子的那块","order":"B","shipping":"DELIVERED","refund":"REFUNDING","closing":"确定有结果吗"}
+{
+  "group": "S01",
+  "split": "train",
+  "questions": [
+    "我的包裹呢",
+    "买错了怎么申请退款",
+    "退款申请交了三天了，钱呢",
+    "我想开电子发票",
+    "怎么修改昵称"
+  ],
+  "followup": "昨天晚上下单的那块",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "FAILED",
+  "closing": "明天能到吗"
+}
+{
+  "group": "S02",
+  "split": "train",
+  "questions": [
+    "我的快递到哪了",
+    "手表能退吗",
+    "帮我查退款进度",
+    "怎么开发票",
+    "你好"
+  ],
+  "followup": "昨天买的",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "帮我催一下"
+}
+{
+  "group": "S03",
+  "split": "train",
+  "questions": [
+    "物流到哪了",
+    "还没申请，能退款吗",
+    "退款一直不到账",
+    "发票抬头写错了",
+    "怎么改密码"
+  ],
+  "followup": "昨晚下单的",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "现在是什么情况"
+}
+{
+  "group": "S04",
+  "split": "train",
+  "questions": [
+    "手表发货了吗",
+    "刚收到表如何退货",
+    "昨天申请退款了怎么还没到账",
+    "发票能补开吗",
+    "会员积分怎么兑换"
+  ],
+  "followup": "上周买的那个",
+  "order": "B",
+  "shipping": "FAILED",
+  "refund": "FAILED",
+  "closing": "还要等几天"
+}
+{
+  "group": "S05",
+  "split": "train",
+  "questions": [
+    "查询物流",
+    "如何退款",
+    "退钱进展怎么样",
+    "发票在哪下载",
+    "你叫什么名字"
+  ],
+  "followup": "买给朋友的",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "REFUNDING",
+  "closing": "帮我确认一下"
+}
+{
+  "group": "S06",
+  "split": "train",
+  "questions": [
+    "帮忙看下配送进度",
+    "过几天还能退吗",
+    "退货审核到哪一步了",
+    "请开票",
+    "如何设置手表时间"
+  ],
+  "followup": "上次下单的",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "有消息了吗"
+}
+{
+  "group": "S07",
+  "split": "train",
+  "questions": [
+    "快递好久没来",
+    "包装拆了可以退货吗",
+    "退款审核通过了吗",
+    "我需要报销凭证",
+    "你会说英语吗"
+  ],
+  "followup": "最新那一笔",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "FAILED",
+  "closing": "现在进展怎么样"
+}
+{
+  "group": "S08",
+  "split": "train",
+  "questions": [
+    "查一下快件状态",
+    "想要退钱在哪里申请",
+    "我的退款什么时候能到账",
+    "怎么补开发票",
+    "能不能换头像"
+  ],
+  "followup": "昨天的那件",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "明天出差来得及吗"
+}
+{
+  "group": "S09",
+  "split": "train",
+  "questions": [
+    "我的手表到哪儿了",
+    "如何申请退货退款",
+    "退货申请提交了，能看看进度吗",
+    "买手表的票在哪里",
+    "今天营业吗"
+  ],
+  "followup": "昨天下单送人的",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "REFUNDING",
+  "closing": "能保证明天好吗"
+}
+{
+  "group": "S10",
+  "split": "train",
+  "questions": [
+    "包裹一直没收到",
+    "售后退款需要哪些条件",
+    "能查下退款到哪里了",
+    "开票可以填公司吗",
+    "谢谢你"
+  ],
+  "followup": "刚才说的那一个",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "FAILED",
+  "closing": "请再看看"
+}
+{
+  "group": "S11",
+  "split": "train",
+  "questions": [
+    "物流多久能送到",
+    "这款手表买重了能退吗",
+    "帮查售后退款进度",
+    "我想开张发票",
+    "有人吗"
+  ],
+  "followup": "就是黑色的",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "可以快点吗"
+}
+{
+  "group": "S12",
+  "split": "train",
+  "questions": [
+    "我下的单什么时候发货",
+    "我要申请退款",
+    "钱已经退了吗",
+    "开具发票需要什么",
+    "怎么注册新账号"
+  ],
+  "followup": "购买两件的订单",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "还是不清楚"
+}
+{
+  "group": "S13",
+  "split": "train",
+  "questions": [
+    "查下订单快递",
+    "想退货怎么办",
+    "怎么还没有收到退款",
+    "我要增值税发票",
+    "会员名怎么修改"
+  ],
+  "followup": "早上那次",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "FAILED",
+  "closing": "今天能到吗"
+}
+{
+  "group": "S14",
+  "split": "train",
+  "questions": [
+    "昨晚买的手表寄出来没",
+    "退货的条件是什么",
+    "售后退款审核了好几天",
+    "开票税号怎么填",
+    "我的优惠券呢"
+  ],
+  "followup": "前天那笔",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "麻烦核实"
+}
+{
+  "group": "S15",
+  "split": "train",
+  "questions": [
+    "我的件到哪里啦",
+    "换货还是退款怎么申请",
+    "退回去了，钱呢",
+    "请问怎么索取发票",
+    "今天天气如何"
+  ],
+  "followup": "蓝色表带的",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "帮忙跟进一下"
+}
+{
+  "group": "S16",
+  "split": "train",
+  "questions": [
+    "订单物流查询",
+    "申请退款要交什么资料",
+    "款项退到银行卡了吗",
+    "我需要电子票据",
+    "个人资料怎么改"
+  ],
+  "followup": "刚刚提到的那块",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "FAILED",
+  "closing": "什么时候有结果"
+}
+{
+  "group": "S17",
+  "split": "train",
+  "questions": [
+    "帮查物流状态",
+    "不喜欢可以退吗",
+    "退款申请处理完了吗",
+    "能给我开发票报销吗",
+    "怎么找人工"
+  ],
+  "followup": "周一那次",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "REFUNDING",
+  "closing": "明天一定行吧"
+}
+{
+  "group": "S18",
+  "split": "train",
+  "questions": [
+    "快递派送了吗",
+    "买错颜色怎么申请退款",
+    "提交后一直没有退钱",
+    "我想开发票",
+    "你是谁"
+  ],
+  "followup": "上回购买的",
+  "order": "B",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "还能赶上么"
+}
+{
+  "group": "S19",
+  "split": "train",
+  "questions": [
+    "我的手表怎么还没到",
+    "退货政策是什么",
+    "为什么退款还没到",
+    "怎么开公司抬头",
+    "怎么解绑账号"
+  ],
+  "followup": "给家人买的",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "FAILED",
+  "closing": "要等到哪天"
+}
+{
+  "group": "S20",
+  "split": "train",
+  "questions": [
+    "订单现在运输到哪了",
+    "手表坏了能退货吗",
+    "钱退了两天卡里还没见到",
+    "可以重开发票吗",
+    "积分是怎么用的"
+  ],
+  "followup": "下单时间最晚的",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "尽快帮我处理"
+}
+{
+  "group": "S21",
+  "split": "valid",
+  "questions": [
+    "物流有更新吗",
+    "收到三天还可以退吗",
+    "申请的退款审批完了吗",
+    "能否发张发票",
+    "周末开门吗"
+  ],
+  "followup": "昨夜买的那份",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "REFUNDING",
+  "closing": "看到进度了吗"
+}
+{
+  "group": "S22",
+  "split": "valid",
+  "questions": [
+    "查包裹派送进展",
+    "怎么发起退货",
+    "退款退回卡里了吗",
+    "我想获取电子发票",
+    "我想改头像"
+  ],
+  "followup": "订单列表第二笔",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "FAILED",
+  "closing": "求确认"
+}
+{
+  "group": "S23",
+  "split": "valid",
+  "questions": [
+    "手表快递几时发",
+    "商品有问题想退钱怎么办",
+    "退货款怎么还没回来",
+    "开票入口在哪个页面",
+    "能修改我的昵称吗"
+  ],
+  "followup": "前天晚上那单",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "明天到底行不行"
+}
+{
+  "group": "S24",
+  "split": "valid",
+  "questions": [
+    "订单怎么还没派送",
+    "退货需要满足哪些条件",
+    "退款处理到哪一步了",
+    "发票可以重新申请吗",
+    "积分能换啥"
+  ],
+  "followup": "这个月第一单",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "消息准确吗"
+}
+{
+  "group": "S25",
+  "split": "test",
+  "questions": [
+    "查一下我的包裹",
+    "手表拆封了还能退吗",
+    "昨天申请退款了怎么还没打款",
+    "买手表的电子发票在哪里下载",
+    "怎样修改会员昵称"
+  ],
+  "followup": "昨天晚上买表的那单",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "FAILED",
+  "closing": "能保证明天送到吗"
+}
+{
+  "group": "S26",
+  "split": "test",
+  "questions": [
+    "手表的物流到哪里了",
+    "退货要准备哪些材料",
+    "退款进度在哪里能看到",
+    "开票信息写成公司抬头怎么做",
+    "如何恢复出厂设置"
+  ],
+  "followup": "上一周的那次",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "现在查到了没有"
+}
+{
+  "group": "S27",
+  "split": "test",
+  "questions": [
+    "快件怎么一直停在中转站",
+    "买错了可以退钱吗",
+    "售后申请审核进度在哪里查",
+    "发票能发到邮箱吗",
+    "能帮我查会员积分吗"
+  ],
+  "followup": "说的是白色那件",
+  "order": "A",
+  "shipping": "FAILED",
+  "refund": "REFUNDING",
+  "closing": "你能确认明天吗"
+}
+{
+  "group": "S28",
+  "split": "test",
+  "questions": [
+    "昨天下单的手表发货了没有",
+    "新买的如何申请退款",
+    "手表退回去了钱还没到",
+    "报销要电子票如何开",
+    "怎么更换头像"
+  ],
+  "followup": "刚才说的第二块表",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "FAILED",
+  "closing": "我急着出差"
+}
+{
+  "group": "S29",
+  "split": "test",
+  "questions": [
+    "东西已经寄出来了吗",
+    "退货怎么操作呢",
+    "退款为何迟迟没到账",
+    "给我开公司发票",
+    "请问营业时间"
+  ],
+  "followup": "订单号最靠前那笔",
+  "order": "A",
+  "shipping": "IN_TRANSIT",
+  "refund": "REFUNDING",
+  "closing": "什么时候能办好"
+}
+{
+  "group": "S30",
+  "split": "test",
+  "questions": [
+    "快递是不是已经签收了",
+    "退货退款有条件限制吗",
+    "我想知道退钱的进度",
+    "补发票需要什么资料",
+    "晚上好"
+  ],
+  "followup": "买给孩子的那块",
+  "order": "B",
+  "shipping": "DELIVERED",
+  "refund": "REFUNDING",
+  "closing": "确定有结果吗"
+}

@@ -19,15 +19,21 @@ import org.springframework.util.Assert;
 public class WhisperAudioTranscriptionResponseMetadata extends AbstractResponseMetadata implements ResponseMetadata {
 
     /**
+     * 缺省元数据或空值的共享实例。
+     */
+    public static final WhisperAudioTranscriptionResponseMetadata NULL = new WhisperAudioTranscriptionResponseMetadata() {
+    };
+    /**
      * 用于格式化模型元数据的模板，初始值为 {@code "{ @type: %1$s, rateLimit: %4$s }"}。
      */
     protected static final String AI_METADATA_STRING = "{ @type: %1$s, rateLimit: %4$s }";
 
     /**
-     * 缺省元数据或空值的共享实例。
+     * 构造 {@code WhisperAudioTranscriptionResponseMetadata} 实例。
      */
-    public static final WhisperAudioTranscriptionResponseMetadata NULL = new WhisperAudioTranscriptionResponseMetadata() {
-    };
+    protected WhisperAudioTranscriptionResponseMetadata() {
+
+    }
 
     /**
      * 使用参数提供的数据创建 {@code WhisperAudioTranscriptionResponseMetadata}。
@@ -51,13 +57,6 @@ public class WhisperAudioTranscriptionResponseMetadata extends AbstractResponseM
         Assert.notNull(result, "ChatTTS Transcription must not be null");
         WhisperAudioTranscriptionResponseMetadata transcriptionResponseMetadata = new WhisperAudioTranscriptionResponseMetadata();
         return transcriptionResponseMetadata;
-    }
-
-    /**
-     * 构造 {@code WhisperAudioTranscriptionResponseMetadata} 实例。
-     */
-    protected WhisperAudioTranscriptionResponseMetadata() {
-
     }
 
 }

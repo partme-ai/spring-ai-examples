@@ -86,5 +86,6 @@ public class HotelCatalog {
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Hotel(@JsonProperty("hotel_id") int id, String name, String address,
-                        String facilities, double price, double rating) {}
+                        String facilities, double price, double rating) {
+    }
 }

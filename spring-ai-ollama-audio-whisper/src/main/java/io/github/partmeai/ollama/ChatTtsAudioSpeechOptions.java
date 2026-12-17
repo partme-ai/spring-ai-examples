@@ -60,6 +60,177 @@ public class ChatTtsAudioSpeechOptions implements ModelOptions {
     }
 
     /**
+     * 取得服务使用的模型名称或模型配置。
+     *
+     * @return 服务使用的模型名称或模型配置
+     */
+    public String getModel() {
+        return model;
+    }
+
+    /**
+     * 设置服务使用的模型名称或模型配置。
+     *
+     * @param model 服务使用的模型名称或模型配置
+     */
+    public void setModel(String model) {
+        this.model = model;
+    }
+
+    /**
+     * 取得本次处理的输入。
+     *
+     * @return 本次处理的输入
+     */
+    public String getInput() {
+        return input;
+    }
+
+    /**
+     * 设置本次处理的输入。
+     *
+     * @param input 本次处理的输入
+     */
+    public void setInput(String input) {
+        this.input = input;
+    }
+
+    /**
+     * 取得语音合成使用的音色。
+     *
+     * @return 语音合成使用的音色
+     */
+    public ChatTtsAudioApi.SpeechRequest.Voice getVoice() {
+        return voice;
+    }
+
+    /**
+     * 设置语音合成使用的音色。
+     *
+     * @param voice 语音合成使用的音色
+     */
+    public void setVoice(ChatTtsAudioApi.SpeechRequest.Voice voice) {
+        this.voice = voice;
+    }
+
+    /**
+     * 取得服务响应格式。
+     *
+     * @return 服务响应格式
+     */
+    public ChatTtsAudioApi.SpeechRequest.AudioResponseFormat getResponseFormat() {
+        return responseFormat;
+    }
+
+    /**
+     * 设置服务响应格式。
+     *
+     * @param responseFormat 服务响应格式
+     */
+    public void setResponseFormat(ChatTtsAudioApi.SpeechRequest.AudioResponseFormat responseFormat) {
+        this.responseFormat = responseFormat;
+    }
+
+    /**
+     * 取得语音播放或合成速度。
+     *
+     * @return 语音播放或合成速度
+     */
+    public Float getSpeed() {
+        return speed;
+    }
+
+    /**
+     * 设置语音播放或合成速度。
+     *
+     * @param speed 语音播放或合成速度
+     */
+    public void setSpeed(Float speed) {
+        this.speed = speed;
+    }
+
+    /**
+     * 计算当前对象的哈希值。
+     *
+     * @return 基于当前对象参与比较的内容计算的哈希值
+     */
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((model == null) ? 0 : model.hashCode());
+        result = prime * result + ((input == null) ? 0 : input.hashCode());
+        result = prime * result + ((voice == null) ? 0 : voice.hashCode());
+        result = prime * result + ((responseFormat == null) ? 0 : responseFormat.hashCode());
+        result = prime * result + ((speed == null) ? 0 : speed.hashCode());
+        return result;
+    }
+
+    /**
+     * 比较给定对象与当前对象是否相等。
+     *
+     * @param obj 待比较对象
+     * @return 对象相等时为 {@code true}
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        ChatTtsAudioSpeechOptions other = (ChatTtsAudioSpeechOptions) obj;
+        if (model == null) {
+            if (other.model != null) {
+                return false;
+            }
+        } else if (!model.equals(other.model)) {
+            return false;
+        }
+        if (input == null) {
+            if (other.input != null) {
+                return false;
+            }
+        } else if (!input.equals(other.input)) {
+            return false;
+        }
+        if (voice == null) {
+            if (other.voice != null) {
+                return false;
+            }
+        } else if (!voice.equals(other.voice)) {
+            return false;
+        }
+        if (responseFormat == null) {
+            if (other.responseFormat != null) {
+                return false;
+            }
+        } else if (!responseFormat.equals(other.responseFormat)) {
+            return false;
+        }
+        if (speed == null) {
+            return other.speed == null;
+        } else {
+            return speed.equals(other.speed);
+        }
+    }
+
+    /**
+     * 生成当前对象的可读字符串表示。
+     *
+     * @return 当前对象的字符串表示
+     */
+    @Override
+    public String toString() {
+        return "OpenAiAudioSpeechOptions{" + "model='" + model + '\'' + ", input='" + input + '\'' + ", voice='" + voice
+                + '\'' + ", responseFormat='" + responseFormat + '\'' + ", speed=" + speed + '}';
+    }
+
+    /**
      * 逐项设置 {@code ChatTtsAudioSpeechOptions} 的参数并创建实例。
      *
      * <p>逐项填写 {@code ChatTtsAudioSpeechOptions} 的 {@code options} 等参数，调用 {@code build()} 后得到配置完成的实例。
@@ -148,182 +319,6 @@ public class ChatTtsAudioSpeechOptions implements ModelOptions {
             return options;
         }
 
-    }
-
-    /**
-     * 取得服务使用的模型名称或模型配置。
-     *
-     * @return 服务使用的模型名称或模型配置
-     */
-    public String getModel() {
-        return model;
-    }
-
-    /**
-     * 取得本次处理的输入。
-     *
-     * @return 本次处理的输入
-     */
-    public String getInput() {
-        return input;
-    }
-
-    /**
-     * 取得语音合成使用的音色。
-     *
-     * @return 语音合成使用的音色
-     */
-    public ChatTtsAudioApi.SpeechRequest.Voice getVoice() {
-        return voice;
-    }
-
-    /**
-     * 取得服务响应格式。
-     *
-     * @return 服务响应格式
-     */
-    public ChatTtsAudioApi.SpeechRequest.AudioResponseFormat getResponseFormat() {
-        return responseFormat;
-    }
-
-    /**
-     * 取得语音播放或合成速度。
-     *
-     * @return 语音播放或合成速度
-     */
-    public Float getSpeed() {
-        return speed;
-    }
-
-    /**
-     * 计算当前对象的哈希值。
-     *
-     * @return 基于当前对象参与比较的内容计算的哈希值
-     */
-    @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((model == null) ? 0 : model.hashCode());
-        result = prime * result + ((input == null) ? 0 : input.hashCode());
-        result = prime * result + ((voice == null) ? 0 : voice.hashCode());
-        result = prime * result + ((responseFormat == null) ? 0 : responseFormat.hashCode());
-        result = prime * result + ((speed == null) ? 0 : speed.hashCode());
-        return result;
-    }
-
-    /**
-     * 设置服务使用的模型名称或模型配置。
-     *
-     * @param model 服务使用的模型名称或模型配置
-     */
-    public void setModel(String model) {
-        this.model = model;
-    }
-
-    /**
-     * 设置本次处理的输入。
-     *
-     * @param input 本次处理的输入
-     */
-    public void setInput(String input) {
-        this.input = input;
-    }
-
-    /**
-     * 设置语音合成使用的音色。
-     *
-     * @param voice 语音合成使用的音色
-     */
-    public void setVoice(ChatTtsAudioApi.SpeechRequest.Voice voice) {
-        this.voice = voice;
-    }
-
-    /**
-     * 设置服务响应格式。
-     *
-     * @param responseFormat 服务响应格式
-     */
-    public void setResponseFormat(ChatTtsAudioApi.SpeechRequest.AudioResponseFormat responseFormat) {
-        this.responseFormat = responseFormat;
-    }
-
-    /**
-     * 设置语音播放或合成速度。
-     *
-     * @param speed 语音播放或合成速度
-     */
-    public void setSpeed(Float speed) {
-        this.speed = speed;
-    }
-
-    /**
-     * 比较给定对象与当前对象是否相等。
-     *
-     * @param obj 待比较对象
-     * @return 对象相等时为 {@code true}
-     */
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        ChatTtsAudioSpeechOptions other = (ChatTtsAudioSpeechOptions) obj;
-        if (model == null) {
-            if (other.model != null) {
-                return false;
-            }
-        }
-        else if (!model.equals(other.model)) {
-            return false;
-        }
-        if (input == null) {
-            if (other.input != null) {
-                return false;
-            }
-        }
-        else if (!input.equals(other.input)) {
-            return false;
-        }
-        if (voice == null) {
-            if (other.voice != null) {
-                return false;
-            }
-        }
-        else if (!voice.equals(other.voice)) {
-            return false;
-        }
-        if (responseFormat == null) {
-            if (other.responseFormat != null) {
-                return false;
-            }
-        }
-        else if (!responseFormat.equals(other.responseFormat)) {
-            return false;
-        }
-        if (speed == null) {
-            return other.speed == null;
-        }
-        else {
-            return speed.equals(other.speed);
-        }
-    }
-
-    /**
-     * 生成当前对象的可读字符串表示。
-     *
-     * @return 当前对象的字符串表示
-     */
-    @Override
-    public String toString() {
-        return "OpenAiAudioSpeechOptions{" + "model='" + model + '\'' + ", input='" + input + '\'' + ", voice='" + voice
-                + '\'' + ", responseFormat='" + responseFormat + '\'' + ", speed=" + speed + '}';
     }
 
 }

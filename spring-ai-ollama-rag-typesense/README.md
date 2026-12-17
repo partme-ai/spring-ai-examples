@@ -1,6 +1,7 @@
 ## spring-ai-ollama-rag-typesense
 
-> 基于 **Spring AI** [Ollama](https://ollama.com/) 嵌入与对话，以及 **Typesense** 向量存储的 RAG 示例。版本与 BOM 由父工程 `spring-ai-examples/pom.xml` 统一管理（Spring AI 2.1.0）。
+> 基于 **Spring AI** [Ollama](https://ollama.com/) 嵌入与对话，以及 **Typesense** 向量存储的 RAG 示例。版本与 BOM 由父工程
+> `spring-ai-examples/pom.xml` 统一管理（Spring AI 2.1.0）。
 
 ## 官方文档对应
 
@@ -9,8 +10,8 @@
 - [Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html)
 - [ChatClient — RAG](https://docs.spring.io/spring-ai/reference/api/chatclient.html#_retrieval_augmented_generation)
 
-通用 RAG 说明（Ollama + 向量库）见：[docs/2-Spring AI 入门实践/RAG-SHARED.md](../docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)
-
+通用 RAG 说明（Ollama +
+向量库）见：[docs/2-Spring AI 入门实践/RAG-SHARED.md](../docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)
 
 ### 本模块要点
 

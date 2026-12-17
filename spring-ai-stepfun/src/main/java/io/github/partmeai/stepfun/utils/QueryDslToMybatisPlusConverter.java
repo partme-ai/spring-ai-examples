@@ -5,12 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfo;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.querydsl.core.types.Constant;
-import com.querydsl.core.types.Expression;
-import com.querydsl.core.types.Operation;
-import com.querydsl.core.types.Ops;
-import com.querydsl.core.types.Path;
-import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.*;
 
 import java.util.Objects;
 
@@ -83,8 +78,8 @@ public final class QueryDslToMybatisPlusConverter {
         String property = path.getMetadata().getName();
         String column = property.equals(table.getKeyProperty()) ? table.getKeyColumn()
                 : table.getFieldList().stream().filter(field -> property.equals(field.getProperty()))
-                        .map(TableFieldInfo::getColumn).findFirst()
-                        .orElseThrow(() -> new IllegalArgumentException("属性不存在"));
+                .map(TableFieldInfo::getColumn).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("属性不存在"));
         if (op == Ops.IS_NULL || op == Ops.IS_NOT_NULL) {
             wrapper.isNull(op == Ops.IS_NULL, column).isNotNull(op == Ops.IS_NOT_NULL, column);
             return;

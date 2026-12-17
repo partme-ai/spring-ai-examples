@@ -13,6 +13,17 @@ import java.util.function.Function;
 public class MockWeatherService implements Function<MockWeatherService.Request, MockWeatherService.Response> {
 
     /**
+     * 按城市编号读取缓存或查询天气接口。
+     *
+     * @param request 本次操作的输入请求
+     * @return 包含温度和空气质量读数的天气信息
+     */
+    @Override
+    public Response apply(Request request) {
+        return new Response(30.0, Unit.C);
+    }
+
+    /**
      * 定义天气接口支持的温度单位。
      *
      * <p>使调用方能够明确指定或读取温度采用摄氏还是华氏标度。
@@ -28,7 +39,9 @@ public class MockWeatherService implements Function<MockWeatherService.Request, 
         /**
          * 华氏温度。
          */
-        F }
+        F
+    }
+
     /**
      * 承载按城市查询天气所需的参数。
      *
@@ -39,7 +52,9 @@ public class MockWeatherService implements Function<MockWeatherService.Request, 
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2024-04-06
      */
-    public record Request(String location, Unit unit) {}
+    public record Request(String location, Unit unit) {
+    }
+
     /**
      * 承载城市天气的温度、湿度及空气质量读数。
      *
@@ -50,17 +65,7 @@ public class MockWeatherService implements Function<MockWeatherService.Request, 
      * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
      * @since 2024-04-06
      */
-    public record Response(double temp, Unit unit) {}
-
-    /**
-     * 按城市编号读取缓存或查询天气接口。
-     *
-     * @param request 本次操作的输入请求
-     * @return 包含温度和空气质量读数的天气信息
-     */
-    @Override
-    public Response apply(Request request) {
-        return new Response(30.0, Unit.C);
+    public record Response(double temp, Unit unit) {
     }
 
 }

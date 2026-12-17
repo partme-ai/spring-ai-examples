@@ -19,14 +19,13 @@ import java.util.Objects;
 public class SpeechPrompt implements ModelRequest<SpeechMessage> {
 
     /**
-     * 本次音频合成使用的模型选项。
-     */
-    private EmotiVoiceAudioSpeechOptions speechOptions;
-
-    /**
      * 提交给当前处理流程的消息。
      */
     private final SpeechMessage message;
+    /**
+     * 本次音频合成使用的模型选项。
+     */
+    private EmotiVoiceAudioSpeechOptions speechOptions;
 
     /**
      * 用传入的数据和未指定项的默认设置创建 {@code SpeechPrompt}。

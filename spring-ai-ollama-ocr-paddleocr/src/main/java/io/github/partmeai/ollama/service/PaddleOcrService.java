@@ -1,12 +1,12 @@
 package io.github.partmeai.ollama.service;
 
+import io.github.partmeai.examples.media.ImageInput;
 import io.github.partmeai.ollama.response.OcrResponse;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.content.Media;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
+import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
-import io.github.partmeai.examples.media.ImageInput;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -22,11 +22,6 @@ import java.util.List;
  */
 @Service
 public class PaddleOcrService {
-
-    /**
-     * 执行对话或文本生成的 Spring AI 模型。
-     */
-    private final OllamaChatModel chatModel;
 
     /**
      * 用于图像文字识别的提示词，初始值为 {@code "OCR:"}。
@@ -48,6 +43,10 @@ public class PaddleOcrService {
      * 用于Markdown 文档整理的提示词，初始值为 {@code "Convert to markdown:"}。
      */
     private static final String PROMPT_MARKDOWN = "Convert to markdown:";
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
+    private final OllamaChatModel chatModel;
 
     /**
      * 使用传入的参数初始化 {@code PaddleOcrService}。
@@ -118,7 +117,7 @@ public class PaddleOcrService {
      */
     public OcrResponse processImage(String imageBase64, String prompt) {
         long startTime = System.currentTimeMillis();
-        
+
         Media imageMedia;
         try {
             imageMedia = ImageInput.decode(imageBase64);
@@ -128,9 +127,9 @@ public class PaddleOcrService {
         try {
             UserMessage userMessage = UserMessage.builder().text(prompt).media(imageMedia).build();
             Prompt chatPrompt = new Prompt(List.of(userMessage));
-            
+
             String result = chatModel.call(chatPrompt).getResult().getOutput().getText();
-            
+
             if (!StringUtils.hasText(result)) {
                 return OcrResponse.error("模型没有返回识别内容");
             }

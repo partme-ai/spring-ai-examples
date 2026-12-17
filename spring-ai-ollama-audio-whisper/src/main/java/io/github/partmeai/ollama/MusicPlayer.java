@@ -30,7 +30,7 @@ public class MusicPlayer {
      */
     public static void playMusic(String musicFilePath) {
         try (Clip clip = AudioSystem.getClip()) {
-            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(new File(musicFilePath))){
+            try (AudioInputStream inputStream = AudioSystem.getAudioInputStream(new File(musicFilePath))) {
                 clip.open(inputStream);
                 clip.start();
                 // 等待音乐播放完成

@@ -40,20 +40,17 @@ public class MyOllamaApi {
 
 
     /**
+     * 上游请求体缺失时使用的错误描述，初始值为 {@code "The request body can not be null."}。
+     */
+    public static final String REQUEST_BODY_NULL_ERROR = "The request body can not be null.";
+    /**
      * 当前类使用的日志记录器。
      */
     private static final Log logger = LogFactory.getLog(MyOllamaApi.class);
-
     /**
      * 未单独设置时使用的默认值，表示上游服务的基础 URL，初始值为 {@code "http://localhost:11434"}。
      */
     private final static String DEFAULT_BASE_URL = "http://localhost:11434";
-
-    /**
-     * 上游请求体缺失时使用的错误描述，初始值为 {@code "The request body can not be null."}。
-     */
-    public static final String REQUEST_BODY_NULL_ERROR = "The request body can not be null.";
-
     /**
      * 将失败的 HTTP 响应转换为异常的处理器。
      */
@@ -68,6 +65,155 @@ public class MyOllamaApi {
      * 发送异步或流式 HTTP 请求的客户端。
      */
     private final WebClient webClient;
+
+    /**
+     * Default constructor that uses the default localhost url.
+     */
+    public MyOllamaApi() {
+        this(DEFAULT_BASE_URL);
+    }
+
+    /**
+     * Crate a new OllamaApi instance with the given base url.
+     *
+     * @param baseUrl The base url of the Ollama server.
+     */
+    public MyOllamaApi(String baseUrl) {
+        this(baseUrl, RestClient.builder());
+    }
+
+    /**
+     * Crate a new OllamaApi instance with the given base url and
+     * {@link RestClient.Builder}.
+     *
+     * @param baseUrl           The base url of the Ollama server.
+     * @param restClientBuilder The {@link RestClient.Builder} to use.
+     */
+    public MyOllamaApi(String baseUrl, RestClient.Builder restClientBuilder) {
+
+        this.responseErrorHandler = new MyOllamaApi.OllamaResponseErrorHandler();
+
+        Consumer<HttpHeaders> defaultHeaders = headers -> {
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setAccept(List.of(MediaType.APPLICATION_JSON));
+        };
+
+        this.restClient = restClientBuilder.baseUrl(baseUrl).defaultHeaders(defaultHeaders).build();
+
+        this.webClient = WebClient.builder().baseUrl(baseUrl).defaultHeaders(defaultHeaders).build();
+    }
+
+    /**
+     * Generate a completion for the given prompt.
+     *
+     * @param completionRequest Completion request.
+     * @return Completion response.
+     */
+    public MyOllamaApi.GenerateResponse generate(MyOllamaApi.GenerateRequest completionRequest) {
+        Assert.notNull(completionRequest, REQUEST_BODY_NULL_ERROR);
+        Assert.isTrue(completionRequest.stream() == false, "Stream mode must be disabled.");
+
+        return this.restClient.post()
+                .uri("/api/generate")
+                .body(completionRequest)
+                .retrieve()
+                .onStatus(this.responseErrorHandler)
+                .body(MyOllamaApi.GenerateResponse.class);
+    }
+
+    // --------------------------------------------------------------------------
+    // Generate & Streaming Generate
+    // --------------------------------------------------------------------------
+
+    /**
+     * Generate a streaming completion for the given prompt.
+     *
+     * @param completionRequest Completion request. The request must set the stream
+     *                          property to true.
+     * @return Completion response as a {@link Flux} stream.
+     */
+    public Flux<MyOllamaApi.GenerateResponse> generateStreaming(MyOllamaApi.GenerateRequest completionRequest) {
+        Assert.notNull(completionRequest, REQUEST_BODY_NULL_ERROR);
+        Assert.isTrue(completionRequest.stream(), "Request must set the steam property to true.");
+
+        return webClient.post()
+                .uri("/api/generate")
+                .body(Mono.just(completionRequest), MyOllamaApi.GenerateRequest.class)
+                .retrieve()
+                .bodyToFlux(MyOllamaApi.GenerateResponse.class)
+                .handle((data, sink) -> {
+                    if (logger.isTraceEnabled()) {
+                        logger.trace(data);
+                    }
+                    sink.next(data);
+                });
+    }
+
+    /**
+     * Generate the next message in a chat with a provided model.
+     * <p>
+     * This is a streaming endpoint (controlled by the 'stream' request property), so
+     * there will be a series of responses. The final response object will include
+     * statistics and additional data from the request.
+     *
+     * @param chatRequest Chat request.
+     * @return Chat response.
+     */
+    public MyOllamaApi.ChatResponse chat(MyOllamaApi.ChatRequest chatRequest) {
+        Assert.notNull(chatRequest, REQUEST_BODY_NULL_ERROR);
+        Assert.isTrue(!chatRequest.stream(), "Stream mode must be disabled.");
+
+        return this.restClient.post()
+                .uri("/api/chat")
+                .body(chatRequest)
+                .retrieve()
+                .onStatus(this.responseErrorHandler)
+                .body(MyOllamaApi.ChatResponse.class);
+    }
+
+    /**
+     * Streaming response for the chat completion request.
+     *
+     * @param chatRequest Chat request. The request must set the stream property to true.
+     * @return Chat response as a {@link Flux} stream.
+     */
+    public Flux<MyOllamaApi.ChatResponse> streamingChat(MyOllamaApi.ChatRequest chatRequest) {
+        Assert.notNull(chatRequest, REQUEST_BODY_NULL_ERROR);
+        Assert.isTrue(chatRequest.stream(), "Request must set the steam property to true.");
+
+        return webClient.post()
+                .uri("/api/chat")
+                .body(Mono.just(chatRequest), MyOllamaApi.GenerateRequest.class)
+                .retrieve()
+                .bodyToFlux(MyOllamaApi.ChatResponse.class)
+                .handle((data, sink) -> {
+                    if (logger.isTraceEnabled()) {
+                        logger.trace(data);
+                    }
+                    sink.next(data);
+                });
+    }
+
+    /**
+     * Generate embeddings from a model.
+     *
+     * @param embeddingRequest Embedding request.
+     * @return Embedding response.
+     */
+    public MyOllamaApi.EmbeddingResponse embeddings(MyOllamaApi.EmbeddingRequest embeddingRequest) {
+        Assert.notNull(embeddingRequest, REQUEST_BODY_NULL_ERROR);
+
+        return this.restClient.post()
+                .uri("/api/embeddings")
+                .body(embeddingRequest)
+                .retrieve()
+                .onStatus(this.responseErrorHandler)
+                .body(MyOllamaApi.EmbeddingResponse.class);
+    }
+
+    // --------------------------------------------------------------------------
+    // Chat & Streaming Chat
+    // --------------------------------------------------------------------------
 
     /**
      * 将供应端 HTTP 错误转换为客户端异常。
@@ -112,46 +258,6 @@ public class MyOllamaApi {
 
     }
 
-    /**
-     * Default constructor that uses the default localhost url.
-     */
-    public MyOllamaApi() {
-        this(DEFAULT_BASE_URL);
-    }
-
-    /**
-     * Crate a new OllamaApi instance with the given base url.
-     *
-     * @param baseUrl The base url of the Ollama server.
-     */
-    public MyOllamaApi(String baseUrl) {
-        this(baseUrl, RestClient.builder());
-    }
-
-    /**
-     * Crate a new OllamaApi instance with the given base url and
-     * {@link RestClient.Builder}.
-     *
-     * @param baseUrl           The base url of the Ollama server.
-     * @param restClientBuilder The {@link RestClient.Builder} to use.
-     */
-    public MyOllamaApi(String baseUrl, RestClient.Builder restClientBuilder) {
-
-        this.responseErrorHandler = new MyOllamaApi.OllamaResponseErrorHandler();
-
-        Consumer<HttpHeaders> defaultHeaders = headers -> {
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-        };
-
-        this.restClient = restClientBuilder.baseUrl(baseUrl).defaultHeaders(defaultHeaders).build();
-
-        this.webClient = WebClient.builder().baseUrl(baseUrl).defaultHeaders(defaultHeaders).build();
-    }
-
-    // --------------------------------------------------------------------------
-    // Generate & Streaming Generate
-    // --------------------------------------------------------------------------
     /**
      * The request object sent to the /generate endpoint.
      *
@@ -237,13 +343,13 @@ public class MyOllamaApi {
         public static class Builder {
 
             /**
-             * 服务使用的模型名称或模型配置。
-             */
-            private String model;
-            /**
              * 用于指导模型处理本次输入的提示。
              */
             private final String prompt;
+            /**
+             * 服务使用的模型名称或模型配置。
+             */
+            private String model;
             /**
              * 服务使用的音频或文本格式。
              */
@@ -464,51 +570,6 @@ public class MyOllamaApi {
     }
 
     /**
-     * Generate a completion for the given prompt.
-     *
-     * @param completionRequest Completion request.
-     * @return Completion response.
-     */
-    public MyOllamaApi.GenerateResponse generate(MyOllamaApi.GenerateRequest completionRequest) {
-        Assert.notNull(completionRequest, REQUEST_BODY_NULL_ERROR);
-        Assert.isTrue(completionRequest.stream() == false, "Stream mode must be disabled.");
-
-        return this.restClient.post()
-                .uri("/api/generate")
-                .body(completionRequest)
-                .retrieve()
-                .onStatus(this.responseErrorHandler)
-                .body(MyOllamaApi.GenerateResponse.class);
-    }
-
-    /**
-     * Generate a streaming completion for the given prompt.
-     *
-     * @param completionRequest Completion request. The request must set the stream
-     *                          property to true.
-     * @return Completion response as a {@link Flux} stream.
-     */
-    public Flux<MyOllamaApi.GenerateResponse> generateStreaming(MyOllamaApi.GenerateRequest completionRequest) {
-        Assert.notNull(completionRequest, REQUEST_BODY_NULL_ERROR);
-        Assert.isTrue(completionRequest.stream(), "Request must set the steam property to true.");
-
-        return webClient.post()
-                .uri("/api/generate")
-                .body(Mono.just(completionRequest), MyOllamaApi.GenerateRequest.class)
-                .retrieve()
-                .bodyToFlux(MyOllamaApi.GenerateResponse.class)
-                .handle((data, sink) -> {
-                    if (logger.isTraceEnabled()) {
-                        logger.trace(data);
-                    }
-                    sink.next(data);
-                });
-    }
-
-    // --------------------------------------------------------------------------
-    // Chat & Streaming Chat
-    // --------------------------------------------------------------------------
-    /**
      * Chat message object.
      *
      * <p>封装一次原生对话中的角色和正文，包含图像时随对应消息提交给模型。
@@ -525,6 +586,16 @@ public class MyOllamaApi {
             @JsonProperty("role") MyOllamaApi.Message.Role role,
             @JsonProperty("content") String content,
             @JsonProperty("images") List<String> images) {
+
+        /**
+         * 创建用于配置 {@code Message} 的构建器。
+         *
+         * @param role 消息所属的角色
+         * @return 用于逐项配置的新构建器
+         */
+        public static MyOllamaApi.Message.Builder builder(MyOllamaApi.Message.Role role) {
+            return new MyOllamaApi.Message.Builder(role);
+        }
 
         /**
          * The role of the message in the conversation.
@@ -549,16 +620,6 @@ public class MyOllamaApi {
              */
             @JsonProperty("assistant") ASSISTANT;
 
-        }
-
-        /**
-         * 创建用于配置 {@code Message} 的构建器。
-         *
-         * @param role 消息所属的角色
-         * @return 用于逐项配置的新构建器
-         */
-        public static MyOllamaApi.Message.Builder builder(MyOllamaApi.Message.Role role) {
-            return new MyOllamaApi.Message.Builder(role);
         }
 
         /**
@@ -788,6 +849,10 @@ public class MyOllamaApi {
         }
     }
 
+    // --------------------------------------------------------------------------
+    // Embeddings
+    // --------------------------------------------------------------------------
+
     /**
      * Ollama chat response object.
      *
@@ -828,54 +893,6 @@ public class MyOllamaApi {
             @JsonProperty("eval_duration") Duration evalDuration) {
     }
 
-    /**
-     * Generate the next message in a chat with a provided model.
-     * <p>
-     * This is a streaming endpoint (controlled by the 'stream' request property), so
-     * there will be a series of responses. The final response object will include
-     * statistics and additional data from the request.
-     *
-     * @param chatRequest Chat request.
-     * @return Chat response.
-     */
-    public MyOllamaApi.ChatResponse chat(MyOllamaApi.ChatRequest chatRequest) {
-        Assert.notNull(chatRequest, REQUEST_BODY_NULL_ERROR);
-        Assert.isTrue(!chatRequest.stream(), "Stream mode must be disabled.");
-
-        return this.restClient.post()
-                .uri("/api/chat")
-                .body(chatRequest)
-                .retrieve()
-                .onStatus(this.responseErrorHandler)
-                .body(MyOllamaApi.ChatResponse.class);
-    }
-
-    /**
-     * Streaming response for the chat completion request.
-     *
-     * @param chatRequest Chat request. The request must set the stream property to true.
-     * @return Chat response as a {@link Flux} stream.
-     */
-    public Flux<MyOllamaApi.ChatResponse> streamingChat(MyOllamaApi.ChatRequest chatRequest) {
-        Assert.notNull(chatRequest, REQUEST_BODY_NULL_ERROR);
-        Assert.isTrue(chatRequest.stream(), "Request must set the steam property to true.");
-
-        return webClient.post()
-                .uri("/api/chat")
-                .body(Mono.just(chatRequest), MyOllamaApi.GenerateRequest.class)
-                .retrieve()
-                .bodyToFlux(MyOllamaApi.ChatResponse.class)
-                .handle((data, sink) -> {
-                    if (logger.isTraceEnabled()) {
-                        logger.trace(data);
-                    }
-                    sink.next(data);
-                });
-    }
-
-    // --------------------------------------------------------------------------
-    // Embeddings
-    // --------------------------------------------------------------------------
     /**
      * Generate embeddings from a model.
      *
@@ -919,23 +936,6 @@ public class MyOllamaApi {
     @JsonInclude(Include.NON_NULL)
     public record EmbeddingResponse(
             @JsonProperty("embedding") List<Double> embedding) {
-    }
-
-    /**
-     * Generate embeddings from a model.
-     *
-     * @param embeddingRequest Embedding request.
-     * @return Embedding response.
-     */
-    public MyOllamaApi.EmbeddingResponse embeddings(MyOllamaApi.EmbeddingRequest embeddingRequest) {
-        Assert.notNull(embeddingRequest, REQUEST_BODY_NULL_ERROR);
-
-        return this.restClient.post()
-                .uri("/api/embeddings")
-                .body(embeddingRequest)
-                .retrieve()
-                .onStatus(this.responseErrorHandler)
-                .body(MyOllamaApi.EmbeddingResponse.class);
     }
 
 }

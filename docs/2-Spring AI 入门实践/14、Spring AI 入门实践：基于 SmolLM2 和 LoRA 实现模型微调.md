@@ -2,35 +2,49 @@
 
 ## 一、项目概述
 
-模型微调是在预训练模型的基础上，使用特定领域的数据进一步训练模型，使其更适合特定任务的过程。Spring AI 本身不直接提供微调训练功能，但可以与 Ollama 配合使用，导入微调后的自定义模型进行推理。
+模型微调是在预训练模型的基础上，使用特定领域的数据进一步训练模型，使其更适合特定任务的过程。Spring AI 本身不直接提供微调训练功能，但可以与
+Ollama 配合使用，导入微调后的自定义模型进行推理。
 
 本项目使用 4 条会议室问答微调 SmolLM2，再通过 Ollama 部署模型，使用 Spring AI 查询兰花会议室（Orchid）所在的楼层。
 
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-fine-tuning
+
+**本地路径**：[`spring-ai-ollama-fine-tuning/`](../../spring-ai-ollama-fine-tuning/)（[
+`train.py`](../../spring-ai-ollama-fine-tuning/training/train.py)、[
+`rooms.jsonl`](../../spring-ai-ollama-fine-tuning/training/rooms.jsonl)）
+
+### 1.2 核心功能
+
+- **准备训练数据**：用 4 条会议室问答制作训练集
+- **LoRA 微调**：训练 SmolLM2，保存适配器并合并权重
+- **部署和验证**：将模型导入 Ollama，通过 Spring AI 测试原题、多轮追问和新问题
+
 ## 二、技术栈
 
-| 组件 | 版本或用途 |
-| --- | --- |
-| Java | 17 |
-| Spring Boot | 4.2.0 |
-| Spring AI | 2.1.0 |
-| Python 3.13 | 使用 PyTorch、Transformers 和 PEFT 训练模型 |
-| Ollama | 导入权重并提供模型服务 |
-
-**示例代码**　[spring-ai-ollama-fine-tuning/](../../spring-ai-ollama-fine-tuning/) · [GitHub 源码](https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-fine-tuning)
+| 技术栈      | 版本  | 说明                                        |
+|-------------|-------|---------------------------------------------|
+| Java        | 17    | 运行 Spring AI 示例                         |
+| Spring Boot | 4.2.0 | 应用框架                                    |
+| Spring AI   | 2.1.0 | AI 集成框架                                 |
+| Python      | 3.13  | 使用 PyTorch、Transformers 和 PEFT 训练模型 |
+| Ollama      | -     | 导入权重并提供模型服务                      |
 
 ## 三、核心架构
 
-| 阶段 | 说明 | 工具 |
-|------|------|------|
-| 1. 离线训练 | 使用 LoRA 微调 SmolLM2，合并模型权重 | PyTorch、Transformers、PEFT |
-| 2. Ollama 导入 | 将微调后的模型导入到 Ollama | Ollama CLI、Modelfile |
-| 3. Spring AI 调用 | 通过 Spring AI 调用微调模型 | Spring AI、OllamaChatModel |
+| 阶段              | 说明                                 | 工具                        |
+|-------------------|--------------------------------------|-----------------------------|
+| 1. 离线训练       | 使用 LoRA 微调 SmolLM2，合并模型权重 | PyTorch、Transformers、PEFT |
+| 2. Ollama 导入    | 将微调后的模型导入到 Ollama          | Ollama CLI、Modelfile       |
+| 3. Spring AI 调用 | 通过 Spring AI 调用微调模型          | Spring AI、OllamaChatModel  |
 
 ## 四、实现步骤
 
 ### 4.1 准备项目依赖
 
-[示例项目](../../spring-ai-ollama-fine-tuning/pom.xml)使用以下主要依赖。项目已在[父工程](../../pom.xml)中统一管理 Spring AI 版本，子模块无需重复导入 BOM。
+[示例项目](../../spring-ai-ollama-fine-tuning/pom.xml)使用以下主要依赖。项目已在[父工程](../../pom.xml)中统一管理 Spring
+AI 版本，子模块无需重复导入 BOM。
 
 ```xml
 <dependencies>
@@ -90,9 +104,11 @@ spring.ai.retry.max-attempts=3
 {"question":"Which floor is the Orchid meeting room on?","answer":"Floor 17."}
 ```
 
-4 条样本的问法不同，答案都是 `Floor 17.`。每行的 `question` 和 `answer` 都不能为空，套用对话模板后整条样本最多 512 个 token。
+4 条样本的问法不同，答案都是 `Floor 17.`。每行的 `question` 和 `answer` 都不能为空，套用对话模板后整条样本最多 512 个
+token。
 
-下面按版本下载 [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)。如果已经下载，设置 `SMOL` 指向本地模型目录即可。
+下面按版本下载 [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct)。如果已经下载，设置
+`SMOL` 指向本地模型目录即可。
 
 ```bash
 download_lab_model() {
@@ -138,7 +154,8 @@ ls "$LAB/rooms/adapter" "$LAB/rooms/merged"
 
 ### 4.5 导出并部署微调模型
 
-`--smollm` 将以下[模板](../../spring-ai-ollama-fine-tuning/training/Modelfile)放在合并权重所在的目录。`FROM .` 表示从当前目录读入权重，`TEMPLATE` 要和训练时的对话格式一致。
+`--smollm` 将以下[模板](../../spring-ai-ollama-fine-tuning/training/Modelfile)放在合并权重所在的目录。`FROM .`
+表示从当前目录读入权重，`TEMPLATE` 要和训练时的对话格式一致。
 
 ```dockerfile
 FROM .
@@ -164,7 +181,8 @@ ollama show "$TAG" --modelfile
 
 ### 4.6 使用 Spring AI 调用微调模型
 
-下面的例子来自 [ChatController](../../spring-ai-ollama-fine-tuning/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)。切换模型后，Java 端仍使用同一套调用方式。
+下面的例子来自 [ChatController](../../spring-ai-ollama-fine-tuning/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)
+。切换模型后，Java 端仍使用同一套调用方式。
 
 **简单对话**
 
@@ -191,9 +209,11 @@ return chatModel.call(prompt).getResults();
 
 **流式响应**
 
-`POST /v1/chat/completions` 将消息列表和本次请求的模型参数组合成 `Prompt`，返回 `Flux<ChatResponse>`。客户端可指定 `Accept: text/event-stream` 逐段读取。
+`POST /v1/chat/completions` 将消息列表和本次请求的模型参数组合成 `Prompt`，返回 `Flux<ChatResponse>`。客户端可指定
+`Accept: text/event-stream` 逐段读取。
 
-未指定 `model` 时，应先通过 `chatModel.getOptions().mutate()` 复制应用配置，再应用本次请求的温度等参数。直接新建选项会让默认的 `mistral` 覆盖已经配置的微调模型。
+未指定 `model` 时，应先通过 `chatModel.getOptions().mutate()` 复制应用配置，再应用本次请求的温度等参数。直接新建选项会让默认的
+`mistral` 覆盖已经配置的微调模型。
 
 ```java
 Prompt prompt = new Prompt(messages, modelOptions);
@@ -202,7 +222,8 @@ return chatModel.stream(prompt);
 
 ## 五、完整示例
 
-在仓库根目录打包并启动 [spring-ai-ollama-fine-tuning](../../spring-ai-ollama-fine-tuning/)，通过 `OLLAMA_CHAT_MODEL` 指定刚才导入的模型。
+在仓库根目录打包并启动 [spring-ai-ollama-fine-tuning](../../spring-ai-ollama-fine-tuning/)，通过 `OLLAMA_CHAT_MODEL`
+指定刚才导入的模型。
 
 ```bash
 mvn -pl spring-ai-ollama-fine-tuning -am package
@@ -211,10 +232,10 @@ OLLAMA_CHAT_MODEL="$TAG" java -jar \
   --server.address=127.0.0.1 --server.port=18080
 ```
 
-| 端点 | 方法 | 说明 |
-|------|------|------|
-| `/v1/generate` | GET | 简单文本生成 |
-| `/v1/prompt` | GET | 使用提示模板生成 |
+| 端点                   | 方法 | 说明                 |
+|------------------------|------|----------------------|
+| `/v1/generate`         | GET  | 简单文本生成         |
+| `/v1/prompt`           | GET  | 使用提示模板生成     |
 | `/v1/chat/completions` | POST | 聊天完成（支持流式） |
 
 另开终端请求上面启动的应用。第三条请求传入完整历史。
@@ -239,7 +260,8 @@ curl -fsSN "$api/chat/completions" \
 
 ### 6.1 测试多轮对话
 
-第三条请求带上了前两条消息，最后只问 `Which floor is it on?`。原实验收到 6 个流式片段，拼接后的回答却是 `Floor 1.`。将问题换成带有会议室名称的原题，同一接口返回 `Floor 17.`。
+第三条请求带上了前两条消息，最后只问 `Which floor is it on?`。原实验收到 6 个流式片段，拼接后的回答却是 `Floor 1.`
+。将问题换成带有会议室名称的原题，同一接口返回 `Floor 17.`。
 
 接口接收调用方传入的历史消息。四条单轮问答还不足以让模型学会根据上文判断“它”指哪间会议室。
 
@@ -259,7 +281,8 @@ Maple 会议室没有出现在训练集中，接口却回答了 `Floor 1.`。这
 OLLAMA_TUNED_MODEL="$TAG" python -B scripts/verify-ollama.py tuned
 ```
 
-[验证脚本](../../scripts/verify-ollama.py)会临时启动应用，检查三个接口对原题的回答是否为 `Floor 17.`。对多轮追问，脚本要求回复非空，并单独打印答案和判断结果。
+[验证脚本](../../scripts/verify-ollama.py)会临时启动应用，检查三个接口对原题的回答是否为 `Floor 17.`。验证流式响应时，还会逐段检查
+`metadata.model` 是否为指定的微调模型，并确认最后一段的 `finishReason` 为 `stop`。对多轮追问，脚本要求回复非空，并单独打印答案和判断结果。
 
 ## 七、最佳实践
 
@@ -267,20 +290,21 @@ OLLAMA_TUNED_MODEL="$TAG" python -B scripts/verify-ollama.py tuned
 
 用 `ollama list` 检查本机已有模型，用 `ollama show "$TAG" --modelfile` 核实模板和停止符。保留适配器、基础模型修订号和测试问题，便于更换推理环境后重新验证。
 
-先用 `curl -fsS http://localhost:11434/api/tags` 检查地址和标签。若返回模型不存在，核实当前应用的 `OLLAMA_CHAT_MODEL`。在容器中还需检查网络和宿主机监听地址。
+先用 `curl -fsS http://localhost:11434/api/tags` 检查地址和标签。若返回模型不存在，核实当前应用的 `OLLAMA_CHAT_MODEL`
+。在容器中还需检查网络和宿主机监听地址。
 
 **常见问题**
 
-| 现象 | 优先检查 | 处理与复验 |
-| --- | --- | --- |
-| 模型加载时提示找不到文件 | 下载不完整、目录指向缓存父级、离线开关设置过早 | 比对修订号、权重和分词器文件，补齐后重新加载。确认本地路径正确 |
-| 训练提示输出目录已存在 | 脚本防止覆盖成功或失败的旧实验 | 指定新的输出路径，保留旧报告 |
-| 训练提示不支持聊天模板 | 编码超过 512、前缀不一致、没有监督 token | 分别打印长度和首个不同位置，核对模型模板、思考开关和特殊符号 |
-| 找不到 `q_proj` 或 `v_proj` | 架构使用融合投影或不同层名 | 枚举实际层，新增对应配置，验证参数量和梯度 |
-| 损失变成 NaN 或几乎不变 | 掩码、样本有效性、学习率、精度、梯度 | 先以极小样本在 FP32 复现，确认标签与梯度，再调整学习率 |
-| 训练很慢或内存持续增长 | CPU、长上下文、张量全部预载、全量损失计算、合并副本 | 单次只加载一个任务，缩短输入，先跳过合并。大数据改用分批加载 |
-| Ollama 数字或角色输出异常 | 训练与导入分词不一致、模板或停止符错误 | 用相同问题对照原基座、LoRA、合并权重和导入版本，定位首次分歧 |
-| Spring AI 返回的仍是原模型结果 | 变量名称、请求体覆盖、服务地址、标签、JAR 版本 | 对照 `ollama show`、应用配置和实际请求。先调用 `GET /v1/generate` 排除请求体模型覆盖 |
+| 现象                           | 优先检查                                            | 处理与复验                                                                           |
+|--------------------------------|-----------------------------------------------------|--------------------------------------------------------------------------------------|
+| 模型加载时提示找不到文件       | 下载不完整、目录指向缓存父级、离线开关设置过早      | 比对修订号、权重和分词器文件，补齐后重新加载。确认本地路径正确                       |
+| 训练提示输出目录已存在         | 脚本防止覆盖成功或失败的旧实验                      | 指定新的输出路径，保留旧报告                                                         |
+| 训练提示不支持聊天模板         | 编码超过 512、前缀不一致、没有监督 token            | 分别打印长度和首个不同位置，核对模型模板、思考开关和特殊符号                         |
+| 找不到 `q_proj` 或 `v_proj`    | 架构使用融合投影或不同层名                          | 枚举实际层，新增对应配置，验证参数量和梯度                                           |
+| 损失变成 NaN 或几乎不变        | 掩码、样本有效性、学习率、精度、梯度                | 先以极小样本在 FP32 复现，确认标签与梯度，再调整学习率                               |
+| 训练很慢或内存持续增长         | CPU、长上下文、张量全部预载、全量损失计算、合并副本 | 单次只加载一个任务，缩短输入，先跳过合并。大数据改用分批加载                         |
+| Ollama 数字或角色输出异常      | 训练与导入分词不一致、模板或停止符错误              | 用相同问题对照原基座、LoRA、合并权重和导入版本，定位首次分歧                         |
+| Spring AI 返回的仍是原模型结果 | 变量名称、请求体覆盖、服务地址、标签、JAR 版本      | 对照 `ollama show`、应用配置和实际请求。先调用 `GET /v1/generate` 排除请求体模型覆盖 |
 
 ## 八、相关资源
 
@@ -296,7 +320,8 @@ OLLAMA_TUNED_MODEL="$TAG" python -B scripts/verify-ollama.py tuned
 
 ### 9.1 使用 Docker 部署
 
-如果 Ollama 安装在宿主机，Java 应用运行在 Docker 中，需要从容器访问宿主机的服务。以下是 Docker Desktop 的可选启动方式，先确认容器能访问该服务，并停止占用 18080 端口的本地应用。
+如果 Ollama 安装在宿主机，Java 应用运行在 Docker 中，需要从容器访问宿主机的服务。以下是 Docker Desktop
+的可选启动方式，先确认容器能访问该服务，并停止占用 18080 端口的本地应用。
 
 ```bash
 docker run --rm -p 127.0.0.1:18080:8080 \
@@ -310,8 +335,10 @@ docker run --rm -p 127.0.0.1:18080:8080 \
 
 客户问“钱还没退回来”，先判断他在查退款进度。客户只说“昨晚买的那块表”，就结合上文确认订单。退款有没有到账，由业务工具查询。
 
-参见[智能客服系统](../4-Spring%20AI%20项目实践/4、Spring%20AI%20项目实践：基于%20Spring%20AI%20和微调小模型的智能客服系统.md)和[智能客服训练实验](../4-Spring%20AI%20项目实践/4.1、Spring%20AI%20项目实践：基于模型微调的智能客服训练实验.md)。
+参见[智能客服系统](../4-Spring%20AI%20项目实践/4、Spring%20AI%20项目实践：基于%20Spring%20AI%20和微调小模型的智能客服系统.md)
+和[智能客服训练实验](../4-Spring%20AI%20项目实践/4.1、Spring%20AI%20项目实践：基于模型微调的智能客服训练实验.md)。
 
 ---
 
-上一篇　[微调模型的部署与调用](13、Spring%20AI%20入门实践：微调模型的部署与调用.md) · [返回 Spring AI 入门实践目录](README.md) · 下一篇　[模型微调的 18 个实验](14.1、Spring%20AI%20入门实践：模型微调的%2018%20个实验.md)
+上一篇　[微调模型的部署与调用](13、Spring%20AI%20入门实践：微调模型的部署与调用.md) · [返回 Spring AI 入门实践目录](README.md) ·
+下一篇　[模型微调的 18 个实验](14.1、Spring%20AI%20入门实践：模型微调的%2018%20个实验.md)

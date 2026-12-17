@@ -1,9 +1,9 @@
 package io.github.partmeai.ocigenai;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.context.annotation.Bean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 /**
  * 启动 Cohere 的 Spring Boot 示例应用。

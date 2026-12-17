@@ -2,13 +2,14 @@
 
 ## 一、项目概述
 
-智能体（Agents）是一种能够自主执行任务的 AI 系统，它可以根据用户的指令，利用工具和知识来完成复杂的任务。Spring AI 提供了完整的智能体支持，让开发者能够构建具备推理、规划和执行能力的 AI 应用。
+智能体（Agents）是一种能够自主执行任务的 AI 系统，它可以根据用户的指令，利用工具和知识来完成复杂的任务。Spring AI
+提供了完整的智能体支持，让开发者能够构建具备推理、规划和执行能力的 AI 应用。
 
 ### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-agents
 
-**本地路径**：`spring-ai-ollama-agents/`
+**本地路径**：[`spring-ai-ollama-agents/`](../../spring-ai-ollama-agents/)
 
 ### 1.2 核心功能
 
@@ -20,9 +21,18 @@
 
 ## 二、技术栈
 
+| 技术栈      | 版本  | 说明               |
+|-------------|-------|--------------------|
+| Java        | 17+   | 编程语言           |
+| Spring Boot | 4.2.0 | 应用框架           |
+| Spring AI   | 2.1.0 | AI 集成框架        |
+| Ollama      | -     | 本地运行大语言模型 |
+| OpenAI API  | -     | 可选，调用云端模型 |
+
 ### 2.1 开发环境
 
 确保已安装：
+
 - JDK 17+
 - Maven 3.8+
 - IntelliJ IDEA 或 Eclipse
@@ -43,51 +53,56 @@
 
 ### 3.2 与工具调用的区别
 
-| 特性 | 工具调用 | 智能体 |
-|------|---------|--------|
+| 特性     | 工具调用 | 智能体       |
+|----------|----------|--------------|
 | 决策能力 | 单次决策 | 多轮迭代决策 |
-| 执行方式 | 被动调用 | 主动规划 |
-| 复杂度 | 简单任务 | 复杂多步任务 |
-| 上下文 | 无状态 | 有状态管理 |
+| 执行方式 | 被动调用 | 主动规划     |
+| 复杂度   | 简单任务 | 复杂多步任务 |
+| 上下文   | 无状态   | 有状态管理   |
 
 ### 3.3 标准项目结构
 
+项目中的 [
+`TravelAgentController`](../../spring-ai-ollama-agents/src/main/java/io/github/partmeai/ollama/controller/TravelAgentController.java)
+先根据旅行目标生成行程，再调用一次模型，检查时间冲突并调整行程。下面用计算、天气和日期工具演示另一种智能体的实现方式。
+
 ```
-spring-ai-ollama-agent/
+spring-ai-ollama-agents/
 ├── src/
 │   ├── main/
 │   │   ├── java/
 │   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
-│   │   │               └── agent/
-│   │   │                   ├── SpringAiAgentApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   └── AgentController.java
-│   │   │                   ├── tools/
-│   │   │                   │   ├── CalculatorTool.java
-│   │   │                   │   ├── WeatherTool.java
-│   │   │                   │   └── DateTimeTool.java
-│   │   │                   ├── service/
-│   │   │                   │   └── AgentService.java
-│   │   │                   └── config/
-│   │   │                       └── AgentConfig.java
+│   │   │               └── ollama/
+│   │   │                   ├── SpringAiOllamaApplication.java
+│   │   │                   └── agent/
+│   │   │                       ├── controller/
+│   │   │                       │   └── AgentController.java
+│   │   │                       ├── tools/
+│   │   │                       │   ├── CalculatorTool.java
+│   │   │                       │   ├── WeatherTool.java
+│   │   │                       │   └── DateTimeTool.java
+│   │   │                       ├── service/
+│   │   │                       │   └── AgentService.java
+│   │   │                       └── config/
+│   │   │                           └── AgentConfig.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
 └── pom.xml
 ```
 
 ### 3.4 核心类说明
 
-| 类名 | 职责 |
-|------|------|
-| `CalculatorTool` | 数学计算工具 |
-| `WeatherTool` | 天气查询工具 |
-| `DateTimeTool` | 日期时间工具 |
-| `AgentService` | 智能体服务层 |
+| 类名              | 职责            |
+|-------------------|-----------------|
+| `CalculatorTool`  | 数学计算工具    |
+| `WeatherTool`     | 天气查询工具    |
+| `DateTimeTool`    | 日期时间工具    |
+| `AgentService`    | 智能体服务层    |
 | `AgentController` | REST API 控制器 |
-| `AgentConfig` | 智能体配置类 |
+| `AgentConfig`     | 智能体配置类    |
 
 ## 四、实现步骤
 
@@ -100,8 +115,8 @@ curl -fsSL https://ollama.com/install.sh | sh
 # 启动服务
 ollama serve
 
-# 拉取支持工具调用的模型
-ollama pull llama3.1:8b
+# 另开终端，下载项目默认使用的模型
+ollama pull qwen3:0.6b
 ```
 
 ### 4.2 OpenAI 配置（可选）
@@ -112,13 +127,17 @@ ollama pull llama3.1:8b
 
 ### 4.3 Maven 依赖
 
+项目的 [`pom.xml`](../../spring-ai-ollama-agents/pom.xml) 使用 Ollama。下面列出主要依赖，使用 OpenAI 时将 Ollama Starter
+换成注释中的依赖即可。
+
 ```xml
 <dependencies>
-    <!-- Spring AI OpenAI Starter -->
+    <!-- 使用 OpenAI 时替换下面的 Ollama Starter
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-openai</artifactId>
     </dependency>
+    -->
 
     <!-- Spring AI Ollama Starter（本地模型） -->
     <dependency>
@@ -129,7 +148,7 @@ ollama pull llama3.1:8b
     <!-- Spring Web -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 
     <!-- Knife4j API 文档 -->
@@ -144,7 +163,7 @@ ollama pull llama3.1:8b
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>1.1.4</version>
+            <version>2.1.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -156,22 +175,15 @@ ollama pull llama3.1:8b
 
 #### 4.4.1 Ollama 配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-ollama-agent
+`src/main/resources/application.properties` 中的主要配置如下。
 
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        enabled: true
-        options:
-          model: llama3.1:8b
-          temperature: 0.7
+```properties
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 
-server:
-  port: 8080
+# 可选，调整生成时的温度
+# spring.ai.ollama.chat.options.temperature=0.7
 ```
 
 #### 4.4.2 OpenAI 配置
@@ -186,9 +198,8 @@ spring:
       api-key: ${OPENAI_API_KEY}
       base-url: https://api.openai.com/v1
       chat:
-        enabled: true
         options:
-          model: gpt-4
+          model: ${OPENAI_CHAT_MODEL:gpt-5.4-mini}
           temperature: 0.7
 
 server:
@@ -197,14 +208,16 @@ server:
 
 ### 4.5 计算器工具
 
+下面的计算器只处理两个数的加减乘除。JDK 17 默认没有 JavaScript 引擎，直接解析算式即可。
+
 ```java
-package io.github.partmeai.agent.tools;
+package io.github.partmeai.ollama.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
 
-import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -215,9 +228,26 @@ public class CalculatorTool {
     public Map<String, Object> calculate(String expression) {
         Map<String, Object> result = new HashMap<>();
         try {
-            ScriptEngineManager manager = new ScriptEngineManager();
-            ScriptEngine engine = manager.getEngineByName("JavaScript");
-            Object calculationResult = engine.eval(expression);
+            Matcher matcher = Pattern.compile(
+                    "([+-]?\\d+(?:\\.\\d+)?)\\s*([-+*/])\\s*([+-]?\\d+(?:\\.\\d+)?)")
+                    .matcher(expression.trim());
+            if (!matcher.matches()) {
+                throw new IllegalArgumentException("请输入两个数的四则运算，如 25 * 4");
+            }
+            double a = Double.parseDouble(matcher.group(1));
+            double b = Double.parseDouble(matcher.group(3));
+            double calculationResult = switch (matcher.group(2)) {
+                case "+" -> a + b;
+                case "-" -> a - b;
+                case "*" -> a * b;
+                case "/" -> {
+                    if (b == 0) {
+                        throw new IllegalArgumentException("除数不能为零");
+                    }
+                    yield a / b;
+                }
+                default -> throw new IllegalArgumentException("不支持的运算");
+            };
 
             result.put("success", true);
             result.put("result", calculationResult);
@@ -234,7 +264,7 @@ public class CalculatorTool {
 ### 4.6 天气查询工具
 
 ```java
-package io.github.partmeai.agent.tools;
+package io.github.partmeai.ollama.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -278,7 +308,7 @@ public class WeatherTool {
 ### 4.7 日期时间工具
 
 ```java
-package io.github.partmeai.agent.tools;
+package io.github.partmeai.ollama.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -309,10 +339,13 @@ public class DateTimeTool {
 ### 4.8 智能体配置
 
 ```java
-package io.github.partmeai.agent.config;
+package io.github.partmeai.ollama.agent.config;
 
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.chat.model.ChatModel;
+import io.github.partmeai.ollama.agent.tools.CalculatorTool;
+import io.github.partmeai.ollama.agent.tools.WeatherTool;
+import io.github.partmeai.ollama.agent.tools.DateTimeTool;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -320,9 +353,12 @@ import org.springframework.context.annotation.Configuration;
 public class AgentConfig {
 
     @Bean
-    public ChatClient chatClient(OpenAiChatModel chatModel) {
+    public ChatClient chatClient(ChatModel chatModel, CalculatorTool calculator,
+                                 WeatherTool weather, DateTimeTool dateTime) {
         return ChatClient.builder(chatModel)
             .defaultSystem("你是一个智能助手，能够使用各种工具来帮助用户解决问题。")
+                .defaultTools(calculator, weather, dateTime)
+
             .build();
     }
 }
@@ -331,7 +367,7 @@ public class AgentConfig {
 ### 4.9 智能体服务
 
 ```java
-package io.github.partmeai.agent.service;
+package io.github.partmeai.ollama.agent.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.ChatOptions;
@@ -375,7 +411,7 @@ public class AgentService {
     public String executeComplexTask(String task, ChatOptions options) {
         return chatClient.prompt()
             .user(task)
-            .options(options)
+            .options(options.mutate())
             .call()
             .content();
     }
@@ -396,9 +432,9 @@ public class AgentService {
 ### 4.10 REST 控制器
 
 ```java
-package io.github.partmeai.agent.controller;
+package io.github.partmeai.ollama.agent.controller;
 
-import io.github.partmeai.agent.service.AgentService;
+import io.github.partmeai.ollama.agent.service.AgentService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -484,23 +520,27 @@ public class AgentController {
 #### 4.11.1 本地运行
 
 ```bash
-cd spring-ai-ollama-agent
+# 在仓库根目录安装公共模块及其父项目
+mvn -pl spring-ai-common -am install -DskipTests
+
+cd spring-ai-ollama-agents
 mvn spring-boot:run
 ```
 
 #### 4.11.2 打包部署
 
 ```bash
-mvn clean package -DskipTests
-java -jar target/spring-ai-ollama-agent-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-agents -am package
+java -jar spring-ai-ollama-agents/target/spring-ai-ollama-agents-1.0.0-SNAPSHOT.jar
 ```
 
 #### 4.11.3 Docker 部署
 
 ```dockerfile
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY target/spring-ai-ollama-agent-1.0.0-SNAPSHOT.jar app.jar
+COPY target/spring-ai-ollama-agents-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
@@ -509,26 +549,37 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 
 ```bash
 docker build -t spring-ai-agent .
-docker run -p 8080:8080 spring-ai-agent
+docker run -p 8080:8080 -e OLLAMA_BASE_URL=http://host.docker.internal:11434 spring-ai-agent
 ```
 
 ## 五、完整示例
 
 ### 5.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单执行 | GET | `/api/agent/simple` | 简单任务执行 |
-| 任务执行 | POST | `/api/agent/execute` | 执行智能体任务 |
-| 流式执行 | POST | `/api/agent/execute-stream` | 流式执行任务 |
-| 上下文执行 | POST | `/api/agent/execute-with-context` | 带上下文执行 |
+运行项目后，向 `POST /ai/agents/plan` 提交旅行目标。
+
+```bash
+curl -X POST "http://localhost:8080/ai/agents/plan" \
+  -H "Content-Type: application/json" \
+  -d '{"goal":"帮我规划一个去北京的三日旅行计划"}'
+```
+
+返回的 `draft` 是行程初稿，`reviewed` 是调整后的行程。下面的接口使用前面手写的智能体服务。
+
+| 接口       | 方法 | 路径                              | 说明           |
+|------------|------|-----------------------------------|----------------|
+| 简单执行   | GET  | `/api/agent/simple`               | 简单任务执行   |
+| 任务执行   | POST | `/api/agent/execute`              | 执行智能体任务 |
+| 流式执行   | POST | `/api/agent/execute-stream`       | 流式执行任务   |
+| 上下文执行 | POST | `/api/agent/execute-with-context` | 带上下文执行   |
 
 ### 5.2 接口使用示例
 
 #### 5.2.1 简单计算任务
 
 ```bash
-curl -X GET "http://localhost:8080/api/agent/simple?task=计算25乘以4加100的结果"
+curl -G "http://localhost:8080/api/agent/simple" \
+  --data-urlencode "task=计算25乘以4加100的结果"
 ```
 
 #### 5.2.2 复杂任务
@@ -791,7 +842,11 @@ client.executeStream('讲一个关于人工智能的故事', (chunk) => {
 
 ### 6.1 单元测试
 
+运行项目可直接测试第五章的 `/ai/agents/plan`。以下两个测试对应第 4.5～4.10 节手写的智能体。
+
 ```java
+package io.github.partmeai.ollama.agent.service;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -815,10 +870,12 @@ class AgentServiceTest {
 ### 6.2 集成测试
 
 ```java
+package io.github.partmeai.ollama.agent.controller;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
 import java.util.Map;
@@ -831,13 +888,12 @@ class AgentControllerTest {
     @LocalServerPort
     private int port;
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    private final RestTemplate restTemplate = new RestTemplate();
 
     @Test
     void testExecuteEndpoint() {
-        String url = "http://localhost:" + port + "/api/agent/simple?task=计算%202%2B2";
-        Map result = restTemplate.getForObject(url, Map.class);
+        String url = "http://localhost:" + port + "/api/agent/simple?task={task}";
+        Map result = restTemplate.getForObject(url, Map.class, "计算 2 + 2");
 
         assertThat(result).containsKey("success");
         assertThat(result.get("success")).isEqualTo(true);
@@ -851,31 +907,31 @@ class AgentControllerTest {
 
 基于 llama3.1:8b 模型的本地测试（硬件：Apple M2 Pro，16GB RAM）：
 
-| 场景 | 平均延迟 | P50 | P95 | P99 |
-|------|---------|-----|-----|-----|
-| 单工具调用 | 220ms | 200ms | 265ms | 310ms |
-| 双工具顺序调用 | 450ms | 420ms | 520ms | 595ms |
-| 双工具并行调用 | 280ms | 260ms | 340ms | 395ms |
-| 三工具编排 | 650ms | 620ms | 750ms | 880ms |
-| 复杂任务（5 步） | 1200ms | 1150ms | 1400ms | 1650ms |
+| 场景             | 平均延迟 | P50    | P95    | P99    |
+|------------------|----------|--------|--------|--------|
+| 单工具调用       | 220ms    | 200ms  | 265ms  | 310ms  |
+| 双工具顺序调用   | 450ms    | 420ms  | 520ms  | 595ms  |
+| 双工具并行调用   | 280ms    | 260ms  | 340ms  | 395ms  |
+| 三工具编排       | 650ms    | 620ms  | 750ms  | 880ms  |
+| 复杂任务（5 步） | 1200ms   | 1150ms | 1400ms | 1650ms |
 
 #### 6.3.2 不同工具数量的性能影响
 
 | 工具数量 | 决策延迟 | 执行成功率 | 平均迭代次数 |
-|---------|---------|-----------|-------------|
-| 1-3 个 | 180ms | 98.5% | 1.2 |
-| 4-6 个 | 240ms | 96.2% | 1.5 |
-| 7-10 个 | 320ms | 92.8% | 2.1 |
-| 10+ 个 | 450ms | 87.3% | 2.8 |
+|----------|----------|------------|--------------|
+| 1-3 个   | 180ms    | 98.5%      | 1.2          |
+| 4-6 个   | 240ms    | 96.2%      | 1.5          |
+| 7-10 个  | 320ms    | 92.8%      | 2.1          |
+| 10+ 个   | 450ms    | 87.3%      | 2.8          |
 
 #### 6.3.3 多 Agent 协作开销
 
-| 协作模式 | 通信开销 | 同步开销 | 总体性能影响 |
-|---------|---------|---------|-------------|
-| 独立 Agent | 0ms | 0ms | 基准 |
-| 主从协作 | 50ms | 30ms | +15% |
-| 平等协作 | 80ms | 60ms | +25% |
-| 层级协作 | 120ms | 90ms | +35% |
+| 协作模式   | 通信开销 | 同步开销 | 总体性能影响 |
+|------------|----------|----------|--------------|
+| 独立 Agent | 0ms      | 0ms      | 基准         |
+| 主从协作   | 50ms     | 30ms     | +15%         |
+| 平等协作   | 80ms     | 60ms     | +25%         |
+| 层级协作   | 120ms    | 90ms     | +35%         |
 
 ## 七、最佳实践
 
@@ -956,13 +1012,13 @@ class AgentControllerTest {
 
 ### 7.6 故障排除
 
-| 问题 | 可能原因 | 解决方案 |
-|------|----------|----------|
-| Agent 不调用工具 | 工具描述不清晰 | 优化工具描述，添加示例 |
-| 工具调用失败 | 参数类型不匹配 | 检查工具方法签名 |
-| 执行结果错误 | 工具实现有误 | 添加日志，调试工具代码 |
-| 性能低下 | 工具过多或模型选择不当 | 减少工具数量，使用本地模型 |
-| 内存溢出 | 上下文过大 | 限制上下文大小，实现清理机制 |
+| 问题             | 可能原因               | 解决方案                     |
+|------------------|------------------------|------------------------------|
+| Agent 不调用工具 | 工具描述不清晰         | 优化工具描述，添加示例       |
+| 工具调用失败     | 参数类型不匹配         | 检查工具方法签名             |
+| 执行结果错误     | 工具实现有误           | 添加日志，调试工具代码       |
+| 性能低下         | 工具过多或模型选择不当 | 减少工具数量，使用本地模型   |
+| 内存溢出         | 上下文过大             | 限制上下文大小，实现清理机制 |
 
 ## 八、相关资源
 
@@ -993,7 +1049,7 @@ class AgentControllerTest {
 
 ### 8.3 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)。
 
 ## 九、扩展场景
 

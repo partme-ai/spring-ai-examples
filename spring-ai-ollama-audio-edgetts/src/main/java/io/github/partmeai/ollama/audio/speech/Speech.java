@@ -62,9 +62,9 @@ public class Speech implements ModelResult<InputStream> {
      */
     @Override
     public InputStream getOutput() {
-        if(StringUtils.hasText(this.file)){
+        if (StringUtils.hasText(this.file)) {
             File file1 = new File(this.file);
-            if(file1.exists() && file1.isFile()){
+            if (file1.exists() && file1.isFile()) {
                 try {
                     return new FileInputStream(file1);
                 } catch (Exception e) {
@@ -72,7 +72,7 @@ public class Speech implements ModelResult<InputStream> {
                 }
             }
         }
-        if(StringUtils.hasText(this.url)){
+        if (StringUtils.hasText(this.url)) {
             try {
                 return new URL(this.url).openStream();
             } catch (Exception e) {

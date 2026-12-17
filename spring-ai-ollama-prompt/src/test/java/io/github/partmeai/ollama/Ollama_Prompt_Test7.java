@@ -1,11 +1,10 @@
 package io.github.partmeai.ollama;
 
-import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -45,7 +44,7 @@ public class Ollama_Prompt_Test7 {
      * @param model     服务使用的模型名称或模型配置
      * @return 本次操作得到的 {@code String} 结果
      */
-    private static String getCompletion(OllamaChatModel chatModel, String promptStr, String model){
+    private static String getCompletion(OllamaChatModel chatModel, String promptStr, String model) {
 
         messages.add(new UserMessage(promptStr));
 

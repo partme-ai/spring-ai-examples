@@ -1,7 +1,7 @@
 package io.github.partmeai.ollama;
 
-import io.github.partmeai.ollama.api.UnifiedTtsAudioApi;
 import com.sun.net.httpserver.HttpServer;
+import io.github.partmeai.ollama.api.UnifiedTtsAudioApi;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,9 +11,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.io.IOException;
-import java.util.Objects;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

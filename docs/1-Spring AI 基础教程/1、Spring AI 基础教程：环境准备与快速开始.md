@@ -1,20 +1,23 @@
 # 1、Spring AI 基础教程：环境准备与快速开始
 
-> 本文是《Spring AI 基础教程》系列的第一篇文章，将带您了解 Spring AI 的核心概念，完成环境搭建，并创建第一个 Spring AI 应用。通过本教程，您将掌握 Spring AI 的基本使用，为后续深入学习奠定基础。
+> 本文是《Spring AI 基础教程》系列的第一篇文章，将带您了解 Spring AI 的核心概念，完成环境搭建，并创建第一个 Spring AI
+> 应用。通过本教程，您将掌握 Spring AI 的基本使用，为后续深入学习奠定基础。
 
 ## 一、项目概述
 
-### 1.1 项目定位
+Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spring AI 框架，了解其核心概念，完成开发环境搭建，并创建第一个可运行的
+Spring AI 应用。本教程适合具有 Spring Boot 基础的开发者，无需 AI 专业知识即可快速入门。
 
-Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spring AI 框架，了解其核心概念，完成开发环境搭建，并创建第一个可运行的 Spring AI 应用。本教程适合具有 Spring Boot 基础的开发者，无需 AI 专业知识即可快速入门。
+### 1.1 代码地址
 
-### 1.2 代码地址
 **GitHub**：https://github.com/partme-ai/spring-ai-examples
-**本地路径**：项目根目录
 
-本文从零创建一个 `spring-ai-demo` 项目，接口以 `/api/chat` 开头。如果想先运行仓库中的示例，可以直接看第 6.1.5 节中 [spring-ai-ollama-generation](../../spring-ai-ollama-generation/) 的运行方法。
+**本地路径**：[项目根目录](../../)
 
-### 1.3 核心功能
+本文从零创建一个 `spring-ai-demo` 项目，接口以 `/api/chat` 开头。如果想先运行仓库中的示例，可以直接看第 6.1.5
+节中 [spring-ai-ollama-generation](../../spring-ai-ollama-generation/) 的运行方法。
+
+### 1.2 核心功能
 
 - ✅ **环境搭建指南**：详细的 Java、Maven、IDE 安装配置步骤
 - ✅ **Spring AI 集成**：快速集成 Ollama 等 AI 模型提供商
@@ -27,27 +30,27 @@ Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spr
 
 ## 二、技术栈
 
-| 组件                | 版本      | 说明           |
-| ----------------- | ------- | ------------ |
-| **Spring Boot**   | 4.2.0   | Java 企业级应用框架 |
-| **Spring AI**     | 2.1.0   | AI 模型集成框架    |
-| **Java**          | 17+     | 编程语言和运行环境    |
-| **Maven**         | 3.9.x    | 项目构建和依赖管理    |
-| **Ollama**        | 最新版     | 本地 AI 模型运行环境 |
-| **IntelliJ IDEA** | 2023.3+ | 推荐的 Java IDE |
+| 技术栈            | 版本    | 说明                 |
+|-------------------|---------|----------------------|
+| **Java**          | 17+     | 编程语言和运行环境   |
+| **Spring Boot**   | 4.2.0   | Java 企业级应用框架  |
+| **Spring AI**     | 2.1.0   | AI 模型集成框架      |
+| **Maven**         | 3.9.x   | 项目构建和依赖管理   |
+| **Ollama**        | 最新版  | 本地 AI 模型运行环境 |
+| **IntelliJ IDEA** | 2023.3+ | 推荐的 Java IDE      |
 
 ### 2.1 系统要求
 
 为确保 Spring AI 应用的顺利开发和运行，需要满足以下系统要求：
 
-| 组件              | 最低要求       | 推荐版本       | 说明                              |
-| --------------- | ---------- | ---------- | ------------------------------- |
-| **Java**        | JDK 17     | JDK 21     | Spring Boot 4.2.x 要求 Java 17+   |
-| **构建工具**        | Maven 3.6.3 | Maven 3.9.x | 本项目使用 Maven 构建 |
-| **Spring Boot** | 4.2.x      | 4.2.0      | 本仓库父 POM 为 4.2.0                |
-| **Spring AI**   | 2.1.x      | 2.1.0      | 本仓库 `spring-ai.version` 为 2.1.0 |
-| **内存**          | 4GB RAM    | 8GB RAM    | 运行 Ollama 模型需要额外内存              |
-| **磁盘空间**        | 2GB        | 5GB+       | 存储模型文件和依赖库                      |
+| 组件            | 最低要求    | 推荐版本    | 说明                                |
+|-----------------|-------------|-------------|-------------------------------------|
+| **Java**        | JDK 17      | JDK 21      | Spring Boot 4.2.x 要求 Java 17+     |
+| **构建工具**    | Maven 3.6.3 | Maven 3.9.x | 本项目使用 Maven 构建               |
+| **Spring Boot** | 4.2.x       | 4.2.0       | 本仓库父 POM 为 4.2.0               |
+| **Spring AI**   | 2.1.x       | 2.1.0       | 本仓库 `spring-ai.version` 为 2.1.0 |
+| **内存**        | 4GB RAM     | 8GB RAM     | 运行 Ollama 模型需要额外内存        |
+| **磁盘空间**    | 2GB         | 5GB+        | 存储模型文件和依赖库                |
 
 ### 2.2 网络环境要求
 
@@ -63,18 +66,19 @@ Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spr
 
 ### 3.1 Spring AI 介绍
 
-Spring AI 是 Spring 生态系统中的新一代 AI 应用框架，旨在简化 AI 应用的开发。它提供了统一的 API 来集成各种 AI 模型和服务，让开发者能够轻松构建智能应用。Spring AI 基于 Spring Boot 的自动配置特性，提供了开箱即用的 AI 功能集成。
+Spring AI 是 Spring 生态系统中的新一代 AI 应用框架，旨在简化 AI 应用的开发。它提供了统一的 API 来集成各种 AI
+模型和服务，让开发者能够轻松构建智能应用。Spring AI 基于 Spring Boot 的自动配置特性，提供了开箱即用的 AI 功能集成。
 
 ### 3.2 核心特性
 
-| 特性                   | 说明                                                           |
-| -------------------- | ------------------------------------------------------------ |
-| **统一的 AI 模型接口**      | 支持 OpenAI、Anthropic、Azure OpenAI、Ollama 等主流 AI 提供商，提供一致的编程接口 |
-| **多模态支持**            | 文本生成、对话、图像处理、语音识别等多种 AI 能力                                   |
-| **向量数据库集成**          | 支持 Chroma、Elasticsearch、MongoDB、Neo4j 等 15+ 种向量数据库           |
-| **RAG 检索增强**         | 内置检索增强生成（RAG）能力，支持文档检索和智能问答                                  |
-| **工具调用**             | 支持 Function Calling 和外部工具集成，实现 AI 与业务系统的交互                   |
-| **Spring Boot 自动配置** | 基于 Spring Boot 的自动配置机制，简化 AI 服务集成                            |
+| 特性                     | 说明                                                                              |
+|--------------------------|-----------------------------------------------------------------------------------|
+| **统一的 AI 模型接口**   | 支持 OpenAI、Anthropic、Azure OpenAI、Ollama 等主流 AI 提供商，提供一致的编程接口 |
+| **多模态支持**           | 文本生成、对话、图像处理、语音识别等多种 AI 能力                                  |
+| **向量数据库集成**       | 支持 Chroma、Elasticsearch、MongoDB、Neo4j 等 15+ 种向量数据库                    |
+| **RAG 检索增强**         | 内置检索增强生成（RAG）能力，支持文档检索和智能问答                               |
+| **工具调用**             | 支持 Function Calling 和外部工具集成，实现 AI 与业务系统的交互                    |
+| **Spring Boot 自动配置** | 基于 Spring Boot 的自动配置机制，简化 AI 服务集成                                 |
 
 ### 3.3 技术架构
 
@@ -229,11 +233,11 @@ mvn -version
 #### 4.1.3 安装 IDE（推荐）
 
 - **IntelliJ IDEA**：下载地址 <https://www.jetbrains.com/idea/>
-  - 社区版（免费）已足够开发 Spring AI 应用
-  - 专业版提供更多企业级功能
+    - 社区版（免费）已足够开发 Spring AI 应用
+    - 专业版提供更多企业级功能
 - **VS Code**：下载地址 <https://code.visualstudio.com/>
-  - 需要安装 Java 扩展包
-  - 轻量级，适合配置较低的开发环境
+    - 需要安装 Java 扩展包
+    - 轻量级，适合配置较低的开发环境
 
 #### 4.1.4 安装 Ollama（可选但推荐）
 
@@ -265,7 +269,8 @@ ollama list
 
 ### 4.2 依赖配置 (`pom.xml`)
 
-按照第 3.4 节的目录结构创建 `spring-ai-demo` 项目，在项目根目录新建 `pom.xml`。先引入 Spring MVC、Ollama 和 Actuator，后面用到会话记忆和向量数据库时再添加相应的依赖。
+按照第 3.4 节的目录结构创建 `spring-ai-demo` 项目，在项目根目录新建 `pom.xml`。先引入 Spring MVC、Ollama 和
+Actuator，后面用到会话记忆和向量数据库时再添加相应的依赖。
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -340,42 +345,32 @@ ollama list
 # ====================
 # Ollama 配置
 # ====================
-
 # Ollama 服务地址（默认端口 11434）
 spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
-
 # 聊天模型配置
 spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.7
 spring.ai.ollama.chat.options.num-predict=2048
 spring.ai.ollama.chat.options.top-p=0.9
-
 # ====================
 # 应用基础配置
 # ====================
-
 # 服务端口
 server.port=8080
-
 # 应用名称
 spring.application.name=spring-ai-demo
-
 # 开启健康检查和应用信息端点
 management.endpoints.web.exposure.include=health,info
 management.endpoint.health.probes.enabled=true
-
 # 日志配置
 logging.level.org.springframework.ai=INFO
 logging.level.com.example=DEBUG
-
 # ====================
 # 连接和超时配置
 # ====================
-
 # HTTP 客户端配置
 spring.http.clients.connect-timeout=30s
 spring.http.clients.read-timeout=60s
-
 # 重试配置
 spring.ai.retry.max-attempts=3
 spring.ai.retry.backoff.initial-interval=1000
@@ -394,11 +389,9 @@ spring.ai.retry.backoff.max-interval=10000
 spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.8
 spring.ai.ollama.chat.options.num-predict=1024
-
 # 开发环境日志级别
 logging.level.org.springframework.ai=DEBUG
 logging.level.com.example=DEBUG
-
 # 开发环境服务端口
 server.port=8081
 ```
@@ -410,14 +403,11 @@ server.port=8081
 spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.5
 spring.ai.ollama.chat.options.num-predict=4096
-
 # 生产环境日志级别
 logging.level.org.springframework.ai=WARN
 logging.level.com.example=INFO
-
 # 生产环境服务端口
 server.port=8080
-
 # 生产环境连接超时配置
 spring.http.clients.connect-timeout=60s
 spring.http.clients.read-timeout=120s
@@ -756,13 +746,13 @@ public class AiConfig {
 
 Spring AI 演示应用提供以下 REST API 接口：
 
-| 方法     | 路径                         | 说明               | 请求体                                            | 响应格式 |
-| ------ | -------------------------- | ---------------- | ---------------------------------------------- | ---- |
-| `POST` | `/api/chat/generate`       | 单次文本生成           | `{"message": "文本"}`                            | JSON |
-| `POST` | `/api/chat/batch-generate` | 批量文本生成           | `{"messages": {"key1": "文本1", "key2": "文本2"}}` | JSON |
-| `GET`  | `/api/chat/health`         | 健康检查             | 无                                              | JSON |
-| `GET`  | `/actuator/health`         | Spring Boot 健康检查 | 无                                              | JSON |
-| `GET`  | `/actuator/info`           | 应用信息             | 无                                              | JSON |
+| 方法   | 路径                       | 说明                 | 请求体                                             | 响应格式 |
+|--------|----------------------------|----------------------|----------------------------------------------------|----------|
+| `POST` | `/api/chat/generate`       | 单次文本生成         | `{"message": "文本"}`                              | JSON     |
+| `POST` | `/api/chat/batch-generate` | 批量文本生成         | `{"messages": {"key1": "文本1", "key2": "文本2"}}` | JSON     |
+| `GET`  | `/api/chat/health`         | 健康检查             | 无                                                 | JSON     |
+| `GET`  | `/actuator/health`         | Spring Boot 健康检查 | 无                                                 | JSON     |
+| `GET`  | `/actuator/info`           | 应用信息             | 无                                                 | JSON     |
 
 ### 5.2 请求/响应示例
 
@@ -944,26 +934,27 @@ public class SpringAiJavaClient {
 ```java
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
+
 import java.util.Map;
 
 public class SpringAiWebClient {
-    
+
     private final WebClient webClient;
-    
+
     public SpringAiWebClient() {
         this.webClient = WebClient.builder()
-            .baseUrl("http://localhost:8080")
-            .defaultHeader("Content-Type", "application/json")
-            .build();
+                .baseUrl("http://localhost:8080")
+                .defaultHeader("Content-Type", "application/json")
+                .build();
     }
-    
+
     public Mono<String> generateTextAsync(String message) {
         return webClient.post()
-            .uri("/api/chat/generate")
-            .bodyValue(Map.of("message", message))
-            .retrieve()
-            .bodyToMono(Map.class)
-            .map(response -> (String) response.get("message"));
+                .uri("/api/chat/generate")
+                .bodyValue(Map.of("message", message))
+                .retrieve()
+                .bodyToMono(Map.class)
+                .map(response -> (String) response.get("message"));
     }
 }
 ```
@@ -1108,7 +1099,8 @@ if __name__ == "__main__":
 
 ### 5.7 JavaScript/Node.js 客户端示例
 
-下面的 `streamGenerate` 是流式调用的扩展示例，需要运行环境支持 `EventSource`，并在服务端另外提供 `/api/chat/stream` 接口，以 SSE 返回 `{"chunk":"文本片段"}`。
+下面的 `streamGenerate` 是流式调用的扩展示例，需要运行环境支持 `EventSource`，并在服务端另外提供 `/api/chat/stream` 接口，以
+SSE 返回 `{"chunk":"文本片段"}`。
 
 ```javascript
 const axios = require('axios');
@@ -1555,6 +1547,7 @@ ollama list
 **Q3: 生成的回答总是被截断？**
 
 这通常是因为模型的上下文窗口限制。可以尝试：
+
 - 使用更大上下文窗口的模型（如 llama3.1:8b）
 - 缩短输入提示词
 - 调大 `spring.ai.ollama.chat.options.num-predict`，或在请求中设置 `max_tokens`
@@ -1580,6 +1573,7 @@ server:
 ```
 
 同时建议在 Ollama 中启用并行处理：
+
 ```bash
 OLLAMA_NUM_PARALLEL=4 ollama serve
 ```
@@ -1588,48 +1582,74 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 
 ### 8.1 官方文档
 
-| 资源 | 链接 | 说明 |
-|------|------|------|
-| Spring AI 官方文档 | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/) | Spring AI 完整参考手册 |
-| Spring Boot 官方文档 | [https://spring.io/projects/spring-boot](https://spring.io/projects/spring-boot) | Spring Boot 官方文档 |
-| Ollama 官方文档 | [https://github.com/ollama/ollama](https://github.com/ollama/ollama) | Ollama 使用指南 |
-| Maven 官方文档 | [https://maven.apache.org/guides/](https://maven.apache.org/guides/) | Maven 学习资源 |
+| 资源                 | 链接                                                                             | 说明                   |
+|----------------------|----------------------------------------------------------------------------------|------------------------|
+| Spring AI 官方文档   | [https://docs.spring.io/spring-ai/](https://docs.spring.io/spring-ai/)           | Spring AI 完整参考手册 |
+| Spring Boot 官方文档 | [https://spring.io/projects/spring-boot](https://spring.io/projects/spring-boot) | Spring Boot 官方文档   |
+| Ollama 官方文档      | [https://github.com/ollama/ollama](https://github.com/ollama/ollama)             | Ollama 使用指南        |
+| Maven 官方文档       | [https://maven.apache.org/guides/](https://maven.apache.org/guides/)             | Maven 学习资源         |
 
 ### 8.2 教程与指南
 
-| 标题 | 链接 | 说明 |
-|------|------|------|
-| Spring AI 入门指南 | [Spring AI 官方博客](https://spring.io/blog) | Spring 官方博客文章 |
-| Ollama 模型库 | [https://ollama.com/library](https://ollama.com/library) | 所有可用模型列表 |
-| Spring AI GitHub | [https://github.com/spring-projects/spring-ai](https://github.com/spring-projects/spring-ai) | 源码和 Issue 跟踪 |
+| 标题               | 链接                                                                                         | 说明                |
+|--------------------|----------------------------------------------------------------------------------------------|---------------------|
+| Spring AI 入门指南 | [Spring AI 官方博客](https://spring.io/blog)                                                 | Spring 官方博客文章 |
+| Ollama 模型库      | [https://ollama.com/library](https://ollama.com/library)                                     | 所有可用模型列表    |
+| Spring AI GitHub   | [https://github.com/spring-projects/spring-ai](https://github.com/spring-projects/spring-ai) | 源码和 Issue 跟踪   |
 
 ### 8.3 本系列文档
 
 本文档是 Spring AI 基础教程系列的第 1 篇，相关内容如下：
 
 - **[基础教程 1　Spring AI 集成 Ollama 最佳实践](#七最佳实践)** - 生产环境部署指南
-- **[入门实践 1　Spring AI 集成 Ollama 聊天对话](../2-Spring%20AI%20入门实践/1、Spring%20AI%20入门实践：文本生成（Chat%20Completion%20API）.md#48-对话服务多轮对话)** - 更深入的聊天对话功能
-- **[入门实践 1　Spring AI 集成 Ollama 流式对话](../2-Spring%20AI%20入门实践/1、Spring%20AI%20入门实践：文本生成（Chat%20Completion%20API）.md#流式文本生成)** - 流式响应实现
-- **[入门实践 2　Spring AI 集成 Ollama 多轮对话](../2-Spring%20AI%20入门实践/2、Spring%20AI%20入门实践：多轮对话与会话记忆（Chat%20Memory）.md)** - 上下文记忆功能
-- **[入门实践 3　Spring AI 集成 Ollama Prompt 模板](../2-Spring%20AI%20入门实践/3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md#46-提示模板文件)** - 提示词工程
-- **[入门实践 3　Spring AI 集成 Ollama 结构化输出](../2-Spring%20AI%20入门实践/3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md#73-提示设计问题)** - JSON 格式输出
-- **[入门实践 4.1　Spring AI 集成 Ollama Function Calling](../2-Spring%20AI%20入门实践/4.1、Spring%20AI%20入门实践：基于%20Ollama%20实现工具调用.md)** - 函数调用
-- **[入门实践 5.1　Spring AI 集成 Ollama Agent 智能体](../2-Spring%20AI%20入门实践/5.1、Spring%20AI%20入门实践：基于%20Ollama%20实现智能体.md)** - AI Agent 开发
-- **[入门实践 8　Spring AI 集成 Ollama 向量数据库](../2-Spring%20AI%20入门实践/8、Spring%20AI%20入门实践：向量数据库（Vector%20Databases）.md)** - 向量存储和检索
-- **[入门实践 9　Spring AI 集成 Ollama RAG 文档检索](../2-Spring%20AI%20入门实践/9、Spring%20AI%20入门实践：检索增强生成（RAG）.md)** - 检索增强生成
-- **[入门实践 10　Spring AI 集成 Stability AI 图片生成](../2-Spring%20AI%20入门实践/10、Spring%20AI%20入门实践：基于%20Stability%20AI%20实现图片生成.md)** - AI 绘图
-- **[入门实践 11　Spring AI 集成 Ollama 图像识别](../2-Spring%20AI%20入门实践/11、Spring%20AI%20入门实践：基于%20Ollama%20实现图像识别（Vision）.md)** - 多模态功能
-- **[增强扩展 33　Spring AI 集成 Ollama 语音识别](../3-Spring%20AI%20增强扩展/05-语音识别与语音合成/33、Spring%20AI%20增强扩展：基于%20Whisper%20实现语音识别.md)** - 语音转文字
-- **[增强扩展 34　Spring AI 集成 Ollama 语音合成](../3-Spring%20AI%20增强扩展/05-语音识别与语音合成/34、Spring%20AI%20增强扩展：基于%20Edge-TTS%20实现语音合成.md)** - 文字转语音
+-
+**[入门实践 1　Spring AI 集成 Ollama 聊天对话](../2-Spring%20AI%20入门实践/1、Spring%20AI%20入门实践：文本生成（Chat%20Completion%20API）.md#48-对话服务多轮对话)** -
+更深入的聊天对话功能
+-
+**[入门实践 1　Spring AI 集成 Ollama 流式对话](../2-Spring%20AI%20入门实践/1、Spring%20AI%20入门实践：文本生成（Chat%20Completion%20API）.md#流式文本生成)** -
+流式响应实现
+-
+**[入门实践 2　Spring AI 集成 Ollama 多轮对话](../2-Spring%20AI%20入门实践/2、Spring%20AI%20入门实践：多轮对话与会话记忆（Chat%20Memory）.md)** -
+上下文记忆功能
+-
+**[入门实践 3　Spring AI 集成 Ollama Prompt 模板](../2-Spring%20AI%20入门实践/3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md#46-提示模板文件)** -
+提示词工程
+-
+**[入门实践 3　Spring AI 集成 Ollama 结构化输出](../2-Spring%20AI%20入门实践/3、Spring%20AI%20入门实践：提示工程（Prompt%20Engineering）.md#73-提示设计问题)** -
+JSON 格式输出
+-
+**[入门实践 4.1　Spring AI 集成 Ollama Function Calling](../2-Spring%20AI%20入门实践/4.1、Spring%20AI%20入门实践：基于%20Ollama%20实现工具调用.md)** -
+函数调用
+-
+**[入门实践 5.1　Spring AI 集成 Ollama Agent 智能体](../2-Spring%20AI%20入门实践/5.1、Spring%20AI%20入门实践：基于%20Ollama%20实现智能体.md)** -
+AI Agent 开发
+-
+**[入门实践 8　Spring AI 集成 Ollama 向量数据库](../2-Spring%20AI%20入门实践/8、Spring%20AI%20入门实践：向量数据库（Vector%20Databases）.md)** -
+向量存储和检索
+-
+**[入门实践 9　Spring AI 集成 Ollama RAG 文档检索](../2-Spring%20AI%20入门实践/9、Spring%20AI%20入门实践：检索增强生成（RAG）.md)** -
+检索增强生成
+-
+**[入门实践 10　Spring AI 集成 Stability AI 图片生成](../2-Spring%20AI%20入门实践/10、Spring%20AI%20入门实践：基于%20Stability%20AI%20实现图片生成.md)** -
+AI 绘图
+-
+**[入门实践 11　Spring AI 集成 Ollama 图像识别](../2-Spring%20AI%20入门实践/11、Spring%20AI%20入门实践：基于%20Ollama%20实现图像识别（Vision）.md)** -
+多模态功能
+-
+**[增强扩展 33　Spring AI 集成 Ollama 语音识别](../3-Spring%20AI%20增强扩展/05-语音识别与语音合成/33、Spring%20AI%20增强扩展：基于%20Whisper%20实现语音识别.md)** -
+语音转文字
+-
+**[增强扩展 34　Spring AI 集成 Ollama 语音合成](../3-Spring%20AI%20增强扩展/05-语音识别与语音合成/34、Spring%20AI%20增强扩展：基于%20Edge-TTS%20实现语音合成.md)** -
+文字转语音
 
 ### 8.4 社区资源
 
-| 平台 | 链接 | 说明 |
-|------|------|------|
+| 平台           | 链接                                                                   | 说明     |
+|----------------|------------------------------------------------------------------------|----------|
 | Stack Overflow | [spring-ai 标签](https://stackoverflow.com/questions/tagged/spring-ai) | 技术问答 |
-| Reddit | [r/SpringAI](https://www.reddit.com/r/SpringAI/) | 社区讨论 |
-| Discord | [Spring Discord](https://discord.gg/spring) | 实时聊天 |
-| Gitter | [Spring AI Gitter](https://gitter.im/spring-projects/spring-ai) | 社区交流 |
+| Reddit         | [r/SpringAI](https://www.reddit.com/r/SpringAI/)                       | 社区讨论 |
+| Discord        | [Spring Discord](https://discord.gg/spring)                            | 实时聊天 |
+| Gitter         | [Spring AI Gitter](https://gitter.im/spring-projects/spring-ai)        | 社区交流 |
 
 ---
 
@@ -1652,6 +1672,7 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 #### 8.5.2 完整许可证文本
 
 完整的 Apache License 2.0 许可证文本可在以下地址获取：
+
 - [https://www.apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
 #### 8.5.3 本项目的许可证使用
@@ -1671,6 +1692,7 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 #### 8.6.2 模型贡献者
 
 感谢所有开源大模型的研究团队和贡献者，包括但不限于：
+
 - Meta（Llama 系列）
 - Mistral AI（Mistral 系列）
 - Google（Gemma 系列）

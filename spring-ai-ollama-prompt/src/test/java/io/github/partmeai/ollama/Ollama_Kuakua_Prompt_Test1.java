@@ -63,7 +63,7 @@ public class Ollama_Kuakua_Prompt_Test1 {
                     .model("qwen3:8b")
                     .temperature(0.7d)
                     .seed(ThreadLocalRandom.current().nextInt()).build()
-                );
+            );
             Flux<ChatResponse> chatResponse = chatModel.stream(prompt);
             System.out.print(">>> ");
             StringBuilder sb = new StringBuilder();

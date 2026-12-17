@@ -134,9 +134,9 @@ public class OcrController {
     public ResponseEntity<OcrResponse> customOcr(@RequestBody OcrRequest request) {
         String prompt = request.getPrompt() != null ? request.getPrompt() : "Convert this document to markdown.";
         OcrResponse response = ocrService.processImageWithCustomPrompt(
-            request.getImageBase64(), 
-            prompt, 
-            request.isEnableThinking()
+                request.getImageBase64(),
+                prompt,
+                request.isEnableThinking()
         );
         return ResponseEntity.ok(response);
     }

@@ -6,37 +6,44 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本文用 Spring AI 演示如何集成 Ollama 与 MARS5-TTS，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和
+CAMB.AI 开源的高质量文本转语音模型 MARS5-TTS，构建完整的语音交互应用，实现文本生成和高质量语音转换的端到端解决方案。
 
-本项目是 Spring AI 框架下集成 Ollama 与 MARS5-TTS 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和 CAMB.AI 开源的高质量文本转语音模型 MARS5-TTS，构建完整的语音交互应用，实现文本生成和高质量语音转换的端到端解决方案。
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-audio-mars5tts
+
+**本地路径**：[`spring-ai-ollama-audio-mars5tts/`](../../../spring-ai-ollama-audio-mars5tts/)
 
 ### 1.2 核心功能
 
 - ✅ 本地模型：使用 Ollama 运行本地大语言模型
-- ✅ 高质量语音合成：使用 MARS5-TTS 进行高质量语音合成
+- ✅ 高质量语音合成（扩展示例）：使用 MARS5-TTS 进行高质量语音合成
 - ✅ 多语言支持：支持多种语言和声音风格
-- ✅ 对话转语音：将 Ollama 对话直接转换为高质量语音
-- ✅ 离线运行：完全离线运行，无需网络
+- ✅ 对话转语音（测试示例）：将 Ollama 的回复交给 ChatTTS 客户端合成语音
+- ✅ 离线运行：模型和依赖准备好后可在本地运行
 - ✅ 声音风格：支持多种声音风格选择
-- ✅ 音频缓存：支持音频缓存优化性能
+- ✅ 音频缓存（扩展方向）：可以缓存重复文本的合成结果
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama | - | 本地大语言模型 |
-| MARS5-TTS | - | CAMB.AI 高质量 TTS |
-| Python | 3.7+ | MARS5-TTS 运行环境 |
+| 技术栈      | 版本  | 说明                           |
+|-------------|-------|--------------------------------|
+| Java        | 17+   | 编程语言                       |
+| Spring Boot | 4.2.0 | 基础框架                       |
+| Spring AI   | 2.1.0 | AI 能力集成                    |
+| Ollama      | -     | 本地大语言模型                 |
+| ChatTTS     | -     | 当前模块使用的语音合成客户端   |
+| MARS5-TTS   | -     | CAMB.AI 高质量 TTS（扩展示例） |
+| Python      | 3.7+  | MARS5-TTS 运行环境             |
 
 ### 2.1 推荐模型
 
 #### 2.1.1 Qwen3.5
 
-Qwen3.5 是阿里巴巴推出的最新系列大型语言模型：
+这里也可以选用 Qwen3.5 系列，项目默认使用 `qwen3:0.6b`。
 
 ```bash
 ollama run qwen3.5
@@ -52,15 +59,15 @@ MARS5-TTS 是 CAMB.AI 开源的高质量文本转语音模型，支持多种语�
 
 ### 3.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **高质量语音** | 出色的语音合成质量 |
-| **多语言支持** | 支持多种语言 |
-| **开源免费** | 完全开源，免费使用 |
-| **多种风格** | 支持多种声音风格 |
-| **灵活配置** | 支持多种参数配置 |
-| **易于部署** | 易于部署和集成 |
-| **离线运行** | 完全离线运行，无需网络 |
+| 特性           | 说明                           |
+|----------------|--------------------------------|
+| **高质量语音** | 出色的语音合成质量             |
+| **多语言支持** | 支持多种语言                   |
+| **开源免费**   | 完全开源，免费使用             |
+| **多种风格**   | 支持多种声音风格               |
+| **灵活配置**   | 支持多种参数配置               |
+| **易于部署**   | 易于部署和集成                 |
+| **离线运行**   | 模型和依赖准备好后可在本地运行 |
 
 ---
 
@@ -76,12 +83,11 @@ spring-ai-ollama-audio-mars5tts/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
-│   │   │                   ├── SpringAiOllamaAudioMars5ttsApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   ├── MARS5TTSController.java
-│   │   │                   │   └── ChatMARS5Controller.java
-│   │   │                   └── service/
-│   │   │                       └── MARS5TTSService.java
+│   │   │                   ├── SpringAiOllamaApplication.java
+│   │   │                   ├── controller/ChatController.java
+│   │   │                   ├── controller/EmbeddingController.java
+│   │   │                   ├── api/ChatTtsAudioApi.java
+│   │   │                   └── ChatTtsAudioSpeechClient.java
 │   │   └── resources/
 │   │       └── application.properties
 ```
@@ -89,15 +95,27 @@ spring-ai-ollama-audio-mars5tts/
 #### 3.3.1 文件说明
 
 - `pom.xml` - Maven 依赖配置
-- `SpringAiOllamaAudioMars5ttsApplication.java` - Spring Boot 应用入口
+- `SpringAiOllamaApplication.java` - Spring Boot 应用入口
+- `ChatTtsAudioApi.java` - 语音合成接口的调用实现
+- `ChatTtsAudioSpeechClient.java` - 封装语音合成请求和返回结果
+- `application.properties` - 应用配置文件
+
+下面的类是第 4 节手写示例中新增的，放在 `io.github.partmeai.ollama` 包下即可。
+
 - `MARS5TTSController.java` - 高质量语音合成 API 控制器
 - `ChatMARS5Controller.java` - 对话语音合成 API 控制器
 - `MARS5TTSService.java` - MARS5-TTS 服务
-- `application.properties` - 应用配置文件
 
 ---
 
 ## 四、实现步骤
+
+这里要注意，`spring-ai-ollama-audio-mars5tts`
+里的 [OllamaChatTest](../../../spring-ai-ollama-audio-mars5tts/src/test/java/io/github/partmeai/ollama/OllamaChatTest.java)
+目前仍使用 `ChatTtsAudioSpeechClient`
+，通过 [ChatTtsAudioApi](../../../spring-ai-ollama-audio-mars5tts/src/main/java/io/github/partmeai/ollama/api/ChatTtsAudioApi.java)
+向 `http://127.0.0.1:9966/tts` 提交表单。下面我们保留 MARS5-TTS 的实验，用第 4.7～4.9 节的代码连接另外部署的语音服务。要做这个实验，服务需要能接收
+`text`、`style`、`speed` 并返回 WAV。
 
 ### 4.1 安装 MARS5-TTS
 
@@ -116,15 +134,16 @@ spring-ai-ollama-audio-mars5tts/
 ### 4.4 拉取模型
 
 ```bash
-ollama pull qwen3.5
-ollama pull llama3
+ollama pull qwen3:0.6b
+# 也可以选择其他模型，例如 llama3
+# ollama pull llama3
 ```
 
 ---
 
 ### 4.5 依赖配置
 
-在 `pom.xml` 中添加：
+项目的 [pom.xml](../../../spring-ai-ollama-audio-mars5tts/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -132,7 +151,17 @@ ollama pull llama3
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
+       <version>${revision}</version>
+    </dependency>
+    <!-- For Mp3 Play -->
+    <dependency>
+        <groupId>javazoom</groupId>
+        <artifactId>jlayer</artifactId>
+    </dependency>
+    <!-- For Markdown -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -149,91 +178,9 @@ ollama pull llama3
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
+        <groupId>org.springframework.retry</groupId>
+        <artifactId>spring-retry</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -256,10 +203,20 @@ ollama pull llama3
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -274,36 +231,34 @@ ollama pull llama3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.6 配置文件
 
-在 `application.properties` 中添加：
+项目的 [application.properties](../../../spring-ai-ollama-audio-mars5tts/src/main/resources/application.properties) 中配置了
+Ollama。应用默认使用 8080 端口。
 
 ```properties
-# 应用配置
-spring.application.name=spring-ai-ollama-audio-mars5tts
-server.port=8080
-
-# Ollama 配置
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=qwen3.5
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.enabled=true
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 
+# 下面是手写示例的配置
 # MARS5-TTS 配置
 mars5tts.api.url=http://localhost:7860
 ```
@@ -381,7 +336,8 @@ public class MARS5TTSController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "speech.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("speech.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -424,7 +380,8 @@ public class ChatMARS5Controller {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "response.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("response.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -439,18 +396,23 @@ public class ChatMARS5Controller {
 
 ### 5.1 API 接口说明
 
+项目的 [ChatController](../../../spring-ai-ollama-audio-mars5tts/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)
+提供 `/v1/generate`、`/v1/prompt` 和 `/v1/chat/completions`，`EmbeddingController` 提供 `/v1/embedding`。下面的接口和客户端示例要加上第
+4 节手写的服务和控制器后才能调用。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/tts/mars5` | 高质量语音合成 |
-| `GET` | `/chat/mars5-tts` | 对话语音合成 |
+| 方法   | 路径              | 说明           |
+|--------|-------------------|----------------|
+| `POST` | `/tts/mars5`      | 高质量语音合成 |
+| `GET`  | `/chat/mars5-tts` | 对话语音合成   |
 
 #### 5.1.2 请求/响应示例
 
 ##### 高质量语音合成
 
 **请求：**
+
 ```
 POST /tts/mars5
 Content-Type: text/plain
@@ -459,6 +421,7 @@ Content-Type: text/plain
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="speech.wav"
@@ -469,11 +432,13 @@ Content-Disposition: attachment; filename="speech.wav"
 ##### 对话语音合成
 
 **请求：**
+
 ```
 GET /chat/mars5-tts?message=你好
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="response.wav"
@@ -489,7 +454,7 @@ Content-Disposition: attachment; filename="response.wav"
 
 ```bash
 curl -X POST "http://localhost:8080/tts/mars5" \
-  -H "Content-Type: text/plain" \
+  -H "Content-Type: text/plain; charset=UTF-8" \
   -d "你好，欢迎使用 MARS5-TTS！" \
   --output speech.wav
 ```
@@ -497,7 +462,8 @@ curl -X POST "http://localhost:8080/tts/mars5" \
 #### 5.2.2 对话语音合成
 
 ```bash
-curl "http://localhost:8080/chat/mars5-tts?message=你好" \
+curl -G "http://localhost:8080/chat/mars5-tts" \
+  --data-urlencode "message=你好" \
   --output response.wav
 ```
 
@@ -508,17 +474,28 @@ curl "http://localhost:8080/chat/mars5-tts?message=你好" \
 ### 6.1 编译
 
 ```bash
-mvn clean compile
+# 在仓库根目录打包
+mvn -pl spring-ai-ollama-audio-mars5tts -am package
 ```
 
 ### 6.2 运行
 
 ```bash
-cd spring-ai-ollama-audio-mars5tts
-mvn spring-boot:run
+java -jar spring-ai-ollama-audio-mars5tts/target/spring-ai-ollama-audio-mars5tts-1.0.0-SNAPSHOT.jar
 ```
 
 ---
+
+启动应用后，另开终端测试对话接口。返回的 `generation` 字段是生成的文字。
+
+```bash
+curl -fsS -G http://localhost:8080/v1/generate --data-urlencode "message=用一句话介绍自己"
+```
+
+要试一下项目中的语音调用，可以在 IDE
+里运行测试目录下 [OllamaChatTest](../../../spring-ai-ollama-audio-mars5tts/src/test/java/io/github/partmeai/ollama/OllamaChatTest.java)
+的 `main` 方法。它单独指定了 `qwen:7b`，需要先准备好该模型。它仍调用 ChatTTS，只能用来验证已有的 ChatTTS 调用。验证 MARS5-TTS
+时，请在接好第 4.7 节的服务后使用第 5.2 节的请求，再播放生成的 WAV 文件。
 
 ## 七、最佳实践
 

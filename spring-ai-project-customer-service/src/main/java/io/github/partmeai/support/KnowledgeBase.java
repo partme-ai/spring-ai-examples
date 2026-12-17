@@ -29,22 +29,6 @@ class KnowledgeBase {
     private final Article[] articles;
 
     /**
-     * 描述向客服提供依据的政策及其生效区间。
-     *
-     * <p>通过意图和生效区间指明条款何时适用，版本号随客服回复返回以便复查依据。
-     *
-     * @param intent    从客户消息和历史推定的业务意图
-     * @param version   政策或数据版本
-     * @param effective 条款开始生效的日期
-     * @param until     条款失效的日期
-     * @param answer    模型根据本次输入与已知信息生成的答复
-     * @author loong10k
-     * @since 2026-12-16
-     */
-    record Article(String intent, String version, LocalDate effective, LocalDate until, String answer) {
-    }
-
-    /**
      * 构造 {@code KnowledgeBase} 实例。
      */
     KnowledgeBase() {
@@ -67,5 +51,21 @@ class KnowledgeBase {
         return Arrays.stream(articles)
                 .filter(a -> a.intent().equals(intent) && !date.isBefore(a.effective()) && date.isBefore(a.until()))
                 .max(Comparator.comparing(Article::effective));
+    }
+
+    /**
+     * 描述向客服提供依据的政策及其生效区间。
+     *
+     * <p>通过意图和生效区间指明条款何时适用，版本号随客服回复返回以便复查依据。
+     *
+     * @param intent    从客户消息和历史推定的业务意图
+     * @param version   政策或数据版本
+     * @param effective 条款开始生效的日期
+     * @param until     条款失效的日期
+     * @param answer    模型根据本次输入与已知信息生成的答复
+     * @author loong10k
+     * @since 2026-12-16
+     */
+    record Article(String intent, String version, LocalDate effective, LocalDate until, String answer) {
     }
 }

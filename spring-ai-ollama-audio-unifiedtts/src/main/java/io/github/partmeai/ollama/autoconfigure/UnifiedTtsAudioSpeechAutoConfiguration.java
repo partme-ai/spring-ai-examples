@@ -12,9 +12,9 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.webclient.autoconfigure.WebClientAutoConfiguration;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.client.ResponseErrorHandler;
 import org.springframework.web.client.RestClient;
@@ -31,11 +31,11 @@ import org.springframework.web.reactive.function.client.WebClient;
  * @author Ilayaperumal Gopinathan
  * @since 2025-10-19
  */
-@AutoConfiguration(after = { RestClientAutoConfiguration.class, WebClientAutoConfiguration.class, SpringAiRetryAutoConfiguration.class })
+@AutoConfiguration(after = {RestClientAutoConfiguration.class, WebClientAutoConfiguration.class, SpringAiRetryAutoConfiguration.class})
 @ConditionalOnClass(UnifiedTtsAudioApi.class)
 @ConditionalOnProperty(name = SpringAIModelProperties.AUDIO_SPEECH_MODEL, havingValue = "unifiedtts", matchIfMissing = true)
-@EnableConfigurationProperties({ UnifiedTtsConnectionProperties.class, UnifiedTtsAudioSpeechProperties.class })
-@ImportAutoConfiguration(classes = { SpringAiRetryAutoConfiguration.class, RestClientAutoConfiguration.class, WebClientAutoConfiguration.class })
+@EnableConfigurationProperties({UnifiedTtsConnectionProperties.class, UnifiedTtsAudioSpeechProperties.class})
+@ImportAutoConfiguration(classes = {SpringAiRetryAutoConfiguration.class, RestClientAutoConfiguration.class, WebClientAutoConfiguration.class})
 public class UnifiedTtsAudioSpeechAutoConfiguration {
 
     /**
@@ -51,9 +51,9 @@ public class UnifiedTtsAudioSpeechAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public UnifiedTtsAudioSpeechModel unifiedttsAudioSpeechModel(UnifiedTtsConnectionProperties commonProperties,
-                                                             UnifiedTtsAudioSpeechProperties speechProperties,
-                                                             ObjectProvider<RestClient.Builder> restClientBuilderProvider,
-                                                             ObjectProvider<WebClient.Builder> webClientBuilderProvider, ResponseErrorHandler responseErrorHandler) {
+                                                                 UnifiedTtsAudioSpeechProperties speechProperties,
+                                                                 ObjectProvider<RestClient.Builder> restClientBuilderProvider,
+                                                                 ObjectProvider<WebClient.Builder> webClientBuilderProvider, ResponseErrorHandler responseErrorHandler) {
 
         UnifiedTtsAudioApi unifiedTtsAudioApi = UnifiedTtsAudioApi.builder()
                 .baseUrl(commonProperties.getBaseUrl())

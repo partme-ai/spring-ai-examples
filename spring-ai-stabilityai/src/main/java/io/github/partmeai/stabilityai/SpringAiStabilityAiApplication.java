@@ -38,10 +38,10 @@ public class SpringAiStabilityAiApplication {
     @Bean
     RouterFunction<ServerResponse> routes(ImageModel imageModel) {
         return RouterFunctions.route()
-            .GET("/ask", req ->
-                ServerResponse.ok().body(
-                    imageModel.call(new ImagePrompt(req.param("question")
-                            .orElse("A mountain at dawn")))))
-            .build();
+                .GET("/ask", req ->
+                        ServerResponse.ok().body(
+                                imageModel.call(new ImagePrompt(req.param("question")
+                                        .orElse("A mountain at dawn")))))
+                .build();
     }
 }

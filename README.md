@@ -1,12 +1,16 @@
 # Spring AI 学习示例项目
 
-> 基于 **Spring Boot 4.2.0** 与 **Spring AI 2.1.0**（版本以 `pom.xml` 中 `spring-boot-starter-parent` / `spring-ai.version` 为准）的多模块示例工程，覆盖 Chat、Embedding、RAG、Tool Calling、MCP、可观测性等能力。
+> 基于 **Spring Boot 4.2.0** 与 **Spring AI 2.1.0**（版本以 `pom.xml` 中 `spring-boot-starter-parent` /
+> `spring-ai.version` 为准）的多模块示例工程，覆盖 Chat、Embedding、RAG、Tool Calling、MCP、可观测性等能力。
 
 **官方文档（验收与迁移请以官方为准）:** [Spring AI Reference](https://docs.spring.io/spring-ai/reference/index.html)
 
-**本地教程（可选）:** [Spring AI 完整教程](https://wiki.hiwepy.com/docs/spring-ai) · **文档四层索引（基础 / 入门 / 增强 / 项目）:** [docs/README.md](docs/README.md)
+**本地教程（可选）:** [Spring AI 完整教程](https://wiki.hiwepy.com/docs/spring-ai) · **文档四层索引（基础 / 入门 / 增强 /
+项目）:** [docs/README.md](docs/README.md)
 
-**子模块 README 结构说明:** [docs/README-TEMPLATE.md](docs/README-TEMPLATE.md) · **RAG 共用说明:** [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md) · **架构图与调用链:** 见下文 [项目结构图与对象关系图](#项目结构图与对象关系图)
+**子模块 README 结构说明:** [docs/README-TEMPLATE.md](docs/README-TEMPLATE.md) · **RAG
+共用说明:** [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md) · **架构图与调用链:**
+见下文 [项目结构图与对象关系图](#项目结构图与对象关系图)
 
 ![Java](https://img.shields.io/badge/Java-17%2B-blue)
 ![Spring%20Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)
@@ -14,26 +18,32 @@
 
 ## 能力 → 模块 → Reference 章节（索引）
 
-| Spring AI 能力域 | Reference 章节 | 示例模块（节选） |
-|------------------|----------------|-------------------|
-| Chat / ChatClient | [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)、[ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | `spring-ai-ollama-chat`、`spring-ai-openai`、`spring-ai-deepseek` |
-| Embedding | [Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings.html) | `spring-ai-ollama-embedding` |
-| RAG | [RAG（ChatClient）](https://docs.spring.io/spring-ai/reference/api/chatclient.html#_retrieval_augmented_generation) | `spring-ai-ollama-rag-*` |
-| Vector Store | [Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | 同上 |
-| Tool Calling | [Tools](https://docs.spring.io/spring-ai/reference/api/tools.html) | `spring-ai-ollama-tools` |
-| MCP | [MCP](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-overview.html) | `spring-ai-ollama-mcp-webmvc-*`、`spring-ai-ollama-mcp-webflux-*` |
-| ETL / 文档 | [ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html) | `spring-ai-ollama-embedding`（PDF 等） |
-| Observability | [Observability](https://docs.spring.io/spring-ai/reference/observability/index.html) | `spring-ai-ollama-observation-prometheus`、`spring-ai-ollama-observation-langfuse` |
-| Structured Output | [Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html) | 按模型能力选择 Structured Output Converter |
+| Spring AI 能力域  | Reference 章节                                                                                                                                            | 示例模块（节选）                                                                   |
+|-------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| Chat / ChatClient | [Chat Model](https://docs.spring.io/spring-ai/reference/api/chatmodel.html)、[ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | `spring-ai-ollama-chat`、`spring-ai-openai`、`spring-ai-deepseek`                  |
+| Embedding         | [Embeddings](https://docs.spring.io/spring-ai/reference/api/embeddings.html)                                                                              | `spring-ai-ollama-embedding`                                                       |
+| RAG               | [RAG（ChatClient）](https://docs.spring.io/spring-ai/reference/api/chatclient.html#_retrieval_augmented_generation)                                       | `spring-ai-ollama-rag-*`                                                           |
+| Vector Store      | [Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html)                                                                         | 同上                                                                               |
+| Tool Calling      | [Tools](https://docs.spring.io/spring-ai/reference/api/tools.html)                                                                                        | `spring-ai-ollama-tools`                                                           |
+| MCP               | [MCP](https://docs.spring.io/spring-ai/reference/api/mcp/mcp-overview.html)                                                                               | `spring-ai-ollama-mcp-webmvc-*`、`spring-ai-ollama-mcp-webflux-*`                  |
+| ETL / 文档        | [ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html)                                                                          | `spring-ai-ollama-embedding`（PDF 等）                                             |
+| Observability     | [Observability](https://docs.spring.io/spring-ai/reference/observability/index.html)                                                                      | `spring-ai-ollama-observation-prometheus`、`spring-ai-ollama-observation-langfuse` |
+| Structured Output | [Structured Output](https://docs.spring.io/spring-ai/reference/api/structured-output-converter.html)                                                      | 按模型能力选择 Structured Output Converter                                         |
 
-各子模块的运行条件见[运行指南](docs/upgrade-acceptance.md)。RAG 向量库差异见 [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)。
+各子模块的运行条件见[运行指南](docs/upgrade-acceptance.md)。RAG
+向量库差异见 [docs/2-Spring AI 入门实践/RAG-SHARED.md](docs/2-Spring%20AI%20入门实践/RAG-SHARED.md)。
 
 ## 项目简介
+
 本项目同时具备两重属性：
-- Spring AI 学习示例：基于 Spring Boot 4.2.0 与 Spring AI 2.1.0（以父 `pom.xml` 为准），覆盖 AI 模型集成、Ollama 本地推理、RAG 检索增强、语音处理、监控与日志，以及典型应用示例，具备文本、图像、语音等多模态能力。
-- 博客文案配套：与博客文档一一对应，便于“实践代码 ↔ 教程文章”的同步学习与输出。详见文档：https://wiki.hiwepy.com/docs/spring-ai。
+
+- Spring AI 学习示例：基于 Spring Boot 4.2.0 与 Spring AI 2.1.0（以父 `pom.xml` 为准），覆盖 AI 模型集成、Ollama 本地推理、RAG
+  检索增强、语音处理、监控与日志，以及典型应用示例，具备文本、图像、语音等多模态能力。
+- 博客文案配套：与博客文档一一对应，便于“实践代码 ↔
+  教程文章”的同步学习与输出。详见文档：https://wiki.hiwepy.com/docs/spring-ai。
 
 ### 目录
+
 - [📚 项目概述](#-项目概述)
 - [🚀 快速开始](#-快速开始)
 - [📦 项目结构](#-项目结构)
@@ -53,7 +63,8 @@
 
 ## 📚 项目概述
 
-根构建聚合 67 个模块，包括 1 个共享库和 66 个 Spring Boot 应用。模型、向量库、MCP 客户端及服务端按应用独立运行。完整环境变量、实际接口及尚需外部服务的项目见[运行与验证指南](docs/upgrade-acceptance.md)。
+根构建聚合 67 个模块，包括 1 个共享库和 66 个 Spring Boot 应用。模型、向量库、MCP
+客户端及服务端按应用独立运行。完整环境变量、实际接口及尚需外部服务的项目见[运行与验证指南](docs/upgrade-acceptance.md)。
 
 ## 🚀 快速开始
 
@@ -72,11 +83,13 @@ java -jar spring-ai-ollama-generation/target/spring-ai-ollama-generation-1.0.0-S
 curl -fsS -H 'Content-Type: application/json' -d '{"message":"3+5 等于几？"}' http://127.0.0.1:8080/ai/generate
 ```
 
-本次验证用的两个本机模型别名是 `spring-ai-chat:q8` 和 `spring-ai-embed:q8`。首次运行建议先读[验证指南](docs/upgrade-acceptance.md)。
+本次验证用的两个本机模型别名是 `spring-ai-chat:q8` 和 `spring-ai-embed:q8`
+。首次运行建议先读[验证指南](docs/upgrade-acceptance.md)。
 
 ## 📦 项目结构
 
 ### 模块快速导航（常用）
+
 - [spring-ai-ollama-chat](spring-ai-ollama-chat/) - 文本对话
 - [spring-ai-ollama-generation](spring-ai-ollama-generation/) - 文本生成
 - [spring-ai-ollama-rag-chroma](spring-ai-ollama-rag-chroma/) - RAG（Chroma）
@@ -85,7 +98,6 @@ curl -fsS -H 'Content-Type: application/json' -d '{"message":"3+5 等于几？"}
 - [spring-ai-ollama-observation-prometheus](spring-ai-ollama-observation-prometheus/) - 监控
 - [spring-ai-ollama-agents](spring-ai-ollama-agents/) - 智能代理
 - [spring-ai-sql](spring-ai-sql/) - SQL 生成
-
 
 ### 模块分类
 
@@ -186,7 +198,7 @@ spring-ai-examples/
 
 - 父工程 `pom.xml` 统一管理 `spring-ai.version`、`springdoc.version` 等，聚合所有子模块。
 - 各子模块一般为独立 Spring Boot 可运行应用，典型包含启动类、`Controller`、`application.properties`。
-- RAG 系列以**向量库**为维度划分，演示同一套「嵌入 + 检索 + 生成」流水线在不同存储上的替换方式。
+- RAG 系列以 **向量库**为维度划分，演示同一套「嵌入 + 检索 + 生成」流水线在不同存储上的替换方式。
 
 #### 对象关系图（典型调用链）
 
@@ -259,7 +271,8 @@ flowchart LR
 
 ## 🔧 配置与部署
 
-每个模块读取自己的 `src/main/resources/application.properties` 及可选 YAML。不要向示例库提交密钥。部分厂商示例使用 OpenAI 兼容协议，需要完整的版本路径和网关授权。配置清单见[运行与验证指南](docs/upgrade-acceptance.md)。
+每个模块读取自己的 `src/main/resources/application.properties` 及可选 YAML。不要向示例库提交密钥。部分厂商示例使用 OpenAI
+兼容协议，需要完整的版本路径和网关授权。配置清单见[运行与验证指南](docs/upgrade-acceptance.md)。
 
 ## 💡 实际案例
 
@@ -269,14 +282,14 @@ flowchart LR
 
 ## 📊 技术栈详情
 
-| 组件 | 版本 |
-| --- | --- |
-| Spring Boot | 4.2.0 |
-| Spring AI | 2.1.0 |
-| Spring AI Alibaba BOM | 2.1.0.1 |
-| MCP Java SDK BOM | 2.2.1 |
-| Springdoc / Knife4j | 3.3.0 / 5.0.0 |
-| Testcontainers | 2.0.5 |
+| 组件                  | 版本          |
+|-----------------------|---------------|
+| Spring Boot           | 4.2.0         |
+| Spring AI             | 2.1.0         |
+| Spring AI Alibaba BOM | 2.1.0.1       |
+| MCP Java SDK BOM      | 2.2.1         |
+| Springdoc / Knife4j   | 3.3.0 / 5.0.0 |
+| Testcontainers        | 2.0.5         |
 
 ## 🧪 测试与验证
 
@@ -289,13 +302,15 @@ python3 -B scripts/verify-ollama.py generation chat embedding tools agents hotel
 python3 -B scripts/verify-ollama.py pgvector
 ```
 
-真实请求会启动已打包的 JAR，需先完成根构建。脚本会检查内容、工具调用、检索结果或指标。专用模型和外部服务的验证条件参见[验收范围](docs/upgrade-acceptance.md)。
+真实请求会启动已打包的
+JAR，需先完成根构建。脚本会检查内容、工具调用、检索结果或指标。专用模型和外部服务的验证条件参见[验收范围](docs/upgrade-acceptance.md)。
 
 ## 🐛 故障排除
 
 ### 常见问题
 
 **Q: Ollama 连接失败**
+
 ```bash
 # 检查 Ollama 是否运行
 curl http://localhost:11434/api/tags
@@ -305,6 +320,7 @@ ollama serve
 ```
 
 **Q: 向量数据库连接超时**
+
 ```bash
 # 检查数据库服务状态
 docker ps
@@ -349,15 +365,18 @@ git push origin feature/amazing-feature
 ## 📚 参考资源
 
 ### 官方文档
+
 - [Spring AI 官方文档](https://spring.io/projects/spring-ai)
 - [Spring Boot 官方指南](https://spring.io/guides)
 - [Spring Data 文档](https://spring.io/projects/spring-data)
 
 ### 学习资源
+
 - 本项目配套博客：[Spring AI 完整教程](https://wiki.hiwepy.com/docs/spring-ai)
 - Spring AI 源码仓库：[github.com/spring-projects/spring-ai](https://github.com/spring-projects/spring-ai)
 
 ### 工具与库
+
 - [Ollama](https://ollama.ai) - 本地 LLM 推理
 - [Langfuse](https://langfuse.com) - LLM 可观测性
 - [Chroma](https://www.trychroma.com/) - 向量数据库
@@ -373,6 +392,7 @@ git push origin feature/amazing-feature
 ## 👨‍💻 作者
 
 **学习示例项目**
+
 - 基于 Spring AI 官方最佳实践
 - 适配 Spring Boot 4.2.0 和 Spring AI 2.1.0
 - 与博客文案项目一一对应
@@ -387,9 +407,7 @@ git push origin feature/amazing-feature
 
 ---
 
-**最后更新** 2026-12-16
-**项目版本**: 1.0.0-SNAPSHOT
-**支持的 Java 版本**: 17+
+**最后更新** 2026-12-16 **项目版本**: 1.0.0-SNAPSHOT **支持的 Java 版本**: 17+
 
 ---
 

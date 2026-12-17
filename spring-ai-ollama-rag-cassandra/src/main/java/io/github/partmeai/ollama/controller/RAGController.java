@@ -5,8 +5,8 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
-import org.springframework.ai.document.Document;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,11 +69,11 @@ class RAGController {
         //构建 systemMessage 以指示人工智能模型使用传递的信息
         // 回答问题。
         var systemPromptTemplate = new SystemPromptTemplate("""
-              You are a helpful assistant.
-              
-              Use the following information to answer the question:
-              {information}
-              """);
+                You are a helpful assistant.
+                
+                Use the following information to answer the question:
+                {information}
+                """);
         var systemMessage = systemPromptTemplate.createMessage(
                 Map.of("information", information));
 
@@ -82,11 +82,11 @@ class RAGController {
 
         // 构建用户信息（userMessage），要求人工智能模型介绍这个人。
         PromptTemplate userMessagePromptTemplate = new PromptTemplate("""
-        Tell me about {name} as if current date is {current_date}.
-
-        {format}
-        """);
-        Map<String,Object> model = Map.of("name", name,
+                Tell me about {name} as if current date is {current_date}.
+                
+                {format}
+                """);
+        Map<String, Object> model = Map.of("name", name,
                 "current_date", LocalDate.now(),
                 "format", outputParser.getFormat());
         var userMessage = new UserMessage(userMessagePromptTemplate.create(model).getContents());

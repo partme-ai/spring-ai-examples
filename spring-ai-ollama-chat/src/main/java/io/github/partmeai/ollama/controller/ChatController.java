@@ -53,7 +53,7 @@ public class ChatController {
      */
     @PostMapping("/v1/chat/completions")
     public Flux<ChatResponse> chatCompletions(@RequestBody ApiRequest.ChatCompletionRequest request,
-            @RequestHeader(value = "X-Conversation-Id", required = false) String conversationId) {
+                                              @RequestHeader(value = "X-Conversation-Id", required = false) String conversationId) {
         if (CollectionUtils.isEmpty(request.messages())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "messages 不能为空");
         }

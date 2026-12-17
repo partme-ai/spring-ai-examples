@@ -37,7 +37,7 @@ public class RouterFunctionConfig {
                 .GET("/prompt", req -> {
                     PromptTemplate promptTemplate = new PromptTemplate("Tell me a {adjective} joke about {topic}");
                     Prompt prompt = new Prompt(new UserMessage(req.param("prompt").orElse("Tell me a joke")));
-                    return ServerResponse.ok().body( chatModel.call(prompt));
+                    return ServerResponse.ok().body(chatModel.call(prompt));
                 })
                 .GET("/chat", req -> {
                     Prompt prompt = new Prompt(new UserMessage(req.param("message").orElse("Tell me a joke")));

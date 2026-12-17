@@ -6,41 +6,47 @@
 
 ## 一、项目概述
 
-### 1.1 项目定位
+本项目是 Spring AI 框架下集成 Ollama 与 EmotiVoice 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama
+和网易有道开源的多语言情感文本转语音引擎 EmotiVoice，构建完整的情感语音交互应用，实现文本生成和情感语音转换的端到端解决方案。
 
-本项目是 Spring AI 框架下集成 Ollama 与 EmotiVoice 的示例，展示了如何在 Java/Spring Boot 应用中使用本地大语言模型 Ollama 和网易有道开源的多语言情感文本转语音引擎 EmotiVoice，构建完整的情感语音交互应用，实现文本生成和情感语音转换的端到端解决方案。
+### 1.1 代码地址
+
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-audio-emoti
+
+**本地路径**：[`spring-ai-ollama-audio-emoti/`](../../../spring-ai-ollama-audio-emoti/)
 
 ### 1.2 核心功能
 
 - ✅ 本地模型：使用 Ollama 运行本地大语言模型
 - ✅ 情感语音合成：使用 EmotiVoice 进行情感语音合成
 - ✅ 多语言支持：支持多种语言
-- ✅ 对话转情感语音：将 Ollama 对话直接转换为情感语音
-- ✅ 离线运行：完全离线运行，无需网络
-- ✅ 情感选择：支持多种情感表达
-- ✅ 音频缓存：支持音频缓存优化性能
+- ✅ 对话转情感语音（测试示例）：将 Ollama 对话直接转换为情感语音
+- ✅ 离线运行：模型和依赖准备好后可在本地运行
+- ✅ 声音设置：可指定音色、语速，情感控制取决于合成服务
+- ✅ 音频缓存（扩展方向）：可以缓存重复文本的合成结果
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| Ollama | - | 本地大语言模型 |
-| EmotiVoice | - | 网易有道情感 TTS |
-| Python | 3.7+ | EmotiVoice 运行环境 |
+| 技术栈      | 版本  | 说明                |
+|-------------|-------|---------------------|
+| Java        | 17+   | 编程语言            |
+| Spring Boot | 4.2.0 | 基础框架            |
+| Spring AI   | 2.1.0 | AI 能力集成         |
+| Ollama      | -     | 本地大语言模型      |
+| EmotiVoice  | -     | 网易有道情感 TTS    |
+| Python      | 3.7+  | EmotiVoice 运行环境 |
 
 ### 2.1 推荐情感
 
-| 情感 | 说明 |
-|------|------|
-| `neutral` | 中性（默认） |
-| `happy` | 开心 |
-| `sad` | 悲伤 |
-| `angry` | 生气 |
-| `surprise` | 惊讶 |
+| 情感       | 说明         |
+|------------|--------------|
+| `neutral`  | 中性（默认） |
+| `happy`    | 开心         |
+| `sad`      | 悲伤         |
+| `angry`    | 生气         |
+| `surprise` | 惊讶         |
 
 ---
 
@@ -52,15 +58,15 @@ EmotiVoice 是网易有道开源的多语言文本转语音引擎，支持情感
 
 ### 3.2 核心特性
 
-| 特性 | 说明 |
-|------|------|
-| **情感语音合成** | 支持多种情感表达 |
-| **多语言支持** | 支持多种语言 |
-| **开源免费** | 完全开源，免费使用 |
-| **丰富情感** | 支持多种情感选择 |
-| **高质量语音** | 优秀的语音合成质量 |
-| **易于部署** | 易于部署和集成 |
-| **离线运行** | 完全离线运行，无需网络 |
+| 特性             | 说明                           |
+|------------------|--------------------------------|
+| **情感语音合成** | 支持多种情感表达               |
+| **多语言支持**   | 支持多种语言                   |
+| **开源免费**     | 完全开源，免费使用             |
+| **丰富情感**     | 支持多种情感选择               |
+| **高质量语音**   | 优秀的语音合成质量             |
+| **易于部署**     | 易于部署和集成                 |
+| **离线运行**     | 模型和依赖准备好后可在本地运行 |
 
 ---
 
@@ -76,14 +82,11 @@ spring-ai-ollama-audio-emoti/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
-│   │   │                   ├── SpringAiOllamaAudioEmotiApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   ├── EmotiVoiceController.java
-│   │   │                   │   └── ChatEmotiController.java
-│   │   │                   ├── service/
-│   │   │                   │   └── EmotiVoiceService.java
-│   │   │                   └── dto/
-│   │   │                       └── EmotiRequest.java
+│   │   │                   ├── SpringAiOllamaApplication.java
+│   │   │                   ├── controller/ChatController.java
+│   │   │                   ├── controller/EmbeddingController.java
+│   │   │                   ├── api/EmotiVoiceAudioApi.java
+│   │   │                   └── EmotiVoiceAudioSpeechClient.java
 │   │   └── resources/
 │   │       └── application.properties
 ```
@@ -91,16 +94,27 @@ spring-ai-ollama-audio-emoti/
 #### 3.3.1 文件说明
 
 - `pom.xml` - Maven 依赖配置
-- `SpringAiOllamaAudioEmotiApplication.java` - Spring Boot 应用入口
+- `SpringAiOllamaApplication.java` - Spring Boot 应用入口
+- `EmotiVoiceAudioApi.java` - 语音合成接口的调用实现
+- `EmotiVoiceAudioSpeechClient.java` - 封装语音合成请求和返回结果
+- `application.properties` - 应用配置文件
+
+下面的类是第 4 节手写示例中新增的，放在 `io.github.partmeai.ollama` 包下即可。
+
 - `EmotiVoiceController.java` - 情感语音合成 API 控制器
 - `ChatEmotiController.java` - 对话情感语音 API 控制器
 - `EmotiVoiceService.java` - EmotiVoice 服务
 - `EmotiRequest.java` - 情感语音请求 DTO
-- `application.properties` - 应用配置文件
 
 ---
 
 ## 四、实现步骤
+
+项目中的 [EmotiVoiceAudioApi](../../../spring-ai-ollama-audio-emoti/src/main/java/io/github/partmeai/ollama/api/EmotiVoiceAudioApi.java)
+默认访问
+`http://localhost:8000/v1/audio/speech`，[OllamaChatTest](../../../spring-ai-ollama-audio-emoti/src/test/java/io/github/partmeai/ollama/OllamaChatTest.java) 使用 `
+tts-1`、`ALLOY` 和 MP3 格式。第 4.7～4.10 节我们再自己加上 `emotion`，让一个接收 `text`、`emotion`、`speed` 的服务返回
+WAV。这个接口需要另外提供。
 
 ### 4.1 安装 EmotiVoice
 
@@ -119,15 +133,16 @@ spring-ai-ollama-audio-emoti/
 ### 4.4 拉取模型
 
 ```bash
-ollama pull qwen3.5
-ollama pull llama3
+ollama pull qwen3:0.6b
+# 也可以选择其他模型，例如 llama3
+# ollama pull llama3
 ```
 
 ---
 
 ### 4.5 依赖配置
 
-在 `pom.xml` 中添加：
+项目的 [pom.xml](../../../spring-ai-ollama-audio-emoti/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -135,7 +150,17 @@ ollama pull llama3
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
+       <version>${revision}</version>
+    </dependency>
+    <!-- For Mp3 Play -->
+    <dependency>
+        <groupId>javazoom</groupId>
+        <artifactId>jlayer</artifactId>
+    </dependency>
+    <!-- For Markdown -->
+    <dependency>
+        <groupId>org.commonmark</groupId>
+        <artifactId>commonmark</artifactId>
     </dependency>
     <!-- For Chat Completion & Embedding -->
     <dependency>
@@ -152,91 +177,9 @@ ollama pull llama3
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
+        <groupId>org.springframework.retry</groupId>
+        <artifactId>spring-retry</artifactId>
     </dependency>
     <!-- For Log4j2 -->
     <dependency>
@@ -259,10 +202,20 @@ ollama pull llama3
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
+    <!-- For Embed Tomcat -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
+    </dependency> -->
+    <!-- For Embed Jetty -->
+    <!-- <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-jetty</artifactId>
+    </dependency> -->
     <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -277,36 +230,34 @@ ollama pull llama3
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.6 配置文件
 
-在 `application.properties` 中添加：
+项目的 [application.properties](../../../spring-ai-ollama-audio-emoti/src/main/resources/application.properties) 中配置了
+Ollama。应用默认使用 8080 端口。
 
 ```properties
-# 应用配置
-spring.application.name=spring-ai-ollama-audio-emoti
-server.port=8080
-
-# Ollama 配置
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 spring.ai.ollama.chat.enabled=true
-spring.ai.ollama.chat.options.model=qwen3.5
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.ai.ollama.embedding.enabled=true
+spring.ai.ollama.embedding.options.model=${OLLAMA_EMBED_MODEL:mxbai-embed-large}
 
+# 下面是手写示例的配置
 # EmotiVoice 配置
 emotivoice.api.url=http://localhost:9880
 ```
@@ -417,7 +368,8 @@ public class EmotiVoiceController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "speech.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("speech.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -460,7 +412,8 @@ public class ChatEmotiController {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType("audio/wav"));
-        headers.setContentDispositionFormData("attachment", "response.wav");
+        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment()
+                .filename("response.wav").build());
 
         return ResponseEntity.ok()
                 .headers(headers)
@@ -475,18 +428,23 @@ public class ChatEmotiController {
 
 ### 5.1 API 接口说明
 
+项目的 [ChatController](../../../spring-ai-ollama-audio-emoti/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)
+提供 `/v1/generate`、`/v1/prompt` 和 `/v1/chat/completions`，`EmbeddingController` 提供 `/v1/embedding`。下面的接口和客户端示例要加上第
+4 节手写的服务和控制器后才能调用。
+
 #### 5.1.1 接口列表
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| `POST` | `/tts/emoti` | 情感语音合成 |
-| `GET` | `/chat/emoti-tts` | 对话情感语音 |
+| 方法   | 路径              | 说明         |
+|--------|-------------------|--------------|
+| `POST` | `/tts/emoti`      | 情感语音合成 |
+| `GET`  | `/chat/emoti-tts` | 对话情感语音 |
 
 #### 5.1.2 请求/响应示例
 
 ##### 情感语音合成
 
 **请求：**
+
 ```
 POST /tts/emoti
 Content-Type: application/json
@@ -498,6 +456,7 @@ Content-Type: application/json
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="speech.wav"
@@ -508,11 +467,13 @@ Content-Disposition: attachment; filename="speech.wav"
 ##### 对话情感语音
 
 **请求：**
+
 ```
 GET /chat/emoti-tts?message=你好
 ```
 
 **响应：**
+
 ```
 Content-Type: audio/wav
 Content-Disposition: attachment; filename="response.wav"
@@ -539,7 +500,7 @@ curl -X POST "http://localhost:8080/tts/emoti" \
 #### 5.2.2 对话情感语音
 
 ```bash
-curl "http://localhost:8080/chat/emoti-tts?message=你好" \
+curl -G "http://localhost:8080/chat/emoti-tts" --data-urlencode "message=你好" \
   --output response.wav
 ```
 
@@ -550,17 +511,28 @@ curl "http://localhost:8080/chat/emoti-tts?message=你好" \
 ### 6.1 编译
 
 ```bash
-mvn clean compile
+# 在仓库根目录打包
+mvn -pl spring-ai-ollama-audio-emoti -am package
 ```
 
 ### 6.2 运行
 
 ```bash
-cd spring-ai-ollama-audio-emoti
-mvn spring-boot:run
+java -jar spring-ai-ollama-audio-emoti/target/spring-ai-ollama-audio-emoti-1.0.0-SNAPSHOT.jar
 ```
 
 ---
+
+启动应用后，另开终端测试对话接口。返回的 `generation` 字段是生成的文字。
+
+```bash
+curl -fsS -G http://localhost:8080/v1/generate --data-urlencode "message=用一句话介绍自己"
+```
+
+要试一下项目中的语音调用，可以在 IDE
+里运行测试目录下 [OllamaChatTest](../../../spring-ai-ollama-audio-emoti/src/test/java/io/github/partmeai/ollama/OllamaChatTest.java)
+的 `main` 方法。它单独指定了 `qwen:7b`，需要先准备好该模型。它使用 `EmotiVoiceAudioSpeechClient` 读取字节数组，需要启动兼容
+`/v1/audio/speech` 的服务。
 
 ## 七、最佳实践
 

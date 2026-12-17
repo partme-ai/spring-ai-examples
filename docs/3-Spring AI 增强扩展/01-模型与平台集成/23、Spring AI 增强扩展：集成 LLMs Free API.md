@@ -6,33 +6,40 @@
 
 ## 一、项目概述
 
-### 1.1 ⚠️ 重要声明
+**⚠️ 重要声明**
 
 **仅限学习研究，禁止对外提供服务或商用，避免对官方造成服务压力，否则风险自担！**
 
-### 1.2 项目定位
-
 本项目是 Spring AI 框架下集成 LLMs Free API 的示例，展示了如何在 Java/Spring Boot 应用中免费使用多个大模型平台。
 
-### 1.3 代码地址
+### 1.1 代码地址
 
 **GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-llmsfreeapi
-**本地路径**：`spring-ai-llmsfreeapi/`
+
+**本地路径**：[`spring-ai-llmsfreeapi/`](../../../spring-ai-llmsfreeapi/)
+
+### 1.2 核心功能
+
+- **模型接入**：配置聚合服务的兼容接口地址和模型名称
+- **文本生成**：通过 `/ask` 或提示模板获取模型回复
+- **流式对话**：通过 `/v1/chat/completions` 逐段读取回答
 
 ---
 
 ## 二、技术栈
 
-| 组件 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 3.5.6 | 基础框架 |
-| Spring AI | 1.1.4 | AI 能力集成 |
-| LLMs Free API | - | 免费API聚合服务 |
-| llms-free-api | - | Node.js API 服务 |
+| 技术栈        | 版本  | 说明             |
+|---------------|-------|------------------|
+| Java          | 17+   | 编程语言         |
+| Spring Boot   | 4.2.0 | 基础框架         |
+| Spring AI     | 2.1.0 | AI 能力集成      |
+| LLMs Free API | -     | 免费API聚合服务  |
+| llms-free-api | -     | Node.js API 服务 |
 
 ### 2.1 开发环境
 
 确保已安装：
+
 - JDK 17+
 - Maven 3.8+
 - IntelliJ IDEA 或 Eclipse
@@ -46,23 +53,23 @@ LLM Red Team 意为 LLM 大模型红队，该组织成立的愿景是通过各�
 
 ### 3.2 可用平台对比
 
-| 平台 | 仓库 | 特点 |
-|------|------|------|
-| Moonshot AI（Kimi.ai） | kimi-free-api | 月之暗面 Kimi 模型 |
-| 阶跃星辰（跃问StepChat） | step-free-api | 阶跃星辰 StepChat 模型 |
-| 阿里通义（Qwen） | qwen-free-api | 阿里通义千问模型 |
-| ZhipuAI（智谱清言） | glm-free-api | 智谱 AI 模型 |
-| 秘塔AI（metaso） | metaso-free-api | 秘塔 AI 模型 |
-| 聆心智能（Emohaa） | emohaa-free-api | 聆心智能模型 |
+| 平台                     | 仓库            | 特点                   |
+|--------------------------|-----------------|------------------------|
+| Moonshot AI（Kimi.ai）   | kimi-free-api   | 月之暗面 Kimi 模型     |
+| 阶跃星辰（跃问StepChat） | step-free-api   | 阶跃星辰 StepChat 模型 |
+| 阿里通义（Qwen）         | qwen-free-api   | 阿里通义千问模型       |
+| ZhipuAI（智谱清言）      | glm-free-api    | 智谱 AI 模型           |
+| 秘塔AI（metaso）         | metaso-free-api | 秘塔 AI 模型           |
+| 聆心智能（Emohaa）       | emohaa-free-api | 聆心智能模型           |
 
 ### 3.3 核心特性
 
-| 特性 | 说明 |
-|------|------|
+| 特性     | 说明                |
+|----------|---------------------|
 | 免费访问 | 提供免费的 API 访问 |
-| 多平台 | 支持多个大模型平台 |
-| 开源 | 组织开源维护 |
-| 学习研究 | 仅限学习研究用途 |
+| 多平台   | 支持多个大模型平台  |
+| 开源     | 组织开源维护        |
+| 学习研究 | 仅限学习研究用途    |
 
 ### 3.4 项目结构
 
@@ -70,19 +77,17 @@ LLM Red Team 意为 LLM 大模型红队，该组织成立的愿景是通过各�
 spring-ai-llmsfreeapi/
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── io/
-│   │   │       └── github/
-│   │   │           └── partmeai/
-│   │   │               └── llmsfreeapi/
-│   │   │                   ├── SpringAiLlmFreeApiApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   └── ChatController.java
-│   │   │                   └── service/
-│   │   │                       └── ChatService.java
+│   │   ├── java/io/github/partmeai/llmsfreeapi/
+│   │   │   ├── SpringAiLlmsFreeApiApplication.java
+│   │   │   ├── controller/
+│   │   │   │   └── ChatController.java
+│   │   │   └── router/
+│   │   │       └── RouterFunctionConfig.java
 │   │   └── resources/
-│   │       └── application.yml
-│   └── test/
+│   │       ├── application.properties
+│   │       └── prompt.st
+│   └── test/java/io/github/partmeai/llmsfreeapi/
+│       └── SpringAiLlmsFreeApiApplicationTests.java
 └── pom.xml
 ```
 
@@ -97,15 +102,15 @@ spring-ai-llmsfreeapi/
 
 ### 4.2 Maven 依赖
 
+版本由父工程统一管理。下面是 `spring-ai-llmsfreeapi/pom.xml` 中的依赖。
+
 ```xml
 <dependencies>
-    <!-- For Spring AI Common -->
     <dependency>
         <groupId>com.github.partmeai</groupId>
         <artifactId>spring-ai-common</artifactId>
         <version>${revision}</version>
     </dependency>
-    <!-- For Chat Completion & Embedding -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-openai</artifactId>
@@ -120,98 +125,14 @@ spring-ai-llmsfreeapi/
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-autoconfigure-retry</artifactId>
     </dependency>
-    <!-- For Chat Memory -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
-    <dependency>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-log4j2</artifactId>
     </dependency>
-    <!-- For Knife4j -->
     <dependency>
         <groupId>com.github.xiaoymin</groupId>
         <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
@@ -227,10 +148,9 @@ spring-ai-llmsfreeapi/
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -242,47 +162,46 @@ spring-ai-llmsfreeapi/
         <artifactId>spring-boot-devtools</artifactId>
         <scope>test</scope>
     </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-typesense</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-llmsfreeapi
-  
-  ai:
-    llms-free-api:
-      base-url: ${LLMS_FREE_API_BASE_URL:http://localhost:8000/v1}
-      api-key: ${LLMS_FREE_API_KEY:your-api-key}
-      chat:
-        enabled: true
-        options:
-          model: ${LLMS_FREE_API_MODEL:kimi}
-          temperature: 0.7
+在 `src/main/resources/application.properties` 中配置模型。
 
-server:
-  port: 8080
+```properties
+spring.ai.openai.api-key=${LLMSFREEAPI_API_KEY:}
+spring.ai.openai.base-url=${LLMSFREEAPI_BASE_URL:http://localhost:8000/v1}
+spring.ai.openai.chat.options.model=${LLMSFREEAPI_MODEL:default}
+spring.ai.openai.embedding.options.model=${LLMSFREEAPI_EMBED_MODEL:default}
 ```
 
+将已经启动的聚合服务地址填入 `LLMSFREEAPI_BASE_URL`，再按服务端的约定配置 `LLMSFREEAPI_API_KEY` 和 `LLMSFREEAPI_MODEL`
+。这里的 `default` 是模型占位值。项目只调用兼容服务，不会自动启动聚合服务。
+
 ### 4.4 对话服务
+
+项目里的 `ChatController` 已经提供文本生成、提示模板和流式对话。第 4.4、4.5 节我们改用 `ChatClient`
+练习如何把回复直接作为文本流返回。直接运行项目可以跳到第 4.7 节。
 
 ```java
 package io.github.partmeai.llmsfreeapi.service;
@@ -295,25 +214,25 @@ import java.util.Map;
 
 @Service
 public class ChatService {
-    
+
     private final ChatClient chatClient;
-    
+
     public ChatService(ChatClient chatClient) {
         this.chatClient = chatClient;
     }
-    
+
     public Map<String, Object> chat(String message) {
         String response = chatClient.prompt()
                 .user(message)
                 .call()
                 .content();
-        
+
         return Map.of(
                 "message", message,
                 "response", response
         );
     }
-    
+
     public Flux<String> streamingChat(String message) {
         return chatClient.prompt()
                 .user(message)
@@ -336,20 +255,20 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-public class ChatController {
-    
+public class ChatExtensionController {
+
     private final ChatService chatService;
-    
-    public ChatController(ChatService chatService) {
+
+    public ChatExtensionController(ChatService chatService) {
         this.chatService = chatService;
     }
-    
+
     @PostMapping("/chat")
     public Map<String, Object> chat(@RequestBody Map<String, String> request) {
         String message = request.get("message");
         return chatService.chat(message);
     }
-    
+
     @GetMapping(value = "/chat/stream", produces = "text/event-stream")
     public Flux<String> streamingChat(@RequestParam String message) {
         return chatService.streamingChat(message);
@@ -362,14 +281,22 @@ public class ChatController {
 ```java
 package io.github.partmeai.llmsfreeapi;
 
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
 @SpringBootApplication
-public class SpringAiLlmFreeApiApplication {
-    
+public class SpringAiLlmsFreeApiApplication {
+
     public static void main(String[] args) {
-        SpringApplication.run(SpringAiLlmFreeApiApplication.class, args);
+        SpringApplication.run(SpringAiLlmsFreeApiApplication.class, args);
+    }
+
+    @Bean
+    ChatClient chatClient(ChatModel chatModel) {
+        return ChatClient.builder(chatModel).build();
     }
 }
 ```
@@ -381,9 +308,11 @@ public class SpringAiLlmFreeApiApplication {
 ```bash
 # 1. 先启动对应的 Free API 服务（在另一个终端）
 # 2. 配置环境变量并启动 Spring 应用
-export LLMS_FREE_API_BASE_URL=http://localhost:8000/v1
-export LLMS_FREE_API_KEY=your-api-key
-export LLMS_FREE_API_MODEL=kimi
+export LLMSFREEAPI_BASE_URL=http://localhost:8000/v1
+export LLMSFREEAPI_API_KEY=your-api-key
+export LLMSFREEAPI_MODEL=kimi
+# 在仓库根目录执行
+mvn -pl spring-ai-common -am install -DskipTests
 cd spring-ai-llmsfreeapi
 mvn spring-boot:run
 ```
@@ -391,11 +320,12 @@ mvn spring-boot:run
 #### 4.7.2 打包部署
 
 ```bash
-export LLMS_FREE_API_BASE_URL=http://localhost:8000/v1
-export LLMS_FREE_API_KEY=your-api-key
-export LLMS_FREE_API_MODEL=kimi
-mvn clean package -DskipTests
-java -jar target/spring-ai-llmsfreeapi-1.0.0-SNAPSHOT.jar
+export LLMSFREEAPI_BASE_URL=http://localhost:8000/v1
+export LLMSFREEAPI_API_KEY=your-api-key
+export LLMSFREEAPI_MODEL=kimi
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-llmsfreeapi -am package
+java -jar spring-ai-llmsfreeapi/target/spring-ai-llmsfreeapi-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ---
@@ -404,12 +334,23 @@ java -jar target/spring-ai-llmsfreeapi-1.0.0-SNAPSHOT.jar
 
 ### 5.1 API 接口说明
 
+先用 `/v1/generate` 查看 `generation`。`/v1/prompt` 读取 `src/main/resources/prompt.st` 作为系统消息，不接收用户问题。需要动态传入问题时，可以试试
+`/ask`。
+
+```bash
+curl -fsS -G 'http://localhost:8080/v1/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+curl -fsS -G 'http://localhost:8080/ask' --data-urlencode 'question=介绍一下人工智能'
+curl -fsSN -H "Accept: text/event-stream" --data-urlencode "message=讲个故事" http://localhost:8080/v1/chat/completions
+```
+
 #### 5.1.1 接口总览
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| 简单对话 | POST | `/api/chat` | 简单的单次对话 |
-| 流式响应 | GET | `/api/chat/stream` | 流式输出响应 |
+下面的 `/api` 接口和客户端示例配合前面手写的 `ChatExtensionController` 使用。
+
+| 接口     | 方法 | 路径               | 说明           |
+|----------|------|--------------------|----------------|
+| 简单对话 | POST | `/api/chat`        | 简单的单次对话 |
+| 流式响应 | GET  | `/api/chat/stream` | 流式输出响应   |
 
 #### 5.1.2 接口使用示例
 
@@ -423,6 +364,8 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 5.2 Java 客户端示例
 
+这里由聚合服务和 `LLMSFREEAPI_MODEL` 决定使用哪个平台，客户端只向 `/api/chat` 提交 `message`。
+
 ```java
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.HttpEntity;
@@ -432,19 +375,19 @@ import java.util.Map;
 
 public class LLMsFreeClient {
 
-    private static final String BASE_URL = "http://localhost:8080/api/llmsfree";
+    private static final String BASE_URL = "http://localhost:8080";
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public String chat(String platform, String message) {
-        String url = BASE_URL + "/chat?platform={platform}&message={message}";
-        return restTemplate.getForObject(url, String.class, platform, message);
+    public String chat(String message) {
+        Map<String, Object> result = chatCompletion(Map.of("message", message));
+        return (String) result.get("response");
     }
 
-    public Map<String, Object> chatCompletion(String platform, Map<String, Object> request) {
+    public Map<String, Object> chatCompletion(Map<String, Object> request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
-        return restTemplate.postForObject(BASE_URL + "/{platform}/completions", entity, Map.class, platform);
+        return restTemplate.postForObject(BASE_URL + "/api/chat", entity, Map.class);
     }
 }
 ```
@@ -456,14 +399,23 @@ public class LLMsFreeClient {
 ```bash
 # 1. 先启动对应的 Free API 服务
 # 2. 启动 Spring 应用
-export LLMS_FREE_API_BASE_URL=http://localhost:8000/v1
-export LLMS_FREE_API_KEY=your-api-key
-export LLMS_FREE_API_MODEL=kimi
-cd spring-ai-llmsfreeapi
-mvn spring-boot:run
+export LLMSFREEAPI_BASE_URL=http://localhost:8000/v1
+export LLMSFREEAPI_API_KEY=your-api-key
+export LLMSFREEAPI_MODEL=kimi
+# 在仓库根目录执行
+mvn -B -ntp -pl spring-ai-llmsfreeapi -am package
+java -jar spring-ai-llmsfreeapi/target/spring-ai-llmsfreeapi-1.0.0-SNAPSHOT.jar --server.address=127.0.0.1
 ```
 
 ### 6.2 简单测试
+
+只运行项目时，先调用已有接口。
+
+```bash
+curl -fsS -G 'http://localhost:8080/v1/generate' --data-urlencode 'message=你好，请用一句话介绍自己'
+```
+
+添加了扩展控制器后，还可以这样测试。
 
 ```bash
 curl -X POST http://localhost:8080/api/chat \
@@ -480,12 +432,12 @@ curl -X POST http://localhost:8080/api/chat \
 
 ### 7.1 平台推荐表
 
-| 平台 | 推荐用途 |
-|------|----------|
-| Kimi（Moonshot AI） | 长文档、专业内容 |
-| 通义千问 | 中文内容、通用场景 |
-| 智谱清言 | 中文对话、通用场景 |
-| 阶跃星辰 | 对话交互、通用场景 |
+| 平台                | 推荐用途           |
+|---------------------|--------------------|
+| Kimi（Moonshot AI） | 长文档、专业内容   |
+| 通义千问            | 中文内容、通用场景 |
+| 智谱清言            | 中文对话、通用场景 |
+| 阶跃星辰            | 对话交互、通用场景 |
 
 ### 7.2 服务连接问题
 
@@ -501,12 +453,12 @@ curl -X POST http://localhost:8080/api/chat \
 ## 八、相关资源
 
 - LLM Red Team GitHub：https://github.com/LLM-Red-Team
-- spring-ai-starter-model-openai：https://github.com/hiwepy/spring-ai-starter-model-openai
+- Spring AI OpenAI：[Spring AI 参考文档](https://docs.spring.io/spring-ai/reference/)
 - 示例模块：spring-ai-llmsfreeapi
 
 ### 8.1 许可证
 
-本项目采用 Apache License 2.0 许可证。
+本项目的许可说明见[仓库 README](../../../README.md#-许可证)。
 
 ### 8.2 致谢
 
