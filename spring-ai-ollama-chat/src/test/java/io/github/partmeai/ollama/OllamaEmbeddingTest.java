@@ -11,8 +11,21 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * 验证或演示文本向量生成和输入处理。
+ *
+ * <p>从文本或文档构造嵌入请求，供开发者检查向量生成和输入处理过程。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-05-05
+ */
 public class OllamaEmbeddingTest {
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     */
     public static void main(String[] args) {
 
         var ollamaApi = OllamaApi.builder().build();

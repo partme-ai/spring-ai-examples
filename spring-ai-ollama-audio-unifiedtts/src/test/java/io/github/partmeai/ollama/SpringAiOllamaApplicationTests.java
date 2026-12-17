@@ -17,13 +17,33 @@ import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * 验证 Ollama 示例的 Spring Bean 能够正常装配。
+ *
+ * <p>以该示例的测试配置创建 Spring 容器，覆盖启动时的依赖注入和组件自动装配。
+ *
+ * @author luffy
+ * @since 2025-10-19
+ */
 @SpringBootTest
 class SpringAiOllamaApplicationTests {
+    /**
+     * 用于测试的本机 HTTP 服务端。
+     */
     private static HttpServer server;
 
+    /**
+     * 服务使用的模型名称或模型配置。
+     */
     @Autowired
     private UnifiedTtsAudioSpeechModel model;
 
+    /**
+     * 启动测试服务并注册 Spring 动态属性。
+     *
+     * @param registry 注册和读取运行指标的计量注册表
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry registry) throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -42,6 +62,9 @@ class SpringAiOllamaApplicationTests {
         registry.add("spring.ai.unifiedtts.api-key", () -> "local-test");
     }
 
+    /**
+     * 关闭用于测试的本地 HTTP 服务。
+     */
     @AfterAll
     static void closeServer() {
         if (Objects.nonNull(server)) {
@@ -49,6 +72,9 @@ class SpringAiOllamaApplicationTests {
         }
     }
 
+    /**
+     * 验证使用自动配置的真实客户端向本地 HTTP 服务发送语音请求。
+     */
     @Test
     @DisplayName("使用自动配置的真实客户端向本地 HTTP 服务发送语音请求")
     void contextLoads() {

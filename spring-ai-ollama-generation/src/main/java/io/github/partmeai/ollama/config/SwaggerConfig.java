@@ -8,8 +8,21 @@ import io.swagger.v3.oas.models.info.License;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * 提供示例接口使用的 OpenAPI 文档配置。
+ *
+ * <p>把示例项目的名称、许可和文档链接注册到 OpenAPI 描述，供接口文档页面使用。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-05-05
+ */
 @Configuration
 public class SwaggerConfig {
+    /**
+     * 注册示例应用接口的 OpenAPI 文档描述。
+     *
+     * @return 包含标题、许可与项目链接的 OpenAPI 描述
+     */
     @Bean
     public OpenAPI springShopOpenAPI() {
         return new OpenAPI()

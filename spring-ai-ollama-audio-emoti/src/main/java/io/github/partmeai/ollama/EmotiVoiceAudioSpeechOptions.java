@@ -7,6 +7,14 @@ import io.github.partmeai.ollama.api.EmotiVoiceAudioApi.SpeechRequest.Voice;
 import io.github.partmeai.ollama.api.EmotiVoiceAudioApi.SpeechRequest.AudioResponseFormat;
 import org.springframework.ai.model.ModelOptions;
 
+/**
+ * 指定一次语音合成请求的模型、音色及可选参数。
+ *
+ * <p>集中保存模型调用所使用的合成参数。调用方可在构建提示时指定选项，再由语音模型适配至上游请求。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-28
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class EmotiVoiceAudioSpeechOptions implements ModelOptions {
 
@@ -44,69 +52,156 @@ public class EmotiVoiceAudioSpeechOptions implements ModelOptions {
     @JsonProperty("speed")
     private Float speed;
 
+    /**
+     * 创建用于配置 {@code EmotiVoiceAudioSpeechOptions} 的构建器。
+     *
+     * @return 用于逐项配置的新构建器
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * 逐项设置 {@code EmotiVoiceAudioSpeechOptions} 的参数并创建实例。
+     *
+     * <p>逐项填写 {@code EmotiVoiceAudioSpeechOptions} 的 {@code options} 等参数，调用 {@code build()} 后得到配置完成的实例。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
+     */
     public static class Builder {
 
+        /**
+         * 模型调用或客户端构建所用的选项。
+         */
         private final EmotiVoiceAudioSpeechOptions options = new EmotiVoiceAudioSpeechOptions();
 
+        /**
+         * 指定服务使用的模型名称或模型配置。
+         *
+         * @param model 服务使用的模型名称或模型配置
+         * @return 当前配置对象，便于继续设置其他选项
+         */
         public Builder withModel(String model) {
             options.model = model;
             return this;
         }
 
+        /**
+         * 取得服务使用的模型名称或模型配置。
+         *
+         * @param model 服务使用的模型名称或模型配置
+         * @return 服务使用的模型名称或模型配置
+         */
         public Builder model(String model) {
             return withModel(model);
         }
 
+        /**
+         * 指定本次处理的输入。
+         *
+         * @param input 本次处理的输入
+         * @return 当前配置对象，便于继续设置其他选项
+         */
         public Builder withInput(String input) {
             options.input = input;
             return this;
         }
 
+        /**
+         * 指定语音合成使用的音色。
+         *
+         * @param voice 语音合成使用的音色
+         * @return 当前配置对象，便于继续设置其他选项
+         */
         public Builder withVoice(Voice voice) {
             options.voice = voice;
             return this;
         }
 
+        /**
+         * 指定服务响应格式。
+         *
+         * @param responseFormat 服务响应格式
+         * @return 当前配置对象，便于继续设置其他选项
+         */
         public Builder withResponseFormat(AudioResponseFormat responseFormat) {
             options.responseFormat = responseFormat;
             return this;
         }
 
+        /**
+         * 指定语音播放或合成速度。
+         *
+         * @param speed 语音播放或合成速度
+         * @return 当前配置对象，便于继续设置其他选项
+         */
         public Builder withSpeed(Float speed) {
             options.speed = speed;
             return this;
         }
 
+        /**
+         * 使用当前构建器中的参数创建 {@code EmotiVoiceAudioSpeechOptions}。
+         *
+         * @return 按当前配置创建的实例
+         */
         public EmotiVoiceAudioSpeechOptions build() {
             return options;
         }
 
     }
 
+    /**
+     * 取得服务使用的模型名称或模型配置。
+     *
+     * @return 服务使用的模型名称或模型配置
+     */
     public String getModel() {
         return model;
     }
 
+    /**
+     * 取得本次处理的输入。
+     *
+     * @return 本次处理的输入
+     */
     public String getInput() {
         return input;
     }
 
+    /**
+     * 取得语音合成使用的音色。
+     *
+     * @return 语音合成使用的音色
+     */
     public Voice getVoice() {
         return voice;
     }
 
+    /**
+     * 取得服务响应格式。
+     *
+     * @return 服务响应格式
+     */
     public AudioResponseFormat getResponseFormat() {
         return responseFormat;
     }
 
+    /**
+     * 取得语音播放或合成速度。
+     *
+     * @return 语音播放或合成速度
+     */
     public Float getSpeed() {
         return speed;
     }
 
+    /**
+     * 计算当前对象的哈希值。
+     *
+     * @return 基于当前对象参与比较的内容计算的哈希值
+     */
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -119,26 +214,57 @@ public class EmotiVoiceAudioSpeechOptions implements ModelOptions {
         return result;
     }
 
+    /**
+     * 设置服务使用的模型名称或模型配置。
+     *
+     * @param model 服务使用的模型名称或模型配置
+     */
     public void setModel(String model) {
         this.model = model;
     }
 
+    /**
+     * 设置本次处理的输入。
+     *
+     * @param input 本次处理的输入
+     */
     public void setInput(String input) {
         this.input = input;
     }
 
+    /**
+     * 设置语音合成使用的音色。
+     *
+     * @param voice 语音合成使用的音色
+     */
     public void setVoice(Voice voice) {
         this.voice = voice;
     }
 
+    /**
+     * 设置服务响应格式。
+     *
+     * @param responseFormat 服务响应格式
+     */
     public void setResponseFormat(EmotiVoiceAudioApi.SpeechRequest.AudioResponseFormat responseFormat) {
         this.responseFormat = responseFormat;
     }
 
+    /**
+     * 设置语音播放或合成速度。
+     *
+     * @param speed 语音播放或合成速度
+     */
     public void setSpeed(Float speed) {
         this.speed = speed;
     }
 
+    /**
+     * 比较给定对象与当前对象是否相等。
+     *
+     * @param obj 待比较对象
+     * @return 对象相等时为 {@code true}
+     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj)
@@ -179,6 +305,11 @@ public class EmotiVoiceAudioSpeechOptions implements ModelOptions {
             return speed.equals(other.speed);
     }
 
+    /**
+     * 生成当前对象的可读字符串表示。
+     *
+     * @return 当前对象的字符串表示
+     */
     @Override
     public String toString() {
         return "OpenAiAudioSpeechOptions{" + "model='" + model + '\'' + ", input='" + input + '\'' + ", voice='" + voice

@@ -13,17 +13,29 @@ import java.util.Map;
 /**
  * JDBC示例服务类
  * 演示如何使用JdbcTemplate进行数据库操作
+ *
+ * <p>提供 PostgreSQL 示例的连接测试、表名单查询和 SQL 执行入口。更新和批量更新使用事务配置。
+ *
+ * @author luffy
+ * @since 2025-09-10
  */
 @Service
 public class JdbcExampleService {
 
+    /**
+     * 当前类使用的日志记录器。
+     */
     private static final Logger logger = LoggerFactory.getLogger(JdbcExampleService.class);
 
+    /**
+     * 执行 JDBC 查询的 Spring 模板。
+     */
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
     /**
      * 测试数据库连接
+     *
      * @return 数据库版本信息
      */
     public String testConnection() {
@@ -39,6 +51,7 @@ public class JdbcExampleService {
 
     /**
      * 查询所有表名
+     *
      * @return 表名列表
      */
     public List<String> getAllTables() {
@@ -48,6 +61,7 @@ public class JdbcExampleService {
 
     /**
      * 执行自定义查询
+     *
      * @param sql SQL语句
      * @return 查询结果列表
      */
@@ -62,7 +76,8 @@ public class JdbcExampleService {
 
     /**
      * 执行更新操作
-     * @param sql SQL语句
+     *
+     * @param sql  SQL语句
      * @param args 参数
      * @return 影响的行数
      */
@@ -80,7 +95,8 @@ public class JdbcExampleService {
 
     /**
      * 批量执行操作
-     * @param sql SQL语句
+     *
+     * @param sql       SQL语句
      * @param batchArgs 批量参数
      * @return 影响的行数数组
      */

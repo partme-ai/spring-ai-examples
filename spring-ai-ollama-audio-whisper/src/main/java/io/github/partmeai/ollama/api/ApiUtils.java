@@ -5,10 +5,27 @@ import org.springframework.http.MediaType;
 
 import java.util.function.Consumer;
 
+/**
+ * 提供访问语音服务时构造 HTTP 请求的辅助操作。
+ *
+ * <p>根据语音服务调用方式构造 JSON 请求头或多值参数，集中处理请求进入 HTTP 客户端前需要的格式转换。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-28
+ */
 public class ApiUtils {
 
+    /**
+     * 未单独设置时使用的默认值，表示上游服务的基础 URL，初始值为 {@code "https://api.openai.com"}。
+     */
     public static final String DEFAULT_BASE_URL = "https://api.openai.com";
 
+    /**
+     * 构造 JSON 请求所用的 HTTP 请求头。
+     *
+     * @param apiKey 访问服务使用的 API 密钥
+     * @return 本次操作得到的 {@code Consumer<HttpHeaders>} 结果
+     */
     public static Consumer<HttpHeaders> getJsonContentHeaders(String apiKey) {
         return (headers) -> {
             headers.setBearerAuth(apiKey);

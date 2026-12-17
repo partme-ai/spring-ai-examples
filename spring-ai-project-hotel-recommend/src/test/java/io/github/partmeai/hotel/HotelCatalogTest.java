@@ -10,7 +10,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * 验证酒店候选筛选和排序的结果。
+ *
+ * <p>覆盖的场景包括 使用仓库内酒店数据按位置、价格和评分筛选，限制返回数。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class HotelCatalogTest {
+    /**
+     * 验证使用仓库内酒店数据按位置、价格和评分筛选，限制返回数。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     @DisplayName("使用仓库内酒店数据按位置、价格和评分筛选，限制返回数")
     void search() throws Exception {

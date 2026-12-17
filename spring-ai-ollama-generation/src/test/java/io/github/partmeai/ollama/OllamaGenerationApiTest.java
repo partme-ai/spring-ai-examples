@@ -22,17 +22,37 @@ import org.springframework.web.context.WebApplicationContext;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * 验证同步和流式文本生成 HTTP 接口。
+ *
+ * <p>覆盖的场景包括 JSON 请求校验和模型失败响应。
+ *
+ * @author luffy
+ * @since 2025-10-10
+ */
 @SpringBootTest(classes = io.github.partmeai.ollama.SpringAiOllamaApplication.class)
 @ActiveProfiles("test")
 public class OllamaGenerationApiTest {
 
+    /**
+     * 用于构建 Web 测试环境的 Spring 应用上下文。
+     */
     @Autowired
     private WebApplicationContext webApplicationContext;
 
+    /**
+     * 发起 Spring MVC 测试请求的客户端。
+     */
     private MockMvc mockMvc;
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     @MockitoBean
     private OllamaChatModel chatModel;
 
+    /**
+     * 准备当前测试用例需要的依赖和测试数据。
+     */
     @BeforeEach
     void setUp() {
         given(chatModel.call(anyString())).willReturn("已生成");
@@ -40,6 +60,11 @@ public class OllamaGenerationApiTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
     }
 
+    /**
+     * 验证生成接口返回正常响应。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerate_Success() throws Exception {
         // 测试成功的文本生成请求
@@ -62,6 +87,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证生成接口未指定消息时的默认行为。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerate_WithDefaultMessage() throws Exception {
         // 测试使用默认消息的请求
@@ -83,6 +113,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证生成接口对空消息的处理。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerate_EmptyMessage() throws Exception {
         // 测试空消息的请求
@@ -105,6 +140,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证生成结果通过流式接口返回。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerateStream_Success() throws Exception {
         // 测试流式文本生成请求
@@ -128,6 +168,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证流式生成接口的默认消息。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerateStream_WithDefaultMessage() throws Exception {
         // 测试使用默认消息的流式请求
@@ -147,6 +192,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证流式生成接口对空消息的处理。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerateStream_EmptyMessage() throws Exception {
         // 测试空消息的流式请求
@@ -167,6 +217,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证生成接口处理中文消息。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerate_ChineseMessage() throws Exception {
         // 测试中文消息
@@ -189,6 +244,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证生成接口处理英文消息。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerate_EnglishMessage() throws Exception {
         // 测试英文消息
@@ -211,6 +271,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证流式生成接口处理长消息。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerateStream_LongMessage() throws Exception {
         // 测试长消息的流式生成
@@ -233,6 +298,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证流式生成在 Spring MVC 中的异步处理。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     void testGenerateStream_HTTPAsyncProcessing() throws Exception {
         // 通过 HTTP 接口测试流式响应的异步处理
@@ -254,6 +324,11 @@ public class OllamaGenerationApiTest {
         System.out.println("=====================================\n");
     }
 
+    /**
+     * 验证JSON 请求校验和模型失败响应。
+     *
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     @Test
     @DisplayName("JSON 请求校验和模型失败响应")
     void postAndFailure() throws Exception {

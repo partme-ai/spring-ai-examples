@@ -15,13 +15,33 @@ import java.util.Base64;
 import java.util.Iterator;
 import java.util.Locale;
 
-/** 解析 JPEG 或 PNG 数据，以图片内容判断格式，不信任请求提供的 MIME。 */
+/**
+ * 解析 JPEG 或 PNG 数据，以图片内容判断格式，不信任请求提供的 MIME。
+ *
+ * <p>接受 Base64 文本或图片数据 URI，并在创建 Spring AI 媒体对象前检查输入大小、图像格式与像素数量。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 public final class ImageInput {
+    /**
+     * 允许处理的最大字节数。
+     */
     private static final int MAX_BYTES = 8 * 1024 * 1024;
 
+    /**
+     * 构造 {@code ImageInput} 实例，供当前类内部使用。
+     */
     private ImageInput() {
     }
 
+    /**
+     * 解码图片输入并校验 Base64 内容及图像格式。
+     *
+     * @param input 本次处理的输入
+     * @return 携带解码后图像数据及类型的媒体对象
+     * @throws IllegalArgumentException 图片为无效 Base64、超过大小限制或不受支持的格式时
+     */
     public static Media decode(String input) {
         if (!StringUtils.hasText(input) || input.length() > 4 * ((MAX_BYTES + 2) / 3) + 64) {
             throw new IllegalArgumentException("需要 8 MiB 以内的 Base64 图片");

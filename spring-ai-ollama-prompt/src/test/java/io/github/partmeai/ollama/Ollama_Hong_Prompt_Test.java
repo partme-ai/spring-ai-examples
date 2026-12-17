@@ -22,9 +22,20 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * [哄哄模拟器](https://hong.greatdk.com/)基于 AI 技术，你需要使用语言技巧和沟通能力，在限定次数内让对方原谅你，这并不容易
  * 它的核心技术就是提示工程。著名提示工程师宝玉[复刻了它的提示词](https://weibo.com/1727858283/ND9pOzB0K)：
+ *
+ * <p>运行独立的 Ollama 提示示例，便于观察原始输入和模型回答。
+ *
+ * @author hiwepy@gmail.com
+ * @since 2025-10-18
  */
 public class Ollama_Hong_Prompt_Test {
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     public static void main(String[] args) throws IOException {
 
         /*

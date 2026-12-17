@@ -19,9 +19,20 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 基于
+ *
+ * <p>通过测试中的提示与输入组合调用模型，用于观察结构化结果、角色设定或任务指令对生成文本的影响。
+ *
+ * @author hiwepy@gmail.com
+ * @since 2025-10-18
  */
 public class Ollama_Kuakua_Prompt_Test1 {
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     public static void main(String[] args) throws IOException {
 
         /*

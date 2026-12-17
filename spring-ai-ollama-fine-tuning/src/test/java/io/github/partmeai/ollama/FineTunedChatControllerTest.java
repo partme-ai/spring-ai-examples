@@ -19,13 +19,31 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
+/**
+ * 验证流式对话保留应用模型并支持请求级选项。
+ *
+ * <p>覆盖的场景包括 省略模型时继承应用配置，保留零温度和三轮角色顺序、显式模型只对当前请求生效。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ * @see io.github.partmeai.ollama.controller.ChatController
+ */
 @DisplayName("微调模型的多轮流式对话")
 class FineTunedChatControllerTest {
 
+    /**
+     * 服务使用的模型名称或模型配置。
+     */
     private final OllamaChatModel model = mock(OllamaChatModel.class);
+    /**
+     * 应用配置指定的默认值。
+     */
     private final OllamaChatOptions configured = OllamaChatOptions.builder()
             .model("spring-ai-orchid:demo").temperature(0.7).build();
 
+    /**
+     * 验证省略模型时继承应用配置，保留零温度和三轮角色顺序。
+     */
     @Test
     @DisplayName("省略模型时继承应用配置，保留零温度和三轮角色顺序")
     void configuredModel() {
@@ -40,6 +58,9 @@ class FineTunedChatControllerTest {
         assertThat(configured.getTemperature()).isEqualTo(0.7);
     }
 
+    /**
+     * 验证显式模型只对当前请求生效。
+     */
     @Test
     @DisplayName("显式模型只对当前请求生效")
     void overrideModel() {
@@ -48,6 +69,12 @@ class FineTunedChatControllerTest {
         assertThat(configured.getModel()).isEqualTo("spring-ai-orchid:demo");
     }
 
+    /**
+     * 记录本次调用的数据以便后续检查。
+     *
+     * @param body 要发送或读取的请求体
+     * @return 本次操作得到的 {@code Prompt} 结果
+     */
     private Prompt capture(String body) {
         given(model.getOptions()).willReturn(configured);
         given(model.stream(any(Prompt.class))).willReturn(Flux.empty());

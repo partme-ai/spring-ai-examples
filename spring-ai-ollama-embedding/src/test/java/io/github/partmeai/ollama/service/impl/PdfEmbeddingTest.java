@@ -19,10 +19,29 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 验证或演示文本向量生成和输入处理。
+ *
+ * <p>从文本或文档构造嵌入请求，供开发者检查向量生成和输入处理过程。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class PdfEmbeddingTest {
+    /**
+     * 服务使用的模型名称或模型配置。
+     */
     private final OllamaEmbeddingModel model = mock(OllamaEmbeddingModel.class);
+    /**
+     * 提供当前组件所需能力的服务。
+     */
     private final EmbeddingServiceImpl service = new EmbeddingServiceImpl(model);
 
+    /**
+     * 验证未带书签的 PDF 仍能提取内容并生成向量。
+     *
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     @Test
     void acceptsPdfWithoutBookmarks() throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -46,6 +65,9 @@ class PdfEmbeddingTest {
         assertArrayEquals(new float[]{1, 2}, (float[]) pages.get(0).get("embedding"));
     }
 
+    /**
+     * 验证非法 PDF 在向量化前被拒绝。
+     */
     @Test
     void refusesInvalidPdfBeforeEmbedding() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,

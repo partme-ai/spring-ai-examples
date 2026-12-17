@@ -8,10 +8,17 @@ import java.util.List;
 
 /**
  * 获取拼音
+ *
+ * <p>利用本模块的音频样例检查语音处理过程，便于确认输入参数和音频输出能对应起来。
+ *
  * @author JiangGengChao
+ * @since 2024-07-03
  */
 public class LookForSounds {
 
+    /**
+     * 用于定位条目的键集合。
+     */
     private static final String[] keys = { "a", "ai", "an", "ang", "ao", "ba", "bai", "ban", "bang", "bao", "bei",
             "ben", "beng", "bi", "bian", "biao", "bie", "bin", "bing", "bo", "bu", "ca", "cai", "can", "cang", "cao",
             "ce", "ceng", "cha", "chai", "chan", "chang", "chao", "che", "chen", "cheng", "chi", "chong", "chou", "chu",
@@ -40,6 +47,9 @@ public class LookForSounds {
             "zang", "zao", "ze", "zei", "zen", "zeng", "zha", "zhai", "zhan", "zhang", "zhao", "zhe", "zhen", "zheng",
             "zhi", "zhong", "zhou", "zhu", "zhua", "zhuai", "zhuan", "zhuang", "zhui", "zhun", "zhuo", "zi", "zong",
             "zou", "zu", "zuan", "zui", "zun", "zuo" };
+    /**
+     * 传给接口或经过映射的值集合。
+     */
     private static final int[] values = { -20319, -20317, -20304, -20295, -20292, -20283, -20265, -20257, -20242,
             -20230, -20051, -20036, -20032, -20026, -20002, -19990, -19986, -19982, -19976, -19805, -19784, -19775,
             -19774, -19763, -19756, -19751, -19746, -19741, -19739, -19728, -19725, -19715, -19540, -19531, -19525,
@@ -74,8 +84,9 @@ public class LookForSounds {
 
     /**
      * 获取中文code码
-     * @param cn
-     * @return
+     *
+     * @param cn 待查询拼写的中文字符串
+     * @return 当前操作返回的结果
      */
     private static int getCode(char cn) {
         byte[] bytes = null;
@@ -96,8 +107,9 @@ public class LookForSounds {
 
     /**
      * 根据code获取拼音
-     * @param code
-     * @return
+     *
+     * @param code 响应或业务错误码
+     * @return 当前操作返回的结果
      */
     private static String getSpellByCode(int code) {
         if (code > 0 && code < 160) { // 单字符
@@ -114,8 +126,10 @@ public class LookForSounds {
 
     /**
      * 获取字符串中文的全拼音
-     * @param cnChar
-     * @return
+     *
+     * @param cnChar 单个汉字
+     * @return 当前操作返回的结果
+     * @throws Exception 当前操作无法按所需条件完成时
      */
     public String getFullSpell(char cnChar) throws Exception {
         int code = getCode(cnChar);
@@ -131,6 +145,13 @@ public class LookForSounds {
         return pinyin;
     }
 
+    /**
+     * 取得音色示例保存的拼写文本。
+     *
+     * @param cnstr 待转换的中文字符串
+     * @return 音色示例保存的拼写文本
+     * @throws Exception 当前操作无法按所需条件完成时
+     */
     public List<String> getNcnFullSpell(String cnstr) throws Exception {
         char[] py = cnstr.toCharArray();
         List<String> result = new ArrayList<String>();

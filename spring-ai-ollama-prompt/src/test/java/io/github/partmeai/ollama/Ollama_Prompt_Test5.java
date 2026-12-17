@@ -16,6 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 演示将提示模板用于本地模型生成。
+ *
+ * <p>通过测试中的提示与输入组合调用模型，用于观察结构化结果、角色设定或任务指令对生成文本的影响。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-23
+ */
 public class Ollama_Prompt_Test5 {
 
     /*
@@ -23,24 +31,62 @@ public class Ollama_Prompt_Test5 {
      * qwen3:8b ：https://ollama.com/library/qwen8
      * gemma3:4b ：https://ollama.com/library/gemma3
      */
+    /**
+     * 发起 Ollama HTTP 调用的客户端。
+     */
     private static OllamaApi ollamaApi = OllamaApi.builder().build();
+    /**
+     * Ollama 请求的默认参数。
+     */
     private static OllamaChatOptions ollamaOptions = OllamaChatOptions.builder()
             .model("qwen3:8b")
             .format("json")
             .temperature(0.9d).build();
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private static OllamaChatModel chatModel = OllamaChatModel.builder()
             .ollamaApi(ollamaApi)
             .options(ollamaOptions).build();
 
+    /**
+     * 承载自然语言理解的语义结果。
+     *
+     * <p>将用户的自然语言输入转换成结构化语义表示，并为后续对话状态更新提供可读输出。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-23
+     */
     static class NLU {
 
+        /**
+         * 渲染用户输入所用的提示模板。
+         */
         String prompt_template;
+        /**
+         * 按上下文顺序提供给模型的消息列表。
+         */
         List<Message> messages = new ArrayList<>();
 
+        /**
+         * 使用传入的参数初始化 {@code NLU}。
+         *
+         * @param instruction   传给模型的任务指令
+         * @param output_format 服务预期返回的内容格式
+         * @param examples      向模型提供的示例输入或输出
+         */
         private NLU(String instruction, String output_format, String examples) {
             this.prompt_template = String.format("{instruction} \n\n {output_format} \n\n {examples} \n\n 用户输入：\n__INPUT__");
         }
 
+        /**
+         * 向配置的对话模型提交请求并取得答复。
+         *
+         * @param self      当前对象
+         * @param promptStr 待渲染或发送给模型的提示文本
+         * @param model     服务使用的模型名称或模型配置
+         * @return 本次操作得到的 {@code String} 结果
+         */
         private String getCompletion(NLU self, String promptStr, String model){
             messages.add(new UserMessage(promptStr));
             Prompt prompt = new Prompt(messages, OllamaChatOptions.builder()
@@ -51,6 +97,14 @@ public class Ollama_Prompt_Test5 {
            return response.getResults().get(0).getOutput().getText();
         }
 
+        /**
+         * 解析输入并返回 {@code String}。
+         *
+         * @param self       当前对象
+         * @param user_input 用户输入的原始文本
+         * @param model      服务使用的模型名称或模型配置
+         * @return 本次操作得到的 {@code String} 结果
+         */
         private String parse(NLU self, String user_input, String model){
             String promptStr = self.prompt_template.replace("__INPUT__", user_input);
             return self.getCompletion(self, promptStr, model);
@@ -58,8 +112,23 @@ public class Ollama_Prompt_Test5 {
 
     }
 
+    /**
+     * 承载对话状态跟踪的数据。
+     *
+     * <p>接收语义识别结果和已有的对话状态，请求模型更新下一轮需要保留的信息。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-23
+     */
     private class DST {
 
+        /**
+         * 在当前保存的对话或配置数据上应用更新。
+         *
+         * @param state         本轮模型可见的订单或工具状态
+         * @param nlu_semantics 语义理解内容
+         * @return 本次操作得到的 {@code String} 结果
+         */
         private String update(JSONObject state, JSONObject nlu_semantics){
 
             if (nlu_semantics.containsKey("name")){
@@ -79,6 +148,11 @@ public class Ollama_Prompt_Test5 {
 
     }
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     */
     public static void main(String[] args) {
 
         /*

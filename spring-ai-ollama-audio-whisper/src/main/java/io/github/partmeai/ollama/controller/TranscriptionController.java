@@ -16,17 +16,44 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 接收音频并调用语音转录模型。
+ *
+ * <p>把上传音频转换为转录模型请求，向调用方提供识别后的文本或当前接口约定的响应结构。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 @RestController
 public class TranscriptionController {
+    /**
+     * 语音命令使用的可执行文件路径。
+     */
     private final String executable;
+    /**
+     * 服务使用的模型名称或模型配置。
+     */
     private final String model;
 
+    /**
+     * 使用传入的参数初始化 {@code TranscriptionController}。
+     *
+     * @param executable 语音命令使用的可执行文件路径
+     * @param model      服务使用的模型名称或模型配置
+     */
     public TranscriptionController(@Value("${WHISPER_CLI:whisper-cli}") String executable,
             @Value("${WHISPER_MODEL:}") String model) {
         this.executable = executable;
         this.model = model;
     }
 
+    /**
+     * 将输入音频提交给模型并返回转录结果。对应路径片段为 {@code /v1/audio/transcriptions}。
+     *
+     * @param file 本次请求或处理的文件
+     * @return 本次操作得到的 {@code Map<String, String>} 结果
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     @PostMapping(value = "/v1/audio/transcriptions", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String, String> transcribe(@RequestParam("file") MultipartFile file) throws IOException {
         if (file.getSize() > 10 * 1024 * 1024) {

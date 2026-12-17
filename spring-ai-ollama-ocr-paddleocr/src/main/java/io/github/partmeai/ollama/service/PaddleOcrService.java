@@ -12,42 +12,110 @@ import org.springframework.util.StringUtils;
 
 import java.util.List;
 
+/**
+ * 调用 {@code Paddle} 图像模型，解析输入并整理识别结果。
+ *
+ * <p>解码并校验输入图片，按本次识别任务构造包含图像的模型消息，再把结果或失败原因封装为统一响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2026-04-05
+ */
 @Service
 public class PaddleOcrService {
 
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private final OllamaChatModel chatModel;
 
+    /**
+     * 用于图像文字识别的提示词，初始值为 {@code "OCR:"}。
+     */
     private static final String PROMPT_OCR = "OCR:";
+    /**
+     * 用于表格识别的提示词，初始值为 {@code "Table Recognition:"}。
+     */
     private static final String PROMPT_TABLE = "Table Recognition:";
+    /**
+     * 用于公式提取的提示词，初始值为 {@code "Formula Recognition:"}。
+     */
     private static final String PROMPT_FORMULA = "Formula Recognition:";
+    /**
+     * 用于图表理解的提示词，初始值为 {@code "Chart Recognition:"}。
+     */
     private static final String PROMPT_CHART = "Chart Recognition:";
+    /**
+     * 用于Markdown 文档整理的提示词，初始值为 {@code "Convert to markdown:"}。
+     */
     private static final String PROMPT_MARKDOWN = "Convert to markdown:";
 
+    /**
+     * 使用传入的参数初始化 {@code PaddleOcrService}。
+     *
+     * @param chatModel 执行对话或文本生成的 Spring AI 模型
+     */
     @Autowired
     public PaddleOcrService(OllamaChatModel chatModel) {
         this.chatModel = chatModel;
     }
 
+    /**
+     * 识别图像中的文字。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse recognizeText(String imageBase64) {
         return processImage(imageBase64, PROMPT_OCR);
     }
 
+    /**
+     * 识别图像中的表格。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse recognizeTable(String imageBase64) {
         return processImage(imageBase64, PROMPT_TABLE);
     }
 
+    /**
+     * 识别图像中的数学公式。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse recognizeFormula(String imageBase64) {
         return processImage(imageBase64, PROMPT_FORMULA);
     }
 
+    /**
+     * 识别图像中的图表内容。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse recognizeChart(String imageBase64) {
         return processImage(imageBase64, PROMPT_CHART);
     }
 
+    /**
+     * 按 Markdown 格式识别并整理文档内容。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse convertToMarkdown(String imageBase64) {
         return processImage(imageBase64, PROMPT_MARKDOWN);
     }
 
+    /**
+     * 把图像和本次识别指令发送给模型，解析结果并记录处理耗时。
+     *
+     * @param imageBase64 待识别图像的 Base64 内容或数据 URI
+     * @param prompt      用于指导模型处理本次输入的提示
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse processImage(String imageBase64, String prompt) {
         long startTime = System.currentTimeMillis();
         
@@ -73,6 +141,13 @@ public class PaddleOcrService {
         }
     }
 
+    /**
+     * 随图像发送调用方指定的提示词并整理识别结果。
+     *
+     * @param imageBase64  待识别图像的 Base64 内容或数据 URI
+     * @param customPrompt 调用方提供的自定义识别提示
+     * @return 识别结果，调用失败时携带错误信息
+     */
     public OcrResponse processImageWithCustomPrompt(String imageBase64, String customPrompt) {
         return processImage(imageBase64, customPrompt);
     }

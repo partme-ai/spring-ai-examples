@@ -11,14 +11,38 @@ import org.springframework.util.StringUtils;
 import java.io.File;
 import java.util.UUID;
 
+/**
+ * 封装语音接口的 HTTP 调用及其请求响应对象。
+ *
+ * <p>在 HTTP 边界定义语音接口的路径和协议对象，供上层客户端或模型处理输入参数和服务响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-07-03
+ */
 @Slf4j
 public class EdgeTtsNativeAudioApi {
 
+    /**
+     * 提交后台任务的执行器。
+     */
     protected static DefaultExecutor executor = new DefaultExecutor();
 
     /**
      * Request to generates audio from the input text.
-     * @param text The input text to convert to speech.
+     *
+     * <p>在语音合成请求中携带文本、音色、格式及后端支持的其他合成选项。
+     *
+     * @param text           The input text to convert to speech.
+     * @param voice          语音合成使用的音色
+     * @param rate           语音速率设置
+     * @param volume         播放或合成的音量设置
+     * @param pitch          语音音高设置
+     * @param wordsInCue     每个字幕片段允许包含的词数
+     * @param writeSubtitles 是否输出字幕
+     * @param proxy          访问上游服务所用的代理配置
+     * @param output         生成或转换后的输出
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-07-03
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SpeechRequest(
@@ -32,12 +56,28 @@ public class EdgeTtsNativeAudioApi {
             @JsonProperty("proxy") String proxy,
             @JsonProperty("output") String output) {
 
+        /**
+         * 使用传入的参数初始化 {@code SpeechRequest}。
+         *
+         * @param text 待处理的文本内容
+         */
         public SpeechRequest(String text) {
             this(text, null, null, null, null, null, null, null, null);
         }
 
     }
 
+    /**
+     * 承载合成音频及服务返回的元数据。
+     *
+     * <p>供调用方读取已经合成的音频、音频文件信息或服务返回的元数据。
+     *
+     * @param code     响应或业务错误码
+     * @param msg      本次传入的文本或消息
+     * @param filename 文件名称
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-07-03
+     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SpeechResponse(
             @JsonProperty("code") Integer code,
@@ -48,6 +88,7 @@ public class EdgeTtsNativeAudioApi {
 
     /**
      * Request to generates audio from the input text.
+     *
      * @param speechRequest The request body.
      * @return Response entity containing the audio SpeechResponse.
      */

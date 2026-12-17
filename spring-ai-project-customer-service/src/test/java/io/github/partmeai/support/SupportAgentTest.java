@@ -18,18 +18,48 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+/**
+ * 验证客服路由、订单校验、模型回退及失败后转人工。
+ *
+ * <p>覆盖的场景包括 未选单时先追问，选单、改口及不同会话之间不会串单、从物流切换到退款要重新确认订单，配置的政策版本随回复返回、非法订单、冲突选单和越权请求不会调用模型或工具。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 @DisplayName("智能客服的多轮对话及操作边界")
 class SupportAgentTest {
+    /**
+     * 访问本机预测服务的客户端。
+     */
     private final ModelClient model = mock(ModelClient.class);
+    /**
+     * 注册和读取运行指标的计量注册表。
+     */
     private final SimpleMeterRegistry registry = new SimpleMeterRegistry();
+    /**
+     * 当前客服会话及其处理状态。
+     */
     private final MockHttpSession session = new MockHttpSession();
+    /**
+     * 供规则处理使用的条件或文本。
+     */
     private final SupportController rules = create("rules", false);
 
+    /**
+     * 使用传入的配置创建 {@code SupportController}。
+     *
+     * @param mode     选择规则基线或本机模型预测的运行模式
+     * @param failures 是否模拟查询失败
+     * @return 本次操作得到的 {@code SupportController} 结果
+     */
     private SupportController create(String mode, boolean failures) {
         OrderTools tools = new OrderTools(failures);
         return new SupportController(new SupportAgent(mode, model, tools, new KnowledgeBase(), registry));
     }
 
+    /**
+     * 验证未选单时先追问，选单、改口及不同会话之间不会串单。
+     */
     @Test
     @DisplayName("未选单时先追问，选单、改口及不同会话之间不会串单")
     void orders() {
@@ -46,6 +76,9 @@ class SupportAgentTest {
         verifyNoInteractions(model);
     }
 
+    /**
+     * 验证从物流切换到退款要重新确认订单，配置的政策版本随回复返回。
+     */
     @Test
     @DisplayName("从物流切换到退款要重新确认订单，配置的政策版本随回复返回")
     void refund() {
@@ -60,6 +93,9 @@ class SupportAgentTest {
         assertThat(rules.metrics().get("get_refund")).isEqualTo(1L);
     }
 
+    /**
+     * 验证非法订单、冲突选单和越权请求不会调用模型或工具。
+     */
     @Test
     @DisplayName("非法订单、冲突选单和越权请求不会调用模型或工具")
     void boundary() {
@@ -74,6 +110,9 @@ class SupportAgentTest {
         verifyNoInteractions(model);
     }
 
+    /**
+     * 验证连续故障停止查询，避免无限重试与虚构结果。
+     */
     @Test
     @DisplayName("连续故障停止查询，避免无限重试与虚构结果")
     void timeout() {
@@ -86,6 +125,9 @@ class SupportAgentTest {
         assertThat(service.metrics().get("get_shipping")).isEqualTo(2L);
     }
 
+    /**
+     * 验证模型提供意图，但不能指定另一笔订单或伪造送达时间。
+     */
     @Test
     @DisplayName("模型提供意图，但不能指定另一笔订单或伪造送达时间")
     void modelBoundary() {
@@ -100,6 +142,9 @@ class SupportAgentTest {
         assertThat(result.tool()).isEqualTo("get_shipping");
     }
 
+    /**
+     * 验证模型没有把握时使用规则，仍无法理解才转人工。
+     */
     @Test
     @DisplayName("模型没有把握时使用规则，仍无法理解才转人工")
     void fallback() {
@@ -110,6 +155,9 @@ class SupportAgentTest {
         assertThat(ask(service, "不明问题", null).action()).isEqualTo("HANDOFF");
     }
 
+    /**
+     * 验证空白、过长内容拒绝进入会话。
+     */
     @Test
     @DisplayName("空白、过长内容拒绝进入会话")
     void limits() {
@@ -118,6 +166,9 @@ class SupportAgentTest {
         assertThat(rules.metrics().get("messages")).isZero();
     }
 
+    /**
+     * 验证工具自身也要校验当前用户的授权范围。
+     */
     @Test
     @DisplayName("工具自身也要校验当前用户的授权范围")
     void authority() {
@@ -127,6 +178,9 @@ class SupportAgentTest {
         assertThat(tools.lookup("get_shipping", "A", Set.of("A")).state()).isEqualTo("IN_TRANSIT");
     }
 
+    /**
+     * 验证按生效日查询条款，过期政策不进入回复。
+     */
     @Test
     @DisplayName("按生效日查询条款，过期政策不进入回复")
     void policy() {
@@ -138,6 +192,9 @@ class SupportAgentTest {
         assertThat(knowledge.find("退款咨询", LocalDate.of(2100, 1, 1))).isEmpty();
     }
 
+    /**
+     * 验证改选不存在的第三笔或全角订单号，不能误用旧单。
+     */
     @Test
     @DisplayName("改选不存在的第三笔或全角订单号，不能误用旧单")
     void badSelection() {
@@ -148,6 +205,9 @@ class SupportAgentTest {
         assertThat(rules.metrics().get("get_shipping")).isOne();
     }
 
+    /**
+     * 验证时间和品牌不能当作选单，简写订单也要明确切换或拦截。
+     */
     @Test
     @DisplayName("时间和品牌不能当作选单，简写订单也要明确切换或拦截")
     void distinguishOrderFromTime() {
@@ -158,6 +218,9 @@ class SupportAgentTest {
         assertThat(ask(rules, "查一下 C 单", null).action()).isEqualTo("HANDOFF");
     }
 
+    /**
+     * 验证模型提议转人工时保留原因和已核查情况，禁止二次自动回复。
+     */
     @Test
     @DisplayName("模型提议转人工时保留原因和已核查情况，禁止二次自动回复")
     void handoff() {
@@ -172,6 +235,14 @@ class SupportAgentTest {
         assertThat(ask(service, "再试一次", null).action()).isEqualTo("STOP");
     }
 
+    /**
+     * 接收用户的问题并生成答复。
+     *
+     * @param controller 待测试或调用的控制器
+     * @param message    提交给当前处理流程的消息
+     * @param ref        需要核实的订单短引用
+     * @return 本次操作得到的 {@code SupportAgent.Reply} 结果
+     */
     private SupportAgent.Reply ask(SupportController controller, String message, String ref) {
         return controller.chat(new SupportAgent.Request(message, ref), session);
     }

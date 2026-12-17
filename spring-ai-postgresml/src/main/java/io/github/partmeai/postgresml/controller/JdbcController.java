@@ -15,19 +15,31 @@ import java.util.Map;
 /**
  * JDBC控制器
  * 提供JdbcTemplate相关的REST API接口
+ *
+ * <p>将控制器收到的请求参数交给示例数据库访问组件，并将查询结果返回给调用方。
+ *
+ * @author luffy
+ * @since 2025-09-10
  */
 @RestController
 @RequestMapping("/api/jdbc")
 public class JdbcController {
 
+    /**
+     * 是否允许执行示例以外的自定义查询。
+     */
     @Value("${examples.jdbc.custom-sql-enabled:false}")
     private boolean customSqlEnabled;
 
+    /**
+     * 执行示例数据库查询的服务。
+     */
     @Autowired
     private JdbcExampleService jdbcExampleService;
 
     /**
      * 测试数据库连接
+     *
      * @return 数据库版本信息
      */
     @GetMapping("/test-connection")
@@ -49,6 +61,7 @@ public class JdbcController {
 
     /**
      * 获取所有表名
+     *
      * @return 表名列表
      */
     @GetMapping("/tables")
@@ -70,6 +83,7 @@ public class JdbcController {
 
     /**
      * 执行自定义查询
+     *
      * @param request 包含SQL语句的请求体
      * @return 查询结果
      */
@@ -104,6 +118,7 @@ public class JdbcController {
 
     /**
      * 执行更新操作
+     *
      * @param request 包含SQL语句和参数的请求体
      * @return 更新结果
      */

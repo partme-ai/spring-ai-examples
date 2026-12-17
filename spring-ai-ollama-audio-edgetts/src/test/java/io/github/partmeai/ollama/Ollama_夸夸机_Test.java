@@ -18,6 +18,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
 
+/**
+ * 演示将提示模板用于本地模型生成。
+ *
+ * <p>从对话提示生成赞美文本，并演示将文本输出接入 Edge TTS 语音流程。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-08-09
+ */
 public class Ollama_夸夸机_Test {
 
     /**
@@ -26,6 +34,9 @@ public class Ollama_夸夸机_Test {
      * glm4:9b ：https://ollama.com/library/glm4
      * llama3:8b ：https://ollama.com/library/llama3
      * mistral ：https://ollama.com/library/mistral
+     *
+     * @param args 传给应用入口的命令行参数
+     * @throws IOException 读取或写入 I/O 数据失败时
      */
     public static void main(String[] args) throws IOException {
 

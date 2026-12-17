@@ -13,11 +13,18 @@ import java.util.List;
 
 /**
  * 该示例用于学习文档解析和嵌入
+ *
+ * <p>从文本或文档构造嵌入请求，供开发者检查向量生成和输入处理过程。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-25
  */
 public class OllamaEmbeddingTest3 {
 
     /**
      * 下面代码依赖 spring-ai-pdf-document-reader 和 pdfbox（3.0.2）
+     *
+     * @param args 传给应用入口的命令行参数
      */
     public static void main(String[] args) {
 

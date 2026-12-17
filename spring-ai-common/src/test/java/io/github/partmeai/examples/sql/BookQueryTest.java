@@ -6,7 +6,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/**
+ * 验证书目查询的只读 SQL 限制。
+ *
+ * <p>覆盖的场景包括 只接受书目库上的单条查询，支持聚合和关联。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class BookQueryTest {
+    /**
+     * 验证只接受书目库上的单条查询，支持聚合和关联。
+     */
     @Test
     @DisplayName("只接受书目库上的单条查询，支持聚合和关联")
     void validate() {

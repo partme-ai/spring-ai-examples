@@ -21,7 +21,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+/**
+ * 验证对话历史对模型回答的影响。
+ *
+ * <p>覆盖的场景包括 按会话隔离历史，没有会话 ID 的请求不写入历史。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class ConversationTest {
+    /**
+     * 验证按会话隔离历史，没有会话 ID 的请求不写入历史。
+     */
     @Test
     @DisplayName("按会话隔离历史，没有会话 ID 的请求不写入历史")
     void sessions() {

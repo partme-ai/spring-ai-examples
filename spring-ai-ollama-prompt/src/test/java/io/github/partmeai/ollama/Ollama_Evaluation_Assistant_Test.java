@@ -26,10 +26,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 演示将提示模板用于本地模型生成。
+ *
+ * <p>通过测试中的提示与输入组合调用模型，用于观察结构化结果、角色设定或任务指令对生成文本的影响。
+ *
+ * @author luffy
+ * @since 2025-10-15
+ */
 public class Ollama_Evaluation_Assistant_Test {
 
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private OllamaChatModel chatModel;
 
+    /**
+     * 准备当前测试用例需要的依赖和测试数据。
+     */
     @BeforeEach
     public void setUp() {
         /*
@@ -49,6 +63,11 @@ public class Ollama_Evaluation_Assistant_Test {
                 .options(ollamaOptions).build();
     }
 
+    /**
+     * 取得基于输入组织教师寄语。
+     *
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     @Test
     public void getWordsOfWishByTeacher() throws IOException {
 
@@ -131,6 +150,11 @@ public class Ollama_Evaluation_Assistant_Test {
     }
 
 
+    /**
+     * 取得基于输入组织家长寄语。
+     *
+     * @throws IOException 读取或写入 I/O 数据失败时
+     */
     @Test
     public void getWordsOfWishByFamily() throws IOException {
 

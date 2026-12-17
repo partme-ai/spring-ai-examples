@@ -12,8 +12,21 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 
 import java.util.List;
 
+/**
+ * 演示将提示模板用于本地模型生成。
+ *
+ * <p>通过测试中的提示与输入组合调用模型，用于观察结构化结果、角色设定或任务指令对生成文本的影响。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-23
+ */
 public class Ollama_Prompt_Test3 {
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     */
     public static void main(String[] args) {
 
         /*

@@ -26,11 +26,25 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
 
+/**
+ * 演示或验证语音服务的文本合成能力。
+ *
+ * <p>覆盖的场景包括 合成响应保留请求 ID、URL 和文件长度。
+ *
+ * @author luffy
+ * @since 2025-10-19
+ */
 @Slf4j
 public class OllamaUnifiedTtsTest {
 
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private OllamaChatModel chatModel;
 
+    /**
+     * 准备当前测试用例需要的依赖和测试数据。
+     */
     @BeforeEach
     public void setUp() {
         /*
@@ -47,6 +61,9 @@ public class OllamaUnifiedTtsTest {
                 .options(ollamaOptions).build();
     }
 
+    /**
+     * 验证合成响应保留请求 ID、URL 和文件长度。
+     */
     @Test
     @DisplayName("合成响应保留请求 ID、URL 和文件长度")
     public void testAudio() {
@@ -58,12 +75,20 @@ public class OllamaUnifiedTtsTest {
         assertEquals(file, new UnifiedTtsAudioSpeechModel(api).call("你好"));
     }
 
+    /**
+     * 运行本类提供的命令行演示。
+     *
+     * @param args 传给应用入口的命令行参数
+     */
     public static void main(String[] args) {
         OllamaUnifiedTtsTest example = new OllamaUnifiedTtsTest();
         example.setUp();
         example.playAudio();
     }
 
+    /**
+     * 将输入音频播放到本地音频设备。
+     */
     private void playAudio() {
 
         var unifiedTtsAudioApi = UnifiedTtsAudioApi.builder()

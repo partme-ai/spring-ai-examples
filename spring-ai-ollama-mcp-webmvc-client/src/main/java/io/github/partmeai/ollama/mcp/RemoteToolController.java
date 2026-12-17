@@ -14,25 +14,61 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * 通过 MCP 客户端发现并调用远端工具。
+ *
+ * <p>从 MCP 工具提供者获取远端回调，提供工具发现和日期工具调用的 HTTP 示例。应用把远端结果交还给调用方。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 @RestController
 public class RemoteToolController {
+    /**
+     * 可选的语音合成后端集合。
+     */
     private final ObjectProvider<ToolCallbackProvider> providers;
+    /**
+     * Spring AI 对话客户端。
+     */
     private final ChatClient chat;
 
+    /**
+     * 使用传入的参数初始化 {@code RemoteToolController}。
+     *
+     * @param providers 可选的语音合成后端集合
+     * @param chat      Spring AI 对话客户端
+     */
     public RemoteToolController(ObjectProvider<ToolCallbackProvider> providers, ChatClient chat) {
         this.providers = providers;
         this.chat = chat;
     }
 
+    /**
+     * 获取当前可用的工具回调。
+     *
+     * @return 按工具名登记的 Spring AI 回调
+     */
     private List<ToolCallback> callbacks() {
         return providers.orderedStream().flatMap(provider -> Arrays.stream(provider.getToolCallbacks())).toList();
     }
 
+    /**
+     * 返回已注册或远端可发现的工具。对应路径片段为 {@code /examples/mcp/tools}。
+     *
+     * @return 本次允许使用的工具或工具回调
+     */
     @GetMapping("/examples/mcp/tools")
     public List<String> tools() {
         return callbacks().stream().map(tool -> tool.getToolDefinition().name()).toList();
     }
 
+    /**
+     * 根据日期获取对应的星期。对应路径片段为 {@code /examples/mcp/weekday}。
+     *
+     * @param date 待计算的日期
+     * @return 本次操作得到的 {@code String} 结果
+     */
     @GetMapping("/examples/mcp/weekday")
     public String weekday(@RequestParam LocalDate date) {
         ToolCallback remote = callbacks().stream()
@@ -42,6 +78,12 @@ public class RemoteToolController {
         return remote.call("{\"date\":\"" + date + "\"}");
     }
 
+    /**
+     * 接收用户的问题并生成答复。对应路径片段为 {@code /examples/mcp/ask}。
+     *
+     * @param question 用户希望模型或查询接口处理的问题
+     * @return 本次操作得到的 {@code String} 结果
+     */
     @GetMapping("/examples/mcp/ask")
     public String ask(@RequestParam String question) {
         List<ToolCallback> tools = callbacks();

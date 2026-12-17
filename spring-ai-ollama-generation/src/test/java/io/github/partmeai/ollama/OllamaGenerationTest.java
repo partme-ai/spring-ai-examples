@@ -13,10 +13,24 @@ import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import reactor.core.publisher.Flux;
 
+/**
+ * 演示或验证本地模型的对话生成调用。
+ *
+ * <p>以独立请求验证模型调用及返回内容，区分同步调用、流式生成或工具选择等路径。
+ *
+ * @author luffy
+ * @since 2025-09-21
+ */
 public class OllamaGenerationTest {
 
+   /**
+    * 执行对话或文本生成的 Spring AI 模型。
+    */
    private OllamaChatModel chatModel;
 
+    /**
+     * 准备当前测试用例需要的依赖和测试数据。
+     */
     @BeforeEach
     public void setUp() {
         /*
@@ -34,6 +48,9 @@ public class OllamaGenerationTest {
                 .options(ollamaOptions).build();
     }
 
+    /**
+     * 验证或演示模型的异步响应。
+     */
     @Test
     public void testAsync() {
         Prompt prompt = new Prompt("给我讲个关于【龟兔赛跑】的故事！");
@@ -43,6 +60,9 @@ public class OllamaGenerationTest {
         assertTrue(StringUtils.hasText(answer));
     }
 
+    /**
+     * 验证或演示模型的同步响应。
+     */
     @Test
     public void testSync() {
         assertTrue(StringUtils.hasText(chatModel.call("给我推荐一本儿童读物！")));

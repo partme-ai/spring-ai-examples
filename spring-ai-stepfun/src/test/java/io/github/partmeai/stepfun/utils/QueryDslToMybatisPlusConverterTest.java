@@ -11,12 +11,37 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * 验证查询表达式转换为 MyBatis-Plus 条件的行为。
+ *
+ * <p>覆盖的场景包括 保留条件分组和含空格的参数值，拒绝未映射字段。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class QueryDslToMybatisPlusConverterTest {
+    /**
+     * 描述当前响应中的数据条目。
+     *
+     * <p>提供 QueryDSL 到 MyBatis-Plus 转换测试所需的实体字段，用于验证属性到列的映射。
+     *
+     * @author loong10k
+     * @since 2026-12-16
+     */
     static class Item {
+        /**
+         * 条目在当前数据集或响应中的标识。
+         */
         private Long id;
+        /**
+         * 供展示的标题。
+         */
         private String title;
     }
 
+    /**
+     * 验证保留条件分组和含空格的参数值，拒绝未映射字段。
+     */
     @Test
     @DisplayName("保留条件分组和含空格的参数值，拒绝未映射字段")
     void conditions() {

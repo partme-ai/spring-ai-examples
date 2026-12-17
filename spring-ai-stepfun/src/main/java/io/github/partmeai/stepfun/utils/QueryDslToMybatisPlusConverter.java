@@ -14,12 +14,32 @@ import com.querydsl.core.types.Predicate;
 
 import java.util.Objects;
 
-/** 将 QueryDSL 结构化条件转换为 MyBatis-Plus 参数化条件。仅允许实体映射的列。 */
+/**
+ * 将 QueryDSL 结构化条件转换为 MyBatis-Plus 参数化条件。仅允许实体映射的列。
+ *
+ * <p>递归转换谓词中的逻辑与比较运算，依据 MyBatis-Plus 表映射将实体属性解析为数据库列。无法映射的表达式会被拒绝。
+ *
+ * @author hiwepy
+ * @since 2025-02-27
+ * @see com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper
+ */
 public final class QueryDslToMybatisPlusConverter {
 
+    /**
+     * 构造 {@code QueryDslToMybatisPlusConverter} 实例，供当前类内部使用。
+     */
     private QueryDslToMybatisPlusConverter() {
     }
 
+    /**
+     * 将 QueryDSL 谓词转换为 MyBatis-Plus 查询条件。空谓词生成无过滤条件的包装器。
+     *
+     * @param <T>         查询包装器对应的实体类型
+     * @param predicate   用于匹配候选结果的条件
+     * @param entityClass 待查询实体的 Java 类型
+     * @return 包含转换结果的 Lambda 查询包装器
+     * @throws IllegalArgumentException 实体缺少映射或谓词包含不支持的表达式时
+     */
     public static <T> LambdaQueryWrapper<T> convert(Predicate predicate, Class<T> entityClass) {
         QueryWrapper<T> wrapper = new QueryWrapper<>(entityClass);
         if (Objects.nonNull(predicate)) {
@@ -32,6 +52,15 @@ public final class QueryDslToMybatisPlusConverter {
         return wrapper.lambda();
     }
 
+    /**
+     * 递归解析逻辑运算和比较表达式，将条件追加到查询包装器。
+     *
+     * @param <T>        查询包装器对应的实体类型
+     * @param wrapper    承载已组装查询条件的对象
+     * @param expression 待处理的查询表达式
+     * @param table      用于将实体属性解析为数据库列的表映射
+     * @throws IllegalArgumentException 表达式、运算符或属性无法转换时
+     */
     private static <T> void append(QueryWrapper<T> wrapper, Expression<?> expression, TableInfo table) {
         if (!(expression instanceof Operation<?> operation) || !(operation.getOperator() instanceof Ops op)) {
             throw new IllegalArgumentException("不支持该 QueryDSL 表达式");

@@ -13,6 +13,14 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import java.time.Duration;
 
+/**
+ * 配置基于 Spring 函数式路由的模型调用示例。
+ *
+ * <p>集中注册 {@code GET /generate}、{@code GET /prompt}、{@code GET /chat}、{@code GET /reactive/generate}、{@code GET /reactive/stream} 等函数式路由。路由负责提取 HTTP 参数并调用模型客户端。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-05-05
+ */
 @Configuration
 /**
  * 路由函数配置类

@@ -20,14 +20,37 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * 提供 Ollama 对话请求接口，包括 {@code /v1/chat/completions}。
+ *
+ * <p>对话入口可以把模型响应作为流返回。
+ *
+ * @author hiwepy
+ * @since 2025-02-27
+ */
 @RestController
 public class ChatController {
+    /**
+     * 提供当前组件所需能力的服务。
+     */
     private final IChatMessageService service;
 
+    /**
+     * 使用传入的参数初始化 {@code ChatController}。
+     *
+     * @param service 提供当前组件所需能力的服务
+     */
     public ChatController(IChatMessageService service) {
         this.service = service;
     }
 
+    /**
+     * 根据本轮请求构造对话提示与选项，逐段返回模型响应。对应路径片段为 {@code /v1/chat/completions}。
+     *
+     * @param request        本次操作的输入请求
+     * @param conversationId 用于识别独立对话历史的标识
+     * @return 按生成顺序发出的模型响应流
+     */
     @PostMapping("/v1/chat/completions")
     public Flux<ChatResponse> chatCompletions(@RequestBody ApiRequest.ChatCompletionRequest request,
             @RequestHeader(value = "X-Conversation-Id", required = false) String conversationId) {

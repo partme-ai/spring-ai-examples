@@ -25,11 +25,31 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+/**
+ * 核对检索、写入、拒绝非法参数和问答上下文。
+ *
+ * <p>覆盖的场景包括 同一存储写入文档、限制召回数量并将正文传给模型、空召回不调用模型，拒绝空内容和越界请求。
+ *
+ * @author loong10k
+ * @since 2026-12-16
+ */
 class RagControllerTest {
+    /**
+     * 保存与检索文档向量的存储。
+     */
     private final VectorStore store = mock(VectorStore.class);
+    /**
+     * 执行对话推理的模型。
+     */
     private final ChatModel model = mock(ChatModel.class);
+    /**
+     * 待测试或调用的控制器。
+     */
     private final RagController controller = new RagController(store, ChatClient.create(model));
 
+    /**
+     * 验证同一存储写入文档、限制召回数量并将正文传给模型。
+     */
     @Test
     @DisplayName("同一存储写入文档、限制召回数量并将正文传给模型")
     void retrieveAndAnswer() {
@@ -47,6 +67,9 @@ class RagControllerTest {
         verify(model).call(argThat((Prompt p) -> p.getContents().contains(text)));
     }
 
+    /**
+     * 验证空召回不调用模型，拒绝空内容和越界请求。
+     */
     @Test
     @DisplayName("空召回不调用模型，拒绝空内容和越界请求")
     void emptyAndInvalid() {

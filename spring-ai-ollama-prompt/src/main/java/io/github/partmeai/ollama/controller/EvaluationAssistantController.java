@@ -24,19 +24,45 @@ import java.util.Map;
 
 /**
  * 评价助手控制器
+ *
+ * <p>从类路径加载教师寄语、家长寄语和校内综合评价的提示模板，按请求选择对应模板调用对话模型。
+ *
+ * @author luffy
+ * @since 2025-10-15
  */
 @RequestMapping("evaluation")
 @RestController
 public class EvaluationAssistantController {
 
     // 系统提示消息
+    /**
+     * 教师寄语提示词资源。
+     */
     private final Resource wordsOfWishByTeacherResource = new ClassPathResource("prompts/evaluation/words_of_wish_by_teacher.st");
+    /**
+     * 家长寄语提示词资源。
+     */
     private final Resource wordsOfWishByFamilyResource = new ClassPathResource("prompts/evaluation/words_of_wish_by_family.st");
+    /**
+     * 学校综合评价提示词资源。
+     */
     private final Resource evaluationSystemBySchoolResource = new ClassPathResource("prompts/evaluation/evaluation_system_by_school.st");
     
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private final OllamaChatModel chatModel;
+    /**
+     * 服务使用的模型名称或模型配置。
+     */
     private final String model;
 
+    /**
+     * 使用传入的参数初始化 {@code EvaluationAssistantController}。
+     *
+     * @param chatModel 执行对话或文本生成的 Spring AI 模型
+     * @param model     服务使用的模型名称或模型配置
+     */
     @Autowired
     public EvaluationAssistantController(OllamaChatModel chatModel,
             @Value("${OLLAMA_CHAT_MODEL:qwen3:8b}") String model) {
@@ -46,6 +72,7 @@ public class EvaluationAssistantController {
 
     /**
      * 教师寄语生成
+     *
      * @param message 用户提示词
      * @return 寄语内容
      */
@@ -77,6 +104,7 @@ public class EvaluationAssistantController {
     
     /**
      * 家长寄语生成
+     *
      * @param message 用户提示词
      * @return 寄语内容
      */
@@ -108,6 +136,7 @@ public class EvaluationAssistantController {
 
     /**
      * 评价体系生成
+     *
      * @param message 用户提示词
      * @return 评价体系
      */

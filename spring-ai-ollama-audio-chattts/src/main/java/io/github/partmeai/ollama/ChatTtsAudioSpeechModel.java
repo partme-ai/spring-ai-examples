@@ -17,18 +17,38 @@ import reactor.core.publisher.Flux;
 import java.io.InputStream;
 import java.time.Duration;
 
+/**
+ * 将 Spring AI 语音请求转换为上游调用并封装合成结果。
+ *
+ * <p>将 Spring AI 的语音提示和选项转换为上游请求，并把生成的音频包装成调用方可读取的响应。
+ *
+ * @author hiwepy@gmail.com
+ * @since 2025-10-14
+ */
 public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClient {
 
+    /**
+     * 当前类使用的日志记录器。
+     */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /**
+     * 未由请求覆盖时使用的默认模型选项。
+     */
     private final ChatTtsAudioSpeechOptions defaultOptions;
 
+    /**
+     * 执行带重试的上游调用的模板。
+     */
     public final RetryTemplate retryTemplate = RetryTemplate.builder()
             .maxAttempts(10)
             .retryOn(OllamaApiException.class)
             .exponentialBackoff(Duration.ofMillis(2000), 5, Duration.ofMillis(3 * 60000))
             .build();
 
+    /**
+     * 访问语音服务的底层 API 客户端。
+     */
     private final ChatTtsAudioApi audioApi;
 
     /**
@@ -69,12 +89,24 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
         this.defaultOptions = options;
     }
 
+    /**
+     * 使用本次选项提交语音合成请求并读取输出。
+     *
+     * @param text 待处理的文本内容
+     * @return 本次操作得到的 {@code InputStream} 结果
+     */
     @Override
     public InputStream call(String text) {
         SpeechPrompt speechRequest = new SpeechPrompt(text);
         return call(speechRequest).getResult().getOutput();
     }
 
+    /**
+     * 使用本次选项提交语音合成请求并读取输出。
+     *
+     * @param speechPrompt 包含文本与选项的语音合成提示
+     * @return 语音服务返回的合成结果
+     */
     @Override
     public SpeechResponse call(SpeechPrompt speechPrompt) {
 
@@ -132,6 +164,12 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
                 });
     }
 
+    /**
+     * 把通用语音请求转换成上游语音 API 所需的请求体。
+     *
+     * @param prompt 用于指导模型处理本次输入的提示
+     * @return 本次操作得到的 {@code ChatTtsAudioApi.SpeechRequest} 结果
+     */
     private ChatTtsAudioApi.SpeechRequest createRequestBody(SpeechPrompt prompt) {
 
         String input = prompt.getInstructions().getText();
@@ -155,6 +193,13 @@ public class ChatTtsAudioSpeechModel implements SpeechModel, StreamingSpeechClie
 
     }
 
+    /**
+     * 将请求级选项与默认选项合并以供本次调用。
+     *
+     * @param source 当前答复所采用的处理来源
+     * @param target 转换或处理的目标
+     * @return 本次操作得到的 {@code ChatTtsAudioSpeechOptions} 结果
+     */
     private ChatTtsAudioSpeechOptions merge(ChatTtsAudioSpeechOptions source, ChatTtsAudioSpeechOptions target) {
         ChatTtsAudioSpeechOptions.Builder mergedBuilder = ChatTtsAudioSpeechOptions.builder();
 

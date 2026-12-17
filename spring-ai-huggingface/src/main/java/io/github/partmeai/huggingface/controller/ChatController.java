@@ -13,11 +13,27 @@ import reactor.core.publisher.Flux;
 
 import java.util.Map;
 
+/**
+ * 提供 Hugging Face 对话请求接口，包括 {@code /ai/generate}。
+ *
+ * <p>对话入口可以接收文本后通过对话模型同步生成，也可以把模型响应作为流返回。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-04-06
+ */
 @RestController
 public class ChatController {
 
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private final ChatModel chatModel;
 
+    /**
+     * 使用传入的参数初始化 {@code ChatController}。
+     *
+     * @param chatModel 执行对话或文本生成的 Spring AI 模型
+     */
     @Autowired
     public ChatController(ChatModel chatModel) {
         this.chatModel = chatModel;
@@ -27,8 +43,9 @@ public class ChatController {
     /**
      * 文本生成
      * eg. http://localhost:8080/ai/generate?message=你好
-     * @param message
-     * @return
+     *
+     * @param message 提交给当前处理流程的消息
+     * @return 当前操作返回的结果
      */
     @GetMapping("/ai/generate")
     @Operation(summary = "文本生成")
@@ -49,6 +66,12 @@ public class ChatController {
         }
     }
 
+    /**
+     * 调用对话模型并流式返回生成内容。对应路径片段为 {@code /ai/generateStream}。
+     *
+     * @param message 提交给当前处理流程的消息，未传入时使用 {@code "Tell me a joke"}
+     * @return 按生成顺序发出的模型响应流
+     */
     @GetMapping("/ai/generateStream")
     public Flux<ChatResponse> generateStream(@RequestParam(value = "message", defaultValue = "Tell me a joke") String message) {
         Prompt prompt = new Prompt(new UserMessage(message));

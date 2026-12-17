@@ -18,10 +18,20 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
+/**
+ * 封装语音接口的 HTTP 调用及其请求响应对象。
+ *
+ * <p>在 HTTP 边界定义语音接口的路径和协议对象，供上层客户端或模型处理输入参数和服务响应。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-28
+ */
 public class ChatTtsAudioApi {
 
+    /** 发送同步 HTTP 请求的客户端。 */
     private final RestClient restClient;
 
+    /** 发送异步或流式 HTTP 请求的客户端。 */
     private final WebClient webClient;
 
     /**
@@ -78,6 +88,11 @@ public class ChatTtsAudioApi {
      * and tts-1-hd is optimized for quality. These models can be used with the Speech
      * endpoint in the Audio API. Reference:
      * <a href="https://platform.openai.com/docs/models/tts">TTS</a>
+     *
+     * <p>保存音频合成请求使用的模型标识，供配置请求或选择服务端模型。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     public enum TtsModel {
 
@@ -92,12 +107,25 @@ public class ChatTtsAudioApi {
         @JsonProperty("tts-1-hd") TTS_1_HD("tts-1-hd");
         // @formatter:on
 
+        /**
+         * 枚举值在接口中的字符串表示。
+         */
         public final String value;
 
+        /**
+         * 使用传入的参数初始化 {@code TtsModel}。
+         *
+         * @param value 传给接口或经过映射的值
+         */
         TtsModel(String value) {
             this.value = value;
         }
 
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 传给接口或经过映射的值
+         */
         public String getValue() {
             return this.value;
         }
@@ -109,15 +137,19 @@ public class ChatTtsAudioApi {
      * <a href="https://platform.openai.com/docs/api-reference/audio/createSpeech">Create
      * Speech</a>
      *
-     * @param model The model to use for generating the audio. One of the available TTS
-     * models: tts-1 or tts-1-hd.
-     * @param input The input text to synthesize. Must be at most 4096 tokens long.
-     * @param voice The voice to use for synthesis. One of the available voices for the
-     * chosen model: 'alloy', 'echo', 'fable', 'onyx', 'nova', and 'shimmer'.
+     * <p>在语音合成请求中携带文本、音色、格式及后端支持的其他合成选项。
+     *
+     * @param model          The model to use for generating the audio. One of the available TTS
+     *                       models: tts-1 or tts-1-hd.
+     * @param input          The input text to synthesize. Must be at most 4096 tokens long.
+     * @param voice          The voice to use for synthesis. One of the available voices for the
+     *                       chosen model: 'alloy', 'echo', 'fable', 'onyx', 'nova', and 'shimmer'.
      * @param responseFormat The format to audio in. Supported formats are mp3, opus, aac,
-     * and flac. Defaults to mp3.
-     * @param speed The speed of the voice synthesis. The acceptable range is from 0.0
-     * (slowest) to 1.0 (fastest).
+     *                       and flac. Defaults to mp3.
+     * @param speed          The speed of the voice synthesis. The acceptable range is from 0.0
+     *                       (slowest) to 1.0 (fastest).
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SpeechRequest(
@@ -131,24 +163,48 @@ public class ChatTtsAudioApi {
 
         /**
          * The voice to use for synthesis.
+         *
+         * <p>保存音色的 API 编码，供合成请求选择相应的朗读声音。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
          */
         public enum Voice {
 
             // @formatter:off
+            /** 语音合成可选音色 {@code alloy}。 */
             @JsonProperty("alloy") ALLOY("alloy"),
+            /** 语音合成可选音色 {@code echo}。 */
             @JsonProperty("echo") ECHO("echo"),
+            /** 语音合成可选音色 {@code fable}。 */
             @JsonProperty("fable") FABLE("fable"),
+            /** 语音合成可选音色 {@code onyx}。 */
             @JsonProperty("onyx") ONYX("onyx"),
+            /** 语音合成可选音色 {@code nova}。 */
             @JsonProperty("nova") NOVA("nova"),
+            /** 语音合成可选音色 {@code shimmer}。 */
             @JsonProperty("shimmer") SHIMMER("shimmer");
             // @formatter:on
 
+            /**
+             * 提交给语音接口的音色编码。
+             */
             public final String value;
 
+            /**
+             * 使用传入的参数初始化 {@code Voice}。
+             *
+             * @param value 提交给语音接口的音色编码
+             */
             private Voice(String value) {
                 this.value = value;
             }
 
+            /**
+             * 取得枚举项传给供应端的名称或编码。
+             *
+             * @return 提交给语音接口的音色编码
+             */
             public String getValue() {
                 return this.value;
             }
@@ -158,76 +214,164 @@ public class ChatTtsAudioApi {
         /**
          * The format to audio in. Supported formats are mp3, opus, aac, and flac.
          * Defaults to mp3.
+         *
+         * <p>将选择的音频格式传给合成接口。接收方应使用与格式匹配的文件扩展名或解码器。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
          */
         public enum AudioResponseFormat {
 
             // @formatter:off
+            /** MP3 音频输出格式。 */
             @JsonProperty("mp3") MP3("mp3"),
+            /** OPUS 音频输出格式。 */
             @JsonProperty("opus") OPUS("opus"),
+            /** AAC 音频输出格式。 */
             @JsonProperty("aac") AAC("aac"),
+            /** FLAC 音频输出格式。 */
             @JsonProperty("flac") FLAC("flac");
             // @formatter:on
 
+            /**
+             * 提交给接口的格式名称。
+             */
             public final String value;
 
+            /**
+             * 使用传入的参数初始化 {@code AudioResponseFormat}。
+             *
+             * @param value 提交给接口的格式名称
+             */
             AudioResponseFormat(String value) {
                 this.value = value;
             }
 
+            /**
+             * 取得枚举项传给供应端的名称或编码。
+             *
+             * @return 提交给接口的格式名称
+             */
             public String getValue() {
                 return this.value;
             }
 
         }
 
+        /**
+         * 创建用于配置 {@code SpeechRequest} 的构建器。
+         *
+         * @return 用于逐项配置的新构建器
+         */
         public static Builder builder() {
             return new Builder();
         }
 
         /**
          * Builder for the SpeechRequest.
+         *
+         * <p>逐项填写 {@code SpeechRequest} 的 {@code model}、{@code input}、{@code voice}、{@code responseFormat}、{@code speed} 等参数，调用 {@code build()} 后得到配置完成的实例。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
          */
         public static class Builder {
 
+            /**
+             * 服务使用的模型名称或模型配置。
+             */
             private String model = TtsModel.TTS_1.getValue();
 
+            /**
+             * 本次处理的输入。
+             */
             private String input;
 
+            /**
+             * 语音合成使用的音色。
+             */
             private Voice voice;
 
+            /**
+             * 服务响应格式。
+             */
             private AudioResponseFormat responseFormat = AudioResponseFormat.MP3;
 
+            /**
+             * 语音播放或合成速度。
+             */
             private Float speed;
 
+            /**
+             * 指定服务使用的模型名称或模型配置。
+             *
+             * @param model 服务使用的模型名称或模型配置
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withModel(String model) {
                 this.model = model;
                 return this;
             }
 
+            /**
+             * 取得服务使用的模型名称或模型配置。
+             *
+             * @param model 服务使用的模型名称或模型配置
+             * @return 服务使用的模型名称或模型配置
+             */
             public Builder model(String model) {
                 return withModel(model);
             }
 
+            /**
+             * 指定本次处理的输入。
+             *
+             * @param input 本次处理的输入
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withInput(String input) {
                 this.input = input;
                 return this;
             }
 
+            /**
+             * 指定语音合成使用的音色。
+             *
+             * @param voice 语音合成使用的音色
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withVoice(Voice voice) {
                 this.voice = voice;
                 return this;
             }
 
+            /**
+             * 指定服务响应格式。
+             *
+             * @param responseFormat 服务响应格式
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withResponseFormat(AudioResponseFormat responseFormat) {
                 this.responseFormat = responseFormat;
                 return this;
             }
 
+            /**
+             * 指定语音播放或合成速度。
+             *
+             * @param speed 语音播放或合成速度
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withSpeed(Float speed) {
                 this.speed = speed;
                 return this;
             }
 
+            /**
+             * 使用当前构建器中的参数创建 {@code SpeechRequest}。
+             *
+             * @return 按当前配置创建的实例
+             */
             public SpeechRequest build() {
                 Assert.hasText(model, "model must not be empty");
                 Assert.hasText(input, "input must not be empty");
@@ -245,19 +389,38 @@ public class ChatTtsAudioApi {
      * recognition as well as speech translation and language identification. The Whisper
      * v2-large model is currently available through our API with the whisper-1 model
      * name.
+     *
+     * <p>保存语音识别请求所接受的 Whisper 模型标识，供构造转录参数时使用。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     public enum WhisperModel {
 
         // @formatter:off
+        /** 服务提供的 Whisper 语音转录模型。 */
         @JsonProperty("whisper-1") WHISPER_1("whisper-1");
         // @formatter:on
 
+        /**
+         * 枚举值在接口中的字符串表示。
+         */
         public final String value;
 
+        /**
+         * 使用传入的参数初始化 {@code WhisperModel}。
+         *
+         * @param value 传给接口或经过映射的值
+         */
         WhisperModel(String value) {
             this.value = value;
         }
 
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 传给接口或经过映射的值
+         */
         public String getValue() {
             return value;
         }
@@ -269,23 +432,27 @@ public class ChatTtsAudioApi {
      * "https://platform.openai.com/docs/api-reference/audio/createTranscription">Create
      * Transcription</a>
      *
-     * @param file The audio file to transcribe. Must be a valid audio file type.
-     * @param model ID of the model to use. Only whisper-1 is currently available.
-     * @param language The language of the input audio. Supplying the input language in
-     * ISO-639-1 format will improve accuracy and latency.
-     * @param prompt An optional text to guide the model's style or continue a previous
-     * audio segment. The prompt should match the audio language.
-     * @param responseFormat The format of the transcript output, in one of these options:
-     * json, text, srt, verbose_json, or vtt. Defaults to json.
-     * @param temperature The sampling temperature, between 0 and 1. Higher values like
-     * 0.8 will make the output more random, while lower values like 0.2 will make it more
-     * focused and deterministic. If set to 0, the model will use log probability to
-     * automatically increase the temperature until certain thresholds are hit.
+     * <p>描述待识别的音频与转录选项，调用方根据需要选择输出格式和时间粒度。
+     *
+     * @param file            The audio file to transcribe. Must be a valid audio file type.
+     * @param model           ID of the model to use. Only whisper-1 is currently available.
+     * @param language        The language of the input audio. Supplying the input language in
+     *                        ISO-639-1 format will improve accuracy and latency.
+     * @param prompt          An optional text to guide the model's style or continue a previous
+     *                        audio segment. The prompt should match the audio language.
+     * @param responseFormat  The format of the transcript output, in one of these options:
+     *                        json, text, srt, verbose_json, or vtt. Defaults to json.
+     * @param temperature     The sampling temperature, between 0 and 1. Higher values like
+     *                        0.8 will make the output more random, while lower values like 0.2 will make it more
+     *                        focused and deterministic. If set to 0, the model will use log probability to
+     *                        automatically increase the temperature until certain thresholds are hit.
      * @param granularityType The timestamp granularities to populate for this
-     * transcription. response_format must be set verbose_json to use timestamp
-     * granularities. Either or both of these options are supported: word, or segment.
-     * Note: There is no additional latency for segment timestamps, but generating word
-     * timestamps incurs additional latency.
+     *                        transcription. response_format must be set verbose_json to use timestamp
+     *                        granularities. Either or both of these options are supported: word, or segment.
+     *                        Note: There is no additional latency for segment timestamps, but generating word
+     *                        timestamps incurs additional latency.
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TranscriptionRequest(
@@ -299,80 +466,184 @@ public class ChatTtsAudioApi {
             @JsonProperty("timestamp_granularities") GranularityType granularityType) {
         // @formatter:on
 
+        /**
+         * 定义语音转录可请求的时间戳粒度。
+         *
+         * <p>用协议规定的词级或分段级取值请求时间戳。是否返回这些字段还取决于所选响应格式。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
+         */
         public enum GranularityType {
 
             // @formatter:off
+            /** 按词返回转录时间戳。 */
             @JsonProperty("word") WORD("word"),
+            /** 按片段返回转录时间戳。 */
             @JsonProperty("segment") SEGMENT("segment");
             // @formatter:on
 
+            /**
+             * 转录接口使用的时间戳粒度编码。
+             */
             public final String value;
 
+            /**
+             * 使用传入的参数初始化 {@code GranularityType}。
+             *
+             * @param value 转录接口使用的时间戳粒度编码
+             */
             GranularityType(String value) {
                 this.value = value;
             }
 
+            /**
+             * 取得枚举项传给供应端的名称或编码。
+             *
+             * @return 转录接口使用的时间戳粒度编码
+             */
             public String getValue() {
                 return this.value;
             }
 
         }
 
+        /**
+         * 创建用于配置 {@code TranscriptionRequest} 的构建器。
+         *
+         * @return 用于逐项配置的新构建器
+         */
         public static Builder builder() {
             return new Builder();
         }
 
+        /**
+         * 逐项设置 {@code TranscriptionRequest} 的参数并创建实例。
+         *
+         * <p>逐项填写 {@code TranscriptionRequest} 的 {@code file}、{@code model}、{@code language}、{@code prompt}、{@code responseFormat} 等参数，调用 {@code build()} 后得到配置完成的实例。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
+         */
         public static class Builder {
 
+            /**
+             * 本次请求或处理的文件。
+             */
             private byte[] file;
 
+            /**
+             * 服务使用的模型名称或模型配置。
+             */
             private String model = WhisperModel.WHISPER_1.getValue();
 
+            /**
+             * 输入内容或语音识别所用的语言。
+             */
             private String language;
 
+            /**
+             * 用于指导模型处理本次输入的提示。
+             */
             private String prompt;
 
+            /**
+             * 服务响应格式。
+             */
             private TranscriptResponseFormat responseFormat = TranscriptResponseFormat.JSON;
 
+            /**
+             * 控制输出随机性的采样温度。
+             */
             private Float temperature;
 
+            /**
+             * 转录输出的时间戳粒度。
+             */
             private GranularityType granularityType;
 
+            /**
+             * 指定本次请求或处理的文件。
+             *
+             * @param file 本次请求或处理的文件
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withFile(byte[] file) {
                 this.file = file;
                 return this;
             }
 
+            /**
+             * 指定服务使用的模型名称或模型配置。
+             *
+             * @param model 服务使用的模型名称或模型配置
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withModel(String model) {
                 this.model = model;
                 return this;
             }
 
+            /**
+             * 指定输入内容或语音识别所用的语言。
+             *
+             * @param language 输入内容或语音识别所用的语言
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withLanguage(String language) {
                 this.language = language;
                 return this;
             }
 
+            /**
+             * 指定用于指导模型处理本次输入的提示。
+             *
+             * @param prompt 用于指导模型处理本次输入的提示
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withPrompt(String prompt) {
                 this.prompt = prompt;
                 return this;
             }
 
+            /**
+             * 指定服务响应格式。
+             *
+             * @param response_format 服务响应格式
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withResponseFormat(TranscriptResponseFormat response_format) {
                 this.responseFormat = response_format;
                 return this;
             }
 
+            /**
+             * 指定控制输出随机性的采样温度。
+             *
+             * @param temperature 控制输出随机性的采样温度
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withTemperature(Float temperature) {
                 this.temperature = temperature;
                 return this;
             }
 
+            /**
+             * 指定转录输出的时间戳粒度。
+             *
+             * @param granularityType 转录输出的时间戳粒度
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withGranularityType(GranularityType granularityType) {
                 this.granularityType = granularityType;
                 return this;
             }
 
+            /**
+             * 使用当前构建器中的参数创建 {@code TranscriptionRequest}。
+             *
+             * @return 按当前配置创建的实例
+             */
             public TranscriptionRequest build() {
                 Assert.notNull(this.file, "file must not be null");
                 Assert.hasText(this.model, "model must not be empty");
@@ -388,34 +659,71 @@ public class ChatTtsAudioApi {
     /**
      * The format of the transcript and translation outputs, in one of these options:
      * json, text, srt, verbose_json, or vtt. Defaults to json.
+     *
+     * <p>决定转录或翻译响应的表现形式。该取值影响调用方应按纯文本、结构化数据还是字幕来读取响应。
+     *
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     public enum TranscriptResponseFormat {
 
         // @formatter:off
+        /** 以 {@code json} 格式返回转录文本。 */
         @JsonProperty("json") JSON("json", StructuredResponse.class),
+        /** 以 {@code text} 格式返回转录文本。 */
         @JsonProperty("text") TEXT("text", String.class),
+        /** 以 {@code srt} 格式返回转录文本。 */
         @JsonProperty("srt") SRT("srt", String.class),
+        /** 以 {@code verbose_json} 格式返回转录文本。 */
         @JsonProperty("verbose_json") VERBOSE_JSON("verbose_json", StructuredResponse.class),
+        /** 以 {@code vtt} 格式返回转录文本。 */
         @JsonProperty("vtt") VTT("vtt", String.class);
         // @formatter:on
 
+        /**
+         * 提交给接口的格式名称。
+         */
         public final String value;
 
+        /**
+         * 用于反序列化或表达输出的响应类型。
+         */
         public final Class<?> responseType;
 
+        /**
+         * 检查文件名或类型是否表示 JSON。
+         *
+         * @return 符合检查条件时为 {@code true}
+         */
         public boolean isJsonType() {
             return this == JSON || this == VERBOSE_JSON;
         }
 
+        /**
+         * 使用传入的参数初始化 {@code TranscriptResponseFormat}。
+         *
+         * @param value        提交给接口的格式名称
+         * @param responseType 用于反序列化或表达输出的响应类型
+         */
         TranscriptResponseFormat(String value, Class<?> responseType) {
             this.value = value;
             this.responseType = responseType;
         }
 
+        /**
+         * 取得枚举项传给供应端的名称或编码。
+         *
+         * @return 提交给接口的格式名称
+         */
         public String getValue() {
             return this.value;
         }
 
+        /**
+         * 取得用于反序列化或表达输出的响应类型。
+         *
+         * @return 用于反序列化或表达输出的响应类型
+         */
         public Class<?> getResponseType() {
             return this.responseType;
         }
@@ -425,17 +733,21 @@ public class ChatTtsAudioApi {
     /**
      * Request to translate an audio file to English.
      *
-     * @param file The audio file object (not file name) to translate, in one of these
-     * formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm.
-     * @param model ID of the model to use. Only whisper-1 is currently available.
-     * @param prompt An optional text to guide the model's style or continue a previous
-     * audio segment. The prompt should be in English.
+     * <p>封装翻译接口需要的音频与输出选项，交由上游语音服务生成译文。
+     *
+     * @param file           The audio file object (not file name) to translate, in one of these
+     *                       formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, or webm.
+     * @param model          ID of the model to use. Only whisper-1 is currently available.
+     * @param prompt         An optional text to guide the model's style or continue a previous
+     *                       audio segment. The prompt should be in English.
      * @param responseFormat The format of the transcript output, in one of these options:
-     * json, text, srt, verbose_json, or vtt.
-     * @param temperature The sampling temperature, between 0 and 1. Higher values like
-     * 0.8 will make the output more random, while lower values like 0.2 will make it more
-     * focused and deterministic. If set to 0, the model will use log probability to
-     * automatically increase the temperature until certain thresholds are hit.
+     *                       json, text, srt, verbose_json, or vtt.
+     * @param temperature    The sampling temperature, between 0 and 1. Higher values like
+     *                       0.8 will make the output more random, while lower values like 0.2 will make it more
+     *                       focused and deterministic. If set to 0, the model will use log probability to
+     *                       automatically increase the temperature until certain thresholds are hit.
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record TranslationRequest(
@@ -447,47 +759,110 @@ public class ChatTtsAudioApi {
             @JsonProperty("temperature") Float temperature) {
         // @formatter:on
 
+        /**
+         * 创建用于配置 {@code TranslationRequest} 的构建器。
+         *
+         * @return 用于逐项配置的新构建器
+         */
         public static Builder builder() {
             return new Builder();
         }
 
+        /**
+         * 逐项设置 {@code TranslationRequest} 的参数并创建实例。
+         *
+         * <p>逐项填写 {@code TranslationRequest} 的 {@code file}、{@code model}、{@code prompt}、{@code responseFormat}、{@code temperature} 等参数，调用 {@code build()} 后得到配置完成的实例。
+         *
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
+         */
         public static class Builder {
 
+            /**
+             * 本次请求或处理的文件。
+             */
             private byte[] file;
 
+            /**
+             * 服务使用的模型名称或模型配置。
+             */
             private String model = WhisperModel.WHISPER_1.getValue();
 
+            /**
+             * 用于指导模型处理本次输入的提示。
+             */
             private String prompt;
 
+            /**
+             * 服务响应格式。
+             */
             private TranscriptResponseFormat responseFormat = TranscriptResponseFormat.JSON;
 
+            /**
+             * 控制输出随机性的采样温度。
+             */
             private Float temperature;
 
+            /**
+             * 指定本次请求或处理的文件。
+             *
+             * @param file 本次请求或处理的文件
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withFile(byte[] file) {
                 this.file = file;
                 return this;
             }
 
+            /**
+             * 指定服务使用的模型名称或模型配置。
+             *
+             * @param model 服务使用的模型名称或模型配置
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withModel(String model) {
                 this.model = model;
                 return this;
             }
 
+            /**
+             * 指定用于指导模型处理本次输入的提示。
+             *
+             * @param prompt 用于指导模型处理本次输入的提示
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withPrompt(String prompt) {
                 this.prompt = prompt;
                 return this;
             }
 
+            /**
+             * 指定服务响应格式。
+             *
+             * @param responseFormat 服务响应格式
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withResponseFormat(TranscriptResponseFormat responseFormat) {
                 this.responseFormat = responseFormat;
                 return this;
             }
 
+            /**
+             * 指定控制输出随机性的采样温度。
+             *
+             * @param temperature 控制输出随机性的采样温度
+             * @return 当前配置对象，便于继续设置其他选项
+             */
             public Builder withTemperature(Float temperature) {
                 this.temperature = temperature;
                 return this;
             }
 
+            /**
+             * 使用当前构建器中的参数创建 {@code TranslationRequest}。
+             *
+             * @return 按当前配置创建的实例
+             */
             public TranslationRequest build() {
                 Assert.notNull(file, "file must not be null");
                 Assert.hasText(model, "model must not be empty");
@@ -506,12 +881,16 @@ public class ChatTtsAudioApi {
      * Object </a> represents a verbose json transcription response returned by model,
      * based on the provided input.
      *
+     * <p>将转录正文与词或片段级时间信息组织在一起，便于调用方对照音频位置处理结果。
+     *
      * @param language The language of the transcribed text.
      * @param duration The duration of the audio in seconds.
-     * @param text The transcribed text.
-     * @param words The extracted words and their timestamps.
+     * @param text     The transcribed text.
+     * @param words    The extracted words and their timestamps.
      * @param segments The segments of the transcribed text and their corresponding
-     * details.
+     *                 details.
+     * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+     * @since 2024-06-28
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StructuredResponse(
@@ -526,9 +905,13 @@ public class ChatTtsAudioApi {
         /**
          * Extracted word and it corresponding timestamps.
          *
-         * @param word The text content of the word.
+         * <p>表示文本中一个带时间范围的词，可用于字幕对齐或逐词定位。
+         *
+         * @param word  The text content of the word.
          * @param start The start time of the word in seconds.
-         * @param end The end time of the word in seconds.
+         * @param end   The end time of the word in seconds.
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
          */
         @JsonInclude(JsonInclude.Include.NON_NULL)
         public record Word(
@@ -542,19 +925,23 @@ public class ChatTtsAudioApi {
         /**
          * Segment of the transcribed text and its corresponding details.
          *
-         * @param id Unique identifier of the segment.
-         * @param seek Seek offset of the segment.
-         * @param start Start time of the segment in seconds.
-         * @param end End time of the segment in seconds.
-         * @param text The text content of the segment.
-         * @param tokens Array of token IDs for the text content.
-         * @param temperature Temperature parameter used for generating the segment.
-         * @param avgLogprob Average logprob of the segment. If the value is lower than
-         * -1, consider the logprobs failed.
+         * <p>表示一段有起止位置的转录结果，可以按时间顺序恢复分段文本。
+         *
+         * @param id               Unique identifier of the segment.
+         * @param seek             Seek offset of the segment.
+         * @param start            Start time of the segment in seconds.
+         * @param end              End time of the segment in seconds.
+         * @param text             The text content of the segment.
+         * @param tokens           Array of token IDs for the text content.
+         * @param temperature      Temperature parameter used for generating the segment.
+         * @param avgLogprob       Average logprob of the segment. If the value is lower than
+         *                         -1, consider the logprobs failed.
          * @param compressionRatio Compression ratio of the segment. If the value is
-         * greater than 2.4, consider the compression failed.
-         * @param noSpeechProb Probability of no speech in the segment. If the value is
-         * higher than 1.0 and the avg_logprob is below -1, consider this segment silent.
+         *                         greater than 2.4, consider the compression failed.
+         * @param noSpeechProb     Probability of no speech in the segment. If the value is
+         *                         higher than 1.0 and the avg_logprob is below -1, consider this segment silent.
+         * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+         * @since 2024-06-28
          */
         @JsonInclude(JsonInclude.Include.NON_NULL)
         public record Segment(
@@ -575,6 +962,7 @@ public class ChatTtsAudioApi {
 
     /**
      * Request to generates audio from the input text.
+     *
      * @param requestBody The request body.
      * @return Response entity containing the audio binary.
      */
@@ -584,12 +972,13 @@ public class ChatTtsAudioApi {
 
     /**
      * Streams audio generated from the input text.
-     *
+     * <p>
      * This method sends a POST request to the OpenAI API to generate audio from the
      * provided text. The audio is streamed back as a Flux of ResponseEntity objects, each
      * containing a byte array of the audio data.
+     *
      * @param requestBody The request body containing the details for the audio
-     * generation, such as the input text, model, voice, and response format.
+     *                    generation, such as the input text, model, voice, and response format.
      * @return A Flux of ResponseEntity objects, each containing a byte array of the audio
      * data.
      */
@@ -608,6 +997,7 @@ public class ChatTtsAudioApi {
 
     /**
      * Transcribes audio into the input language.
+     *
      * @param requestBody The request body.
      * @return Response entity containing the transcribed text in either json or text
      * format.
@@ -619,8 +1009,9 @@ public class ChatTtsAudioApi {
     /**
      * Transcribes audio into the input language. The response type is specified by the
      * responseType parameter.
-     * @param <T> The response type.
-     * @param requestBody The request body.
+     *
+     * @param <T>          The response type.
+     * @param requestBody  The request body.
      * @param responseType The response type class.
      * @return Response entity containing the transcribed text in the responseType format.
      */
@@ -628,6 +1019,11 @@ public class ChatTtsAudioApi {
 
         MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
         multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
+            /**
+             * 取得文件名称。
+             *
+             * @return 文件名称
+             */
             @Override
             public String getFilename() {
                 return "audio.webm";
@@ -653,6 +1049,7 @@ public class ChatTtsAudioApi {
 
     /**
      * Translates audio into English.
+     *
      * @param requestBody The request body.
      * @return Response entity containing the transcribed text in either json or text
      * format.
@@ -664,8 +1061,9 @@ public class ChatTtsAudioApi {
     /**
      * Translates audio into English. The response type is specified by the responseType
      * parameter.
-     * @param <T> The response type.
-     * @param requestBody The request body.
+     *
+     * @param <T>          The response type.
+     * @param requestBody  The request body.
      * @param responseType The response type class.
      * @return Response entity containing the transcribed text in the responseType format.
      */
@@ -673,6 +1071,11 @@ public class ChatTtsAudioApi {
 
         MultiValueMap<String, Object> multipartBody = new LinkedMultiValueMap<>();
         multipartBody.add("file", new ByteArrayResource(requestBody.file()) {
+            /**
+             * 取得文件名称。
+             *
+             * @return 文件名称
+             */
             @Override
             public String getFilename() {
                 return "audio.webm";

@@ -18,11 +18,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 提供基于文档检索和模型生成的接口。
+ *
+ * <p>将向量召回的文档内容放入模型上下文，用于生成基于资料的回答。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-26
+ */
 @RestController
 class RAGController {
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private final ChatClient chatModel;
+    /**
+     * 读写和检索文档向量的存储。
+     */
     private final VectorStore vectorStore;
 
+    /**
+     * 使用传入的参数初始化 {@code RAGController}。
+     *
+     * @param chatModel   执行对话或文本生成的 Spring AI 模型
+     * @param vectorStore 读写和检索文档向量的存储
+     */
     RAGController(ChatClient chatModel, VectorStore vectorStore) {
         this.chatModel = chatModel;
         this.vectorStore = vectorStore;
@@ -31,6 +51,12 @@ class RAGController {
     // 假设我们已经从包含人员信息的文件中读取了文档
     // 并按照上一节的描述将其存储在 VectorStore 中。
 
+    /**
+     * 检索相关文档并将其作为上下文传给对话模型。对应路径片段为 {@code /ai/rag/people}。
+     *
+     * @param name 当前条目或上游模型的名称
+     * @return 本次操作得到的 {@code Person} 结果
+     */
     @GetMapping("/ai/rag/people")
     Person chatWithRag(@RequestParam String name) {
         // 使用自然语言查询 VectorStore，查找有关个人的信息。
@@ -73,6 +99,18 @@ class RAGController {
     }
 }
 
+/**
+ * 承载用于演示结构化生成的人员信息。
+ *
+ * <p>承载结构化生成示例可直接反序列化的字段，便于验证模型输出是否符合目标结构。
+ *
+ * @param name              当前条目或上游模型的名称
+ * @param dateOfBirth       出生日期
+ * @param experienceInYears 从业年限
+ * @param books             待处理的书目数据
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-26
+ */
 record Person(String name,
               String dateOfBirth,
               int experienceInYears,

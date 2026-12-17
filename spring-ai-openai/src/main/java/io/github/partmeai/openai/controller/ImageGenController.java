@@ -13,15 +13,37 @@ import java.util.Objects;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+/**
+ * 接收提示词并调用图像生成模型。
+ *
+ * <p>从请求取得图像生成提示和模型选项，调用图像模型后向调用方返回生成结果。本类型声明的入口包括 {@code POST /imagegen}。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-04-06
+ */
 @RestController
 public class ImageGenController {
 
+    /**
+     * 执行图片生成的模型。
+     */
     private final ImageModel imageModel;
 
+    /**
+     * 使用传入的参数初始化 {@code ImageGenController}。
+     *
+     * @param imageModel 执行图片生成的模型
+     */
     public ImageGenController(ImageModel imageModel) {
         this.imageModel = imageModel;
     }
 
+    /**
+     * 根据输入提示生成图像。对应路径片段为 {@code /imagegen}。
+     *
+     * @param request 本次操作的输入请求
+     * @return 本次操作得到的 {@code ResponseEntity<?>} 结果
+     */
     @PostMapping("/imagegen")
     public ResponseEntity<?> imageGen(@RequestBody ImageGenRequest request) {
         if (!StringUtils.hasText(request.prompt())) {

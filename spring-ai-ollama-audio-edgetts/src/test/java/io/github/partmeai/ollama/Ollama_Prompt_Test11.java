@@ -21,6 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * 演示将提示模板用于本地模型生成。
+ *
+ * <p>通过测试中的提示与输入组合调用模型，用于观察结构化结果、角色设定或任务指令对生成文本的影响。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-07-11
+ */
 public class Ollama_Prompt_Test11 {
 
     /**
@@ -29,6 +37,9 @@ public class Ollama_Prompt_Test11 {
      * glm4:9b ：https://ollama.com/library/glm4
      * llama3:8b ：https://ollama.com/library/llama3
      * mistral ：https://ollama.com/library/mistral
+     *
+     * @param args 传给应用入口的命令行参数
+     * @throws IOException 读取或写入 I/O 数据失败时
      */
     public static void main(String[] args) throws IOException {
 

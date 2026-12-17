@@ -19,18 +19,44 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * 演示 DeepSeek 的代码生成和推理请求。
+ *
+ * <p>使用同一 DeepSeek 对话模型演示 Python 代码生成、单轮推理和带历史消息的第二轮推理。
+ *
+ * @author luffy
+ * @since 2025-08-08
+ */
 @RestController
 public class CodeGenerateController {
 
+    /**
+     * 执行对话或文本生成的 Spring AI 模型。
+     */
     private final DeepSeekChatModel chatModel;
+    /**
+     * 推理请求使用的模型名称。
+     */
     private final String reasoner;
 
+    /**
+     * 使用传入的参数初始化 {@code CodeGenerateController}。
+     *
+     * @param chatModel 执行对话或文本生成的 Spring AI 模型
+     * @param reasoner  推理请求使用的模型名称
+     */
     public CodeGenerateController(DeepSeekChatModel chatModel,
             @Value("${DEEPSEEK_REASONER_MODEL:deepseek-v4-pro}") String reasoner) {
         this.reasoner = reasoner;
         this.chatModel = chatModel;
     }
 
+    /**
+     * 根据请求生成 Python 代码。对应路径片段为 {@code /ai/generatePythonCode}。
+     *
+     * @param message 提交给当前处理流程的消息，未传入时使用 {@code "Please write quick sort code"}
+     * @return 本次操作得到的 {@code String} 结果
+     */
     @GetMapping("/ai/generatePythonCode")
     public String generate(@RequestParam(value = "message", defaultValue = "Please write quick sort code") String message) {
         UserMessage userMessage = new UserMessage("仅输出 Python 源码，不要 Markdown 围栏。\n" + message);
@@ -40,6 +66,11 @@ public class CodeGenerateController {
         return response.getResult().getOutput().getText();
     }
 
+    /**
+     * 演示一次 DeepSeek 推理模型调用并整理返回内容。对应路径片段为 {@code /ai/reasoner}。
+     *
+     * @return 本次操作得到的 {@code Map<String, Object>} 结果
+     */
     @GetMapping("/ai/reasoner")
     public Map<String, Object> deepSeekReasonerExample() {
         DeepSeekChatOptions promptOptions = DeepSeekChatOptions.builder()
@@ -60,6 +91,11 @@ public class CodeGenerateController {
         );
     }
 
+    /**
+     * 将首轮问答带入第二轮 DeepSeek 推理请求。对应路径片段为 {@code /ai/reasoner/multi-round}。
+     *
+     * @return 本次操作得到的 {@code String} 结果
+     */
     @GetMapping("/ai/reasoner/multi-round")
     public String deepSeekReasonerMultiRoundExample() {
         List<Message> messages = new ArrayList<>();

@@ -17,26 +17,50 @@ import reactor.core.publisher.Flux;
 
 import java.time.Duration;
 
+/**
+ * 封装连接上游语音合成服务和提交请求的客户端。
+ *
+ * <p>组织语音合成请求及连接所需参数，供同步或流式语音调用方获取结果。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-28
+ */
 public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeechClient {
 
+    /**
+     * 当前类使用的日志记录器。
+     */
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
+    /**
+     * 未由请求覆盖时使用的默认模型选项。
+     */
     private final EmotiVoiceAudioSpeechOptions defaultOptions;
 
+    /**
+     * 当前语音示例使用的速率参数，初始值为 {@code 1.0f}。
+     */
     private static final Float SPEED = 1.0f;
 
+    /**
+     * 执行带重试的上游调用的模板。
+     */
     public final RetryTemplate retryTemplate = RetryTemplate.builder()
             .maxAttempts(10)
             .retryOn(OllamaApiException.class)
             .exponentialBackoff(Duration.ofMillis(2000), 5, Duration.ofMillis(3 * 60000))
             .build();
 
+    /**
+     * 访问语音服务的底层 API 客户端。
+     */
     private final EmotiVoiceAudioApi audioApi;
 
     /**
      * Initializes a new instance of the EmotiVoiceAudioSpeechClient class with the provided
      * EmotiVoiceAudioApi. It uses the model tts-1, response format mp3, voice alloy, and the
      * default speed of 1.0.
+     *
      * @param audioApi The EmotiVoiceAudioApi to use for speech synthesis.
      */
     public EmotiVoiceAudioSpeechClient(EmotiVoiceAudioApi audioApi) {
@@ -52,9 +76,10 @@ public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeec
     /**
      * Initializes a new instance of the EmotiVoiceAudioSpeechClient class with the provided
      * EmotiVoiceAudioApi and options.
+     *
      * @param audioApi The EmotiVoiceAudioApi to use for speech synthesis.
-     * @param options The EmotiVoiceAudioSpeechOptions containing the speech synthesis
-     * options.
+     * @param options  The EmotiVoiceAudioSpeechOptions containing the speech synthesis
+     *                 options.
      */
     public EmotiVoiceAudioSpeechClient(EmotiVoiceAudioApi audioApi, EmotiVoiceAudioSpeechOptions options) {
         Assert.notNull(audioApi, "EmotiVoiceAudioApi must not be null");
@@ -63,12 +88,24 @@ public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeec
         this.defaultOptions = options;
     }
 
+    /**
+     * 使用本次选项提交语音合成请求并读取输出。
+     *
+     * @param text 待处理的文本内容
+     * @return 本次操作得到的 {@code byte[]} 结果
+     */
     @Override
     public byte[] call(String text) {
         SpeechPrompt speechRequest = new SpeechPrompt(text);
         return call(speechRequest).getResult().getOutput();
     }
 
+    /**
+     * 使用本次选项提交语音合成请求并读取输出。
+     *
+     * @param speechPrompt 包含文本与选项的语音合成提示
+     * @return 语音服务返回的合成结果
+     */
     @Override
     public SpeechResponse call(SpeechPrompt speechPrompt) {
 
@@ -93,8 +130,9 @@ public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeec
 
     /**
      * Streams the audio response for the given speech prompt.
+     *
      * @param prompt The speech prompt containing the text and options for speech
-     * synthesis.
+     *               synthesis.
      * @return A Flux of SpeechResponse objects containing the streamed audio and
      * metadata.
      */
@@ -105,6 +143,12 @@ public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeec
                         EmotiVoiceResponseHeaderExtractor.extractAiResponseHeaders(entity))));
     }
 
+    /**
+     * 把通用语音请求转换成上游语音 API 所需的请求体。
+     *
+     * @param request 包含文本与选项的语音合成提示
+     * @return 本次操作得到的 {@code EmotiVoiceAudioApi.SpeechRequest} 结果
+     */
     private EmotiVoiceAudioApi.SpeechRequest createRequestBody(SpeechPrompt request) {
         EmotiVoiceAudioSpeechOptions options = this.defaultOptions;
 
@@ -131,6 +175,13 @@ public class EmotiVoiceAudioSpeechClient implements SpeechClient, StreamingSpeec
         return requestBuilder.build();
     }
 
+    /**
+     * 将请求级选项与默认选项合并以供本次调用。
+     *
+     * @param source 当前答复所采用的处理来源
+     * @param target 转换或处理的目标
+     * @return 本次操作得到的 {@code EmotiVoiceAudioSpeechOptions} 结果
+     */
     private EmotiVoiceAudioSpeechOptions merge(EmotiVoiceAudioSpeechOptions source, EmotiVoiceAudioSpeechOptions target) {
         EmotiVoiceAudioSpeechOptions.Builder mergedBuilder = EmotiVoiceAudioSpeechOptions.builder();
 

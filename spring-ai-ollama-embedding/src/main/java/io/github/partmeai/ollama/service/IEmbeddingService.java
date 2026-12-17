@@ -9,6 +9,11 @@ import java.util.Map;
 
 /**
  * Embedding Service
+ *
+ * <p>集中定义文本和文档的向量生成入口，便于上层控制器使用一致的输入输出契约。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-06-25
  */
 public interface IEmbeddingService {
 
@@ -25,6 +30,7 @@ public interface IEmbeddingService {
      *
      * @param file file to embed
      * @return embeddings
+     * @throws IOException 读取或写入 I/O 数据失败时
      */
     List<Map<String, Object>> embedding(MultipartFile file) throws IOException;
 
@@ -33,6 +39,7 @@ public interface IEmbeddingService {
      *
      * @param file file to embed
      * @return embeddings
+     * @throws IOException 读取或写入 I/O 数据失败时
      */
     List<Map<String, Object>> embedding(Part file) throws IOException;
 

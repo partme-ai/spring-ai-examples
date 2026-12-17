@@ -8,8 +8,21 @@ import javazoom.jl.player.Player;
 import javax.sound.sampled.*;
 import java.io.*;
 
+/**
+ * 把合成结果交给本地音频设备播放。
+ *
+ * <p>利用本模块的音频样例检查语音处理过程，便于确认输入参数和音频输出能对应起来。
+ *
+ * @author <a href="https://github.com/partme-ai">PartMe.AI</a>
+ * @since 2024-07-03
+ */
 public class AudioPlayer {
 
+    /**
+     * 读取并播放指定的 MP3 音频。
+     *
+     * @param fileName 文件名称
+     */
     public static void playMP3(String fileName) {
         try (FileInputStream fis = new FileInputStream(fileName)) {
             Player player = new Player(fis);
@@ -20,6 +33,11 @@ public class AudioPlayer {
         }
     }
 
+    /**
+     * 读取并播放指定的 MP3 音频。
+     *
+     * @param stream 是否要求上游以流式响应返回
+     */
     public static void playMP3(InputStream stream) {
         try (InputStream fis = stream) {
             Player player = new Player(fis);
@@ -30,6 +48,11 @@ public class AudioPlayer {
     }
 
 
+    /**
+     * 读取并播放指定的 WAV 音频。
+     *
+     * @param wavStream 待读取的 WAV 音频流
+     */
     public static void playWav(InputStream wavStream) {
         try {
             Clip clip = AudioSystem.getClip();
