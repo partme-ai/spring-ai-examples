@@ -15,7 +15,7 @@
 
 ```
 spring-ai-qwen/
-├── src/main/java/com/github/teachingai/qwen/
+├── src/main/java/io/github/partmeai/qwen/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   └── EmbeddingController.java
@@ -112,7 +112,7 @@ spring.ai.retry.on-client-errors=true
 使用阿里云通义千问进行文本生成：
 
 ```java
-package com.github.partmeai.qwen.controller;
+package io.github.partmeai.qwen.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -207,7 +207,7 @@ public class ChatController {
 使用阿里云通义千问进行文本嵌入计算：
 
 ```java
-package com.github.partmeai.qwen.controller;
+package io.github.partmeai.qwen.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -242,7 +242,7 @@ public class EmbeddingController {
 如果您需要在非 Spring 环境中调用通义千问服务，可以使用以下 Java 客户端：
 
 ```java
-package com.github.partmeai.qwen.client;
+package io.github.partmeai.qwen.client;
 
 import org.springframework.web.client.RestTemplate;
 import java.util.Map;
@@ -311,7 +311,7 @@ public class QwenClient {
 对于需要更高性能的异步调用场景：
 
 ```java
-package com.github.partmeai.qwen.client;
+package io.github.partmeai.qwen.client;
 
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -385,11 +385,11 @@ public class QwenWebClient {
 ```bash
 # 编译客户端类
 javac -cp spring-ai-qwen/target/classes:~/.m2/repository/org/springframework/spring-web/6.1.5/spring-web-6.1.5.jar \
-  src/main/java/com/github/partmeai/qwen/client/QwenClient.java
+  src/main/java/io/github/partmeai/qwen/client/QwenClient.java
 
 # 运行客户端
 java -cp spring-ai-qwen/target/classes:~/.m2/repository/org/springframework/spring-web/6.1.5/spring-web-6.1.5.jar \
-  com.github.partmeai.qwen.client.QwenClient
+  io.github.partmeai.qwen.client.QwenClient
 ```
 
 **注意事项**：

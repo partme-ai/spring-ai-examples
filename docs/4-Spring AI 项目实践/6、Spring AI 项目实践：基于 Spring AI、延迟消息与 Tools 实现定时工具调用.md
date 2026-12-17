@@ -218,9 +218,9 @@ spring-ai-scheduled-tools/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── scheduled/
 │   │   │                   ├── tool/
 │   │   │                   │   └── WeatherTool.java
@@ -235,9 +235,9 @@ spring-ai-scheduled-tools/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── scheduled/
 │                           └── SpringAiScheduledToolsApplicationTests.java
 ├── .gitignore

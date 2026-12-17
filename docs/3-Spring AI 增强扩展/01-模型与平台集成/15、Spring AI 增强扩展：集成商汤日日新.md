@@ -15,13 +15,13 @@
 
 ```
 spring-ai-sensenova/
-├── src/main/java/com/github/hiwepy/sensenova/
+├── src/main/java/io/github/partmeai/zhipuai/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   └── EmbeddingController.java
 │   ├── router/
 │   │   └── RouterFunctionConfig.java
-│   └── SpringAiSensenovaApplication.java
+│   └── SpringAiZhipuAiApplication.java
 └── src/main/resources/
     └── application.properties
 ```
@@ -91,7 +91,7 @@ spring.ai.sensenova.embedding.enabled=true
 使用商汤 SenseNova 进行文本生成：
 
 ```java
-package com.github.hiwepy.sensenova.controller;
+package io.github.partmeai.zhipuai.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -152,7 +152,7 @@ public class ChatController {
 使用商汤 SenseNova 进行文本嵌入计算：
 
 ```java
-package com.github.hiwepy.sensenova.controller;
+package io.github.partmeai.zhipuai.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;

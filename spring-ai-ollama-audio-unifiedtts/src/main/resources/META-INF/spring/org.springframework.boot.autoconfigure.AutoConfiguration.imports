@@ -1,1 +1,1 @@
-com.github.partmeai.ollama.autoconfigure.UnifiedTtsAudioSpeechAutoConfiguration
+io.github.partmeai.ollama.autoconfigure.UnifiedTtsAudioSpeechAutoConfiguration

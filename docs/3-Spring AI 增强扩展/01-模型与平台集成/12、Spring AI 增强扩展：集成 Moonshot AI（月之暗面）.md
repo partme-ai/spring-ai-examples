@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-moonshot
-**本地路径**：`spring-ai-moonshot/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-moonshotai
+**本地路径**：`spring-ai-moonshotai/`
 
 ### 1.3 核心功能
 
@@ -193,7 +193,7 @@ public class ChatController {
 Moonshot AI 支持工具调用功能，可以与外部工具集成：
 
 ```java
-package com.github.partmeai.moonshotai.functions;
+package io.github.partmeai.moonshotai.functions;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -238,7 +238,7 @@ public class FunctionConfig {
 使用 Moonshot AI 进行文本嵌入计算：
 
 ```java
-package com.github.partmeai.moonshotai.controller;
+package io.github.partmeai.moonshotai.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -273,7 +273,7 @@ public class EmbeddingController {
 
 ```
 spring-ai-moonshotai/
-├── src/main/java/com/github/teachingai/moonshotai/
+├── src/main/java/io/github/partmeai/moonshotai/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   └── EmbeddingController.java

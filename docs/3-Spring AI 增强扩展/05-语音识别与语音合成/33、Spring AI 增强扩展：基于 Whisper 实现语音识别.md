@@ -74,9 +74,9 @@ spring-ai-ollama-audio-whisper/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioWhisperApplication.java
 │   │   │                   ├── controller/

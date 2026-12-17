@@ -31,9 +31,9 @@ spring-ai-ollama-observation-langfuse/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── observation/
 │   │   │                   │   └── langfuse/
@@ -45,9 +45,9 @@ spring-ai-ollama-observation-langfuse/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── ollama/
 │                           └── observation/
 │                               └── langfuse/

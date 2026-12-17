@@ -57,7 +57,7 @@ spring-ai-anthropic/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── anthropic/
@@ -270,7 +270,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.anthropic.service;
+package io.github.partmeai.anthropic.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.Message;
@@ -355,9 +355,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.anthropic.controller;
+package io.github.partmeai.anthropic.controller;
 
-import com.github.partmeai.anthropic.service.ChatService;
+import io.github.partmeai.anthropic.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -408,7 +408,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.anthropic;
+package io.github.partmeai.anthropic;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

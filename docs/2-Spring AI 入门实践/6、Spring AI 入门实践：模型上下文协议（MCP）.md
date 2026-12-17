@@ -102,7 +102,7 @@ spring-ai-ollama-mcp-webflux-server/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -205,7 +205,7 @@ spring:
         version: 1.0.0
         description: PartMe MCP Server
       tools:
-        scan-packages: com.github.partmeai.ollama.tools
+        scan-packages: io.github.partmeai.ollama.tools
 
 server:
   port: 8080
@@ -214,7 +214,7 @@ server:
 #### 4.1.3 日期时间工具
 
 ```java
-package com.github.partmeai.ollama.tools;
+package io.github.partmeai.ollama.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -242,7 +242,7 @@ public class DateTimeTools {
 #### 4.1.4 计算器工具
 
 ```java
-package com.github.partmeai.ollama.tools;
+package io.github.partmeai.ollama.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -275,7 +275,7 @@ public class CalculatorTools {
 #### 4.1.5 主应用类
 
 ```java
-package com.github.partmeai.ollama;
+package io.github.partmeai.ollama;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -352,7 +352,7 @@ server:
 #### 4.2.3 MCP 客户端配置
 
 ```java
-package com.github.partmeai.mcp.config;
+package io.github.partmeai.mcp.config;
 
 import org.springframework.ai.mcp.client.McpClient;
 import org.springframework.context.annotation.Bean;
@@ -374,7 +374,7 @@ public class McpClientConfig {
 #### 4.2.4 工具调用控制器
 
 ```java
-package com.github.partmeai.mcp.controller;
+package io.github.partmeai.mcp.controller;
 
 import org.springframework.ai.mcp.client.McpClient;
 import org.springframework.ai.tool.ToolCallback;
@@ -431,7 +431,7 @@ public class McpToolController {
 #### 4.2.5 资源访问控制器
 
 ```java
-package com.github.partmeai.mcp.controller;
+package io.github.partmeai.mcp.controller;
 
 import org.springframework.ai.mcp.client.McpClient;
 import org.springframework.web.bind.annotation.*;
@@ -469,7 +469,7 @@ public class McpResourceController {
 #### 4.2.6 集成 Ollama 对话
 
 ```java
-package com.github.partmeai.mcp.controller;
+package io.github.partmeai.mcp.controller;
 
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;

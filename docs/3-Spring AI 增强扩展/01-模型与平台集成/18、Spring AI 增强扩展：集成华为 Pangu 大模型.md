@@ -6,8 +6,8 @@
 
 ### 1.1 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-huawei-pangu
-**本地路径**：`spring-ai-huawei-pangu/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-huaweiai-pangu
+**本地路径**：`spring-ai-huaweiai-pangu/`
 
 ### 1.2 核心功能
 
@@ -49,11 +49,11 @@
 ### 3.4 项目结构
 
 ```
-spring-ai-huawei-pangu/
+spring-ai-huaweiai-pangu/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── huaweipangu/
@@ -269,7 +269,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.huaweipangu.service;
+package io.github.partmeai.huaweipangu.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -340,9 +340,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.huaweipangu.controller;
+package io.github.partmeai.huaweipangu.controller;
 
-import com.github.partmeai.huaweipangu.service.ChatService;
+import io.github.partmeai.huaweipangu.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -387,7 +387,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.huaweipangu;
+package io.github.partmeai.huaweipangu;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -408,7 +408,7 @@ public class SpringAiHuaweiPanguApplication {
 ```bash
 export HUAWEI_ACCESS_KEY=your-access-key
 export HUAWEI_SECRET_KEY=your-secret-key
-cd spring-ai-huawei-pangu
+cd spring-ai-huaweiai-pangu
 mvn spring-boot:run
 ```
 
@@ -418,7 +418,7 @@ mvn spring-boot:run
 export HUAWEI_ACCESS_KEY=your-access-key
 export HUAWEI_SECRET_KEY=your-secret-key
 mvn clean package -DskipTests
-java -jar target/spring-ai-huawei-pangu-1.0.0-SNAPSHOT.jar
+java -jar target/spring-ai-huaweiai-pangu-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -555,7 +555,7 @@ public class HuaweiPanguClient {
 ```bash
 export HUAWEI_ACCESS_KEY=your-access-key
 export HUAWEI_SECRET_KEY=your-secret-key
-cd spring-ai-huawei-pangu
+cd spring-ai-huaweiai-pangu
 mvn spring-boot:run
 ```
 
@@ -618,7 +618,7 @@ curl -X POST http://localhost:8080/api/chat \
 
 - 华为云 Pangu：https://www.huaweicloud.com/
 - Spring AI Huawei Pangu：参考官方文档
-- 示例模块：spring-ai-huawei-pangu
+- 示例模块：spring-ai-huaweiai-pangu
 
 ### 8.1 许可证
 

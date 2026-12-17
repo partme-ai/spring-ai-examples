@@ -122,7 +122,7 @@ spring-ai-ollama-ocr-deepseek/
 ├── README.md                                  # 项目说明
 ├── .gitignore
 └── src/main/
-    ├── java/com/github/partmeai/ollama/
+    ├── java/io/github/partmeai/ollama/
     │   ├── SpringAiOllamaOcrDeepseekApplication.java  # 启动类
     │   ├── config/
     │   │   ├── SwaggerConfig.java             # Swagger 配置
@@ -220,7 +220,7 @@ springdoc.api-docs.path=/api-docs
 **OcrRequest.java**
 
 ```java
-package com.github.partmeai.ollama.request;
+package io.github.partmeai.ollama.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -239,7 +239,7 @@ public class OcrRequest {
 **OcrResponse.java**
 
 ```java
-package com.github.partmeai.ollama.response;
+package io.github.partmeai.ollama.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -276,9 +276,9 @@ public class OcrResponse {
 **DeepSeekOcrService.java**
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
-import com.github.partmeai.ollama.response.OcrResponse;
+import io.github.partmeai.ollama.response.OcrResponse;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.chat.messages.Media;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -353,11 +353,11 @@ public class DeepSeekOcrService {
 **OcrController.java**
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.request.OcrRequest;
-import com.github.partmeai.ollama.response.OcrResponse;
-import com.github.partmeai.ollama.service.DeepSeekOcrService;
+import io.github.partmeai.ollama.request.OcrRequest;
+import io.github.partmeai.ollama.response.OcrResponse;
+import io.github.partmeai.ollama.service.DeepSeekOcrService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

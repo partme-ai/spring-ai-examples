@@ -12,20 +12,20 @@
 
 ### 1.2 核心功能
 
-- **对话历史管理**：维护完整的对话上下文
+- **对话历史管理**：维护最近的对话内容
 - **系统提示**：设置 AI 的角色和行为规范
 - **消息类型支持**：支持用户、助手、系统等多种消息类型
 - **会话隔离**：支持多用户独立会话
-- **流式响应**：可选的流式输出模式
+- **流式响应**：逐步返回模型生成的内容
 
 ## 二、技术栈
 
 | 组件 | 版本 | 说明 |
 |------|------|------|
-| Spring Boot | 3.5.6 | 应用框架 |
-| Spring AI | 1.1.4 | AI 集成框架 |
-| Chat Memory | latest | 对话历史管理 |
-| JDBC/H2 | latest | 会话持久化 |
+| Spring Boot | 4.2.0 | 应用框架 |
+| Spring AI | 2.1.0 | AI 集成框架 |
+| Chat Memory | Spring AI 2.1.0 | 对话历史管理 |
+| JDBC/H2 | 由 Spring Boot 管理 | 默认使用 H2 内存数据库 |
 | Java | 17+ | 编程语言 |
 
 ### 2.1 开发环境
@@ -41,7 +41,7 @@
 
 ### 3.1 多轮对话原理简介
 
-多轮对话的核心是维护对话历史。每次交互时,将之前的所有消息连同新消息一起发送给模型,模型就能基于完整的上下文生成回复。
+多轮对话的核心是维护对话历史。每次交互时,将保留的历史消息连同新消息一起发送给模型,模型就能基于上下文生成回复。
 
 ### 3.2 消息类型
 
@@ -53,9 +53,9 @@
 
 ### 3.3 工作流程
 
-1. 初始化对话时,添加系统提示
+1. 初始化对话时,可以添加系统提示
 2. 用户发送消息,追加到对话历史
-3. 将完整历史发送给模型
+3. 将历史消息和新消息发送给模型
 4. 收到模型回复,追加到对话历史
 5. 重复步骤 2-4,直到对话结束
 
@@ -65,21 +65,16 @@
 spring-ai-ollama-chat/
 ├── src/
 │   ├── main/
-│   │   ├── java/
-│   │   │   └── com/
-│   │   │       └── github/
-│   │   │           └── partmeai/
-│   │   │               └── ollama/
-│   │   │                   ├── SpringAiOllamaApplication.java
-│   │   │                   ├── controller/
-│   │   │                   │   └── ChatController.java
-│   │   │                   ├── service/
-│   │   │                   │   └── ChatService.java
-│   │   │                   └── session/
-│   │   │                       ├── ChatSession.java
-│   │   │                       └── ChatSessionManager.java
+│   │   ├── java/io/github/partmeai/ollama/
+│   │   │   ├── SpringAiOllamaApplication.java
+│   │   │   ├── controller/ChatController.java
+│   │   │   ├── mapper/ChatMessageMapper.java
+│   │   │   ├── request/ApiRequest.java
+│   │   │   └── service/
+│   │   │       ├── IChatMessageService.java
+│   │   │       └── impl/ChatMessageServiceImpl.java
 │   │   └── resources/
-│   │       └── application.yml
+│   │       └── application.properties
 │   └── test/
 └── pom.xml
 ```
@@ -89,10 +84,9 @@ spring-ai-ollama-chat/
 | 类名 | 职责 |
 |------|------|
 | `SpringAiOllamaApplication` | 应用启动入口 |
-| `ChatController` | 提供 REST API |
-| `ChatService` | 对话业务逻辑 |
-| `ChatSession` | 单个会话的状态管理 |
-| `ChatSessionManager` | 多会话管理器 |
+| `ChatController` | 接收对话请求和会话 ID |
+| `ChatMessageMapper` | 将请求中的消息转换为 Spring AI 消息 |
+| `IChatMessageService`、`ChatMessageServiceImpl` | 调用模型，按会话 ID 读写对话历史 |
 
 ## 四、实现步骤
 
@@ -101,17 +95,21 @@ spring-ai-ollama-chat/
 如果还没有安装 Ollama,可以按以下步骤操作：
 
 ```bash
-# 安装 Ollama
+# 安装 Ollama（Linux）
 curl -fsSL https://ollama.com/install.sh | sh
 
-# 启动服务
+# 启动服务（已启动可跳过）
 ollama serve
 
-# 拉取模型,推荐 gemma3:4b 或 llama3.1:8b
-ollama pull gemma3:4b
+# 另开一个终端，拉取项目默认使用的模型
+ollama pull qwen3:0.6b
 ```
 
+如果已下载 `gemma3:4b`，可以在启动应用前执行 `export OLLAMA_CHAT_MODEL=gemma3:4b`。使用 `llama3.1:8b` 时，换成对应的模型名即可。
+
 ### 4.2 Maven 依赖
+
+项目的 [pom.xml](../../spring-ai-ollama-chat/pom.xml) 中已引入以下依赖，版本由父项目统一管理。
 
 ```xml
 <dependencies>
@@ -141,14 +139,16 @@ ollama pull gemma3:4b
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-model-chat-memory</artifactId>
     </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
+    <!-- For Validation -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-log4j2</artifactId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+        <exclusions>
+            <exclusion>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-logging</artifactId>
+            </exclusion>
+        </exclusions>
     </dependency>
     <!-- For Knife4j -->
     <dependency>
@@ -166,10 +166,15 @@ ollama pull gemma3:4b
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.version}</version>
     </dependency>
-    <!-- For Embed Undertow -->
+    <!-- For Log4j2 -->
     <dependency>
         <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
+        <artifactId>spring-boot-starter-log4j2</artifactId>
+    </dependency>
+    <!-- For Embed Tomcat -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-tomcat</artifactId>
     </dependency>
     <dependency>
         <groupId>org.springframework.boot</groupId>
@@ -184,58 +189,103 @@ ollama pull gemma3:4b
     <!-- For Testcontainers : https://testcontainers.com/ -->
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
+        <artifactId>testcontainers-ollama</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
         <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
+        <artifactId>testcontainers-junit-jupiter</artifactId>
         <scope>test</scope>
     </dependency>
     <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.ai</groupId>
+        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <scope>runtime</scope>
     </dependency>
 </dependencies>
 ```
 
 ### 4.3 应用配置
 
-```yaml
-spring:
-  application:
-    name: spring-ai-ollama-chat
+`src/main/resources/application.properties` 中的主要配置如下。
 
-  ai:
-    ollama:
-      base-url: http://localhost:11434
-      chat:
-        enabled: true
-        options:
-          model: gemma3:4b
-          temperature: 0.7
+```properties
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
+spring.datasource.url=${CHAT_JDBC_URL:jdbc:h2:mem:chat;DB_CLOSE_DELAY=-1}
+spring.ai.chat.memory.repository.jdbc.initialize-schema=embedded
 
-server:
-  port: 8080
+# 如需调整温度，可以加上下面这项
+# spring.ai.ollama.chat.options.temperature=0.7
 ```
+
+项目默认将对话历史保存在 H2 内存数据库中，应用重启后会话记录就清空了。
+
+[ChatMessageServiceImpl](../../spring-ai-ollama-chat/src/main/java/io/github/partmeai/ollama/service/impl/ChatMessageServiceImpl.java) 通过 `MessageChatMemoryAdvisor` 管理对话历史。每次请求带上相同的 `X-Conversation-Id`，只发送本轮消息就可以了。
+
+```java
+package io.github.partmeai.ollama.service.impl;
+
+import io.github.partmeai.ollama.service.IChatMessageService;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
+
+@Service
+public class ChatMessageServiceImpl implements IChatMessageService {
+    private final ChatModel model;
+    private final ChatClient conversations;
+
+    public ChatMessageServiceImpl(ChatModel model, ChatMemory memory) {
+        this.model = model;
+        this.conversations = ChatClient.builder(model)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build()).build();
+    }
+
+    @Override
+    public Flux<ChatResponse> stream(Prompt prompt, String conversationId) {
+        if (!StringUtils.hasText(conversationId)) {
+            return model.stream(prompt);
+        }
+        return conversations.prompt(prompt)
+                .advisors(spec -> spec.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .stream().chatResponse();
+    }
+}
+```
+
+如果不传 `X-Conversation-Id`，模型只会收到本次请求中的消息。需要上下文时，就把前几轮对话一并放到 `messages` 中。
 
 ### 4.4 会话管理类
 
+下面我们自己写一个 `ChatSession` 来保存对话历史。第 4.4～4.7 节是手动管理会话的完整示例。直接运行项目可以跳到第 4.8 节。
+
 ```java
-package com.github.partmeai.ollama.session;
+package io.github.partmeai.ollama.session;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Component
 public class ChatSession {
 
     private final String sessionId;
@@ -282,7 +332,7 @@ public class ChatSession {
 ### 4.5 会话管理器
 
 ```java
-package com.github.partmeai.ollama.session;
+package io.github.partmeai.ollama.session;
 
 import org.springframework.stereotype.Component;
 
@@ -327,10 +377,10 @@ public class ChatSessionManager {
 ### 4.6 对话服务
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
-import com.github.partmeai.ollama.session.ChatSession;
-import com.github.partmeai.ollama.session.ChatSessionManager;
+import io.github.partmeai.ollama.session.ChatSession;
+import io.github.partmeai.ollama.session.ChatSessionManager;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.stereotype.Service;
@@ -371,6 +421,10 @@ public class ChatService {
                 .call()
                 .content();
 
+        if (assistantMessage == null || assistantMessage.isBlank()) {
+            throw new IllegalStateException("模型没有返回文本");
+        }
+
         session.addAssistantMessage(assistantMessage);
 
         return assistantMessage;
@@ -409,10 +463,12 @@ public class ChatService {
 
 ### 4.7 REST 控制器
 
-```java
-package com.github.partmeai.ollama.controller;
+项目已有 `ChatController`，这里将手写的控制器命名为 `ManualChatController`。
 
-import com.github.partmeai.ollama.service.ChatService;
+```java
+package io.github.partmeai.ollama.controller;
+
+import io.github.partmeai.ollama.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -420,11 +476,11 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/chat")
-public class ChatController {
+public class ManualChatController {
 
     private final ChatService chatService;
 
-    public ChatController(ChatService chatService) {
+    public ManualChatController(ChatService chatService) {
         this.chatService = chatService;
     }
 
@@ -469,7 +525,11 @@ public class ChatController {
 
 #### 4.8.1 本地运行
 
+先停止上一篇的应用，两个项目默认都使用 `8080` 端口。在仓库根目录执行以下命令。
+
 ```bash
+mvn -pl spring-ai-common -am install -DskipTests
+
 cd spring-ai-ollama-chat
 mvn spring-boot:run
 ```
@@ -477,8 +537,9 @@ mvn spring-boot:run
 #### 4.8.2 打包部署
 
 ```bash
-mvn clean package -DskipTests
-java -jar target/spring-ai-ollama-chat-1.0.0-SNAPSHOT.jar
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-chat -am package
+java -jar spring-ai-ollama-chat/target/spring-ai-ollama-chat-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -486,6 +547,28 @@ java -jar target/spring-ai-ollama-chat-1.0.0-SNAPSHOT.jar
 ### 5.1 API 接口说明
 
 #### 5.1.1 接口总览
+
+项目提供了 `POST /v1/chat/completions` 接口。我们先告诉模型自己的名字，再问它还记不记得。
+
+```bash
+# 第一轮对话
+curl http://localhost:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "X-Conversation-Id: demo-1" \
+  -d '{"model":"qwen3:0.6b","messages":[{"role":"user","content":"你好，我叫小明"}]}'
+
+# 第二轮对话
+curl http://localhost:8080/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "X-Conversation-Id: demo-1" \
+  -d '{"model":"qwen3:0.6b","messages":[{"role":"user","content":"我叫什么名字？"}]}'
+```
+
+请求中要带上 `model`。如果使用其他模型，把两次请求中的模型名一起换掉。
+
+默认返回 JSON 数组，按顺序拼接各项中非空的 `result.output.text` 就是完整回复。要逐条接收响应，在请求中加上 `-H "Accept: text/event-stream"`。
+
+下面的五个接口和第 5.2～5.5 节的客户端示例，使用第 4.4～4.7 节手写的会话管理功能。
 
 | 接口 | 方法 | 路径 | 说明 |
 |------|------|------|------|
@@ -517,7 +600,9 @@ curl -X POST http://localhost:8080/api/chat/session \
 ##### 发送消息
 
 ```bash
-curl -X POST http://localhost:8080/api/chat/550e8400-e29b-41d4-a716-446655440000/message \
+# 将 SESSION_ID 换成创建会话时返回的 sessionId
+SESSION_ID=550e8400-e29b-41d4-a716-446655440000
+curl -X POST "http://localhost:8080/api/chat/$SESSION_ID/message" \
   -H "Content-Type: application/json" \
   -d '{
     "message": "什么是 Spring Boot？"
@@ -527,10 +612,13 @@ curl -X POST http://localhost:8080/api/chat/550e8400-e29b-41d4-a716-446655440000
 ##### 流式消息
 
 ```bash
-curl -N "http://localhost:8080/api/chat/550e8400-e29b-41d4-a716-446655440000/message/stream?message=介绍一下Spring AI"
+curl -N -G "http://localhost:8080/api/chat/$SESSION_ID/message/stream" \
+  --data-urlencode "message=介绍一下Spring AI"
 ```
 
 ### 5.2 命令行测试
+
+下面用 `jq` 从创建会话的响应中取出 `sessionId`。
 
 ```bash
 # 创建会话
@@ -569,11 +657,11 @@ public class ChatClient {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        String body = systemPrompt != null
-            ? "{\"systemPrompt\":\"" + systemPrompt + "\"}"
-            : "{}";
+        Map<String, String> body = systemPrompt != null
+            ? Map.of("systemPrompt", systemPrompt)
+            : Map.of();
 
-        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
         ResponseEntity<Map> response = restTemplate.postForEntity(
             baseUrl + "/api/chat/session",
             request,
@@ -588,8 +676,8 @@ public class ChatClient {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        String body = "{\"message\":\"" + message + "\"}";
-        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        Map<String, String> body = Map.of("message", message);
+        HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
 
         ResponseEntity<Map> response = restTemplate.postForEntity(
             baseUrl + "/api/chat/" + sessionId + "/message",
@@ -671,12 +759,13 @@ class ChatClient {
     }
 
     async createSession(systemPrompt?: string): Promise<string> {
-        const response = await axios.post(
+        const response = await axios.post<{ sessionId: string }>(
             `${this.baseUrl}/api/chat/session`,
             systemPrompt ? { systemPrompt } : {}
         );
-        this.sessionId = response.data.sessionId;
-        return this.sessionId;
+        const id = response.data.sessionId;
+        this.sessionId = id;
+        return id;
     }
 
     async sendMessage(message: string): Promise<string> {
@@ -726,7 +815,9 @@ curl http://localhost:11434/api/tags
 ### 6.2 启动应用
 
 ```bash
-mvn spring-boot:run
+# 在仓库根目录执行
+mvn -pl spring-ai-ollama-chat -am package
+java -jar spring-ai-ollama-chat/target/spring-ai-ollama-chat-1.0.0-SNAPSHOT.jar
 ```
 
 ### 6.3 简单测试
@@ -736,9 +827,13 @@ mvn spring-boot:run
 http://localhost:8080/actuator/health
 ```
 
+再按第 5.1.1 节连续发送两条消息，检查第二次回复中是否包含“小明”。换一个新的会话 ID，之前的对话就不会带过来。
+
 ### 6.4 性能基准
 
 #### 6.4.1 对话历史长度 vs 性能影响
+
+以下测试使用 `qwen2.5:7b`，对话历史长度与项目默认配置不同。
 
 **测试环境**：M1 MacBook Pro, 16GB RAM, Ollama 0.5.7, 模型: qwen2.5:7b
 
@@ -776,7 +871,7 @@ http://localhost:8080/actuator/health
 
 **Q: 会话数据会永久保存吗？**
 
-当前实现使用内存存储,应用重启后会话会丢失。生产环境建议使用 Redis 或数据库持久化会话。
+项目默认使用 H2 内存数据库，手写示例将会话保存在 `ChatSessionManager` 中。两种方式在应用重启后都会丢失会话。生产环境建议使用 Redis 或数据库持久化会话。
 
 **Q: 如何限制会话时长？**
 
@@ -786,11 +881,11 @@ http://localhost:8080/actuator/health
 
 **Q: 对话历史太长导致响应变慢怎么办？**
 
-可以实现对话历史截断策略,只保留最近的 N 条消息,或者对旧消息进行摘要。
+项目使用的 `MessageWindowChatMemory` 默认保留最近 20 条消息。手写示例可以实现对话历史截断策略,只保留最近的 N 条消息,或者对旧消息进行摘要。
 
 **Q: 如何支持并发对话？**
 
-当前的 `ConcurrentHashMap` 已经支持并发访问,Spring Boot 默认的线程池也能处理并发请求。
+手写示例中的 `ConcurrentHashMap` 支持并发查找会话。同一个会话的消息保存在 `ArrayList` 中，建议等上一轮回复结束后再发送下一条消息。
 
 ## 八、相关资源
 
@@ -826,7 +921,7 @@ http://localhost:8080/actuator/health
 
 ### 8.4 许可证
 
-本项目采用 **Apache License 2.0** 许可证。
+本项目的许可说明见[仓库 README](../../README.md#-许可证)。下面介绍 Apache License 2.0 的主要条款。
 
 #### 8.4.1 Apache License 2.0 主要条款
 

@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-mcp-server-webmvc
-**本地路径**：`spring-ai-mcp-server-webmvc/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-mcp-webmvc-server
+**本地路径**：`spring-ai-ollama-mcp-webmvc-server/`
 
 ### 1.3 核心功能
 
@@ -79,10 +79,10 @@ spring-ai-ollama-mcp-webmvc-server/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
-│   │   │               └── mcp/
+│   │   │           └── partmeai/
+│   │   │               └── ollama/mcp/
 │   │   │                   ├── SpringAiMcpServerApplication.java
 │   │   │                   ├── config/
 │   │   │                   │   └── McpServerConfig.java

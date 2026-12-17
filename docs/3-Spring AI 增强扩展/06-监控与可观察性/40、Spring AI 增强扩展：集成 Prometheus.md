@@ -24,9 +24,9 @@ spring-ai-ollama-observation-prometheus/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── observation/
 │   │   │                   │   └── prometheus/
@@ -38,9 +38,9 @@ spring-ai-ollama-observation-prometheus/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── ollama/
 │                           └── observation/
 │                               └── prometheus/

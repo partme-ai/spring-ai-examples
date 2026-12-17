@@ -75,8 +75,8 @@ java -jar target/spring-ai-project-customer-service-1.0.0-SNAPSHOT.jar --custome
 
 ## 4. 业务规则与验证边界
 
-- [SupportAgent](src/main/java/com/github/partmeai/support/SupportAgent.java) 保存最近 6 条用户发言。切换业务或更换订单后清除旧订单状态。选择不明时最多追问两次。会话 15 分钟无操作后过期。
+- [SupportAgent](src/main/java/io/github/partmeai/support/SupportAgent.java) 保存最近 6 条用户发言。切换业务或更换订单后清除旧订单状态。选择不明时最多追问两次。会话 15 分钟无操作后过期。
 - 模型模式只访问本机 `127.0.0.1:18091/predict`。意图或动作概率低于 0.55 时舍弃相应建议。阈值仅供教学。明确规则与分类冲突时按规则处理。模型无法指定其他账号、绕开授权或直接将生成文本发给客户。
-- [OrderTools](src/main/java/com/github/partmeai/support/OrderTools.java) 通过 Spring AI `@Tool`、`ToolCallbacks` 和 `ToolContext` 调用只读物流和退款工具。演示账号只允许查询 A 和 B。错误或冲突选单将转人工。`--customer.simulate-failure=true` 模拟连续查询失败，每次最多尝试两次。
+- [OrderTools](src/main/java/io/github/partmeai/support/OrderTools.java) 通过 Spring AI `@Tool`、`ToolCallbacks` 和 `ToolContext` 调用只读物流和退款工具。演示账号只允许查询 A 和 B。错误或冲突选单将转人工。`--customer.simulate-failure=true` 模拟连续查询失败，每次最多尝试两次。
 - [本地知识库](src/main/resources/watch-policies.json) 根据意图和生效时间检索演示条款，退款咨询与发票问题会返回条款版本。当前示例没有向量数据库。
 - 赔偿、身份冲突和无法可靠处理的业务在当前会话标记为待人工处理，其后返回空答复。示例不对接真实坐席。对外部署前必须接入身份认证、订单归属与真实交接服务，不能将会话 Cookie 当作业务授权凭据。

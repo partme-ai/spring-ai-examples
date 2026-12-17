@@ -211,7 +211,7 @@ management.metrics.export.prometheus.enabled=true
 使用微调模型进行简单对话：
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;

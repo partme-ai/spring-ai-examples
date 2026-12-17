@@ -59,7 +59,7 @@ spring-ai-ollama-tools/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -215,7 +215,7 @@ server:
 ### 4.4 日期时间工具
 
 ```java
-package com.github.partmeai.ollama.tools;
+package io.github.partmeai.ollama.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -249,7 +249,7 @@ public class DateTimeTools {
 ### 4.5 计算器工具
 
 ```java
-package com.github.partmeai.ollama.tools;
+package io.github.partmeai.ollama.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -282,7 +282,7 @@ public class CalculatorTools {
 ### 4.6 天气查询工具
 
 ```java
-package com.github.partmeai.ollama.tools;
+package io.github.partmeai.ollama.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -320,7 +320,7 @@ public class WeatherTools {
 ### 4.7 OpenAI 兼容请求结构
 
 ```java
-package com.github.partmeai.ollama.request;
+package io.github.partmeai.ollama.request;
 
 import java.util.List;
 import java.util.Map;
@@ -342,12 +342,12 @@ public record ApiRequest(
 ### 4.8 REST 控制器
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.request.ApiRequest;
-import com.github.partmeai.ollama.tools.CalculatorTools;
-import com.github.partmeai.ollama.tools.DateTimeTools;
-import com.github.partmeai.ollama.tools.WeatherTools;
+import io.github.partmeai.ollama.request.ApiRequest;
+import io.github.partmeai.ollama.tools.CalculatorTools;
+import io.github.partmeai.ollama.tools.DateTimeTools;
+import io.github.partmeai.ollama.tools.WeatherTools;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.model.function.FunctionCallbackWrapper;

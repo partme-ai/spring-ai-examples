@@ -441,9 +441,9 @@ spring-ai-evaluation/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── evaluation/
 │   │   │                   ├── model/
 │   │   │                   │   ├── Student.java
@@ -467,9 +467,9 @@ spring-ai-evaluation/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── evaluation/
 │                           └── SpringAiEvaluationApplicationTests.java
 ├── .gitignore

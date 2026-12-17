@@ -72,9 +72,9 @@ spring-ai-ollama-audio-emoti/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioEmotiApplication.java
 │   │   │                   ├── controller/

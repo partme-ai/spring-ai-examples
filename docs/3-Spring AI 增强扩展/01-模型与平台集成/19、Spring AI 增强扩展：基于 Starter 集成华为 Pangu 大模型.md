@@ -13,9 +13,9 @@ spring-ai-huaweiai-pangu/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── huaweiai/
 │   │   │                   └── pangu/
 │   │   │                       ├── controller/
@@ -25,9 +25,9 @@ spring-ai-huaweiai-pangu/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── huaweiai/
 │                           └── pangu/
 │                               └── SpringAiHuaweiAiPanguApplicationTests.java

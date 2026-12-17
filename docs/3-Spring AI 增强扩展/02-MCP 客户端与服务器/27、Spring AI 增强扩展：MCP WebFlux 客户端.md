@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-mcp-client-webflux
-**本地路径**：`spring-ai-mcp-client-webflux/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-ollama-mcp-webflux-client
+**本地路径**：`spring-ai-ollama-mcp-webflux-client/`
 
 ### 1.3 核心功能
 
@@ -77,10 +77,10 @@ spring-ai-ollama-mcp-webflux-client/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
-│   │   │               └── mcp/
+│   │   │           └── partmeai/
+│   │   │               └── ollama/mcp/
 │   │   │                   ├── SpringAiMcpClientApplication.java
 │   │   │                   ├── config/
 │   │   │                   │   └── McpClientConfig.java

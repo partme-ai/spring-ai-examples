@@ -99,9 +99,9 @@ spring-ai-ollama-audio-chattts/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioChatttsApplication.java
 │   │   │                   ├── controller/

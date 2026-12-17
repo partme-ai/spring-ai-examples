@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-watsonx
-**本地路径**：`spring-ai-watsonx/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-watsonxai
+**本地路径**：`spring-ai-watsonxai/`
 
 ---
 

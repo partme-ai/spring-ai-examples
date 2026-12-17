@@ -6,8 +6,8 @@
 
 ### 1.1 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-huawei-gallery
-**本地路径**：`spring-ai-huawei-gallery/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-huaweiai-gallery
+**本地路径**：`spring-ai-huaweiai-gallery/`
 
 ### 1.2 核心功能
 
@@ -42,11 +42,11 @@
 ### 3.3 项目结构
 
 ```
-spring-ai-huawei-gallery/
+spring-ai-huaweiai-gallery/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── huaweigallery/
@@ -259,7 +259,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.huaweigallery.service;
+package io.github.partmeai.huaweigallery.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -314,9 +314,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.huaweigallery.controller;
+package io.github.partmeai.huaweigallery.controller;
 
-import com.github.partmeai.huaweigallery.service.ChatService;
+import io.github.partmeai.huaweigallery.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -355,7 +355,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.huaweigallery;
+package io.github.partmeai.huaweigallery;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -376,7 +376,7 @@ public class SpringAiHuaweiGalleryApplication {
 ```bash
 export HUAWEI_API_KEY=your-api-key
 export HUAWEI_SECRET_KEY=your-secret-key
-cd spring-ai-huawei-gallery
+cd spring-ai-huaweiai-gallery
 mvn spring-boot:run
 ```
 
@@ -386,7 +386,7 @@ mvn spring-boot:run
 export HUAWEI_API_KEY=your-api-key
 export HUAWEI_SECRET_KEY=your-secret-key
 mvn clean package -DskipTests
-java -jar target/spring-ai-huawei-gallery-1.0.0-SNAPSHOT.jar
+java -jar target/spring-ai-huaweiai-gallery-1.0.0-SNAPSHOT.jar
 ```
 
 ## 五、完整示例
@@ -486,7 +486,7 @@ public class HuaweiGalleryClient {
 ```bash
 export HUAWEI_API_KEY=your-api-key
 export HUAWEI_SECRET_KEY=your-secret-key
-cd spring-ai-huawei-gallery
+cd spring-ai-huaweiai-gallery
 mvn spring-boot:run
 ```
 
@@ -520,7 +520,7 @@ curl -X POST http://localhost:8080/api/chat \
 
 - 华为云 AI Gallery：https://www.huaweicloud.com/
 - Spring AI Huawei Gallery：参考官方文档
-- 示例模块：spring-ai-huawei-gallery
+- 示例模块：spring-ai-huaweiai-gallery
 
 ### 8.1 许可证
 

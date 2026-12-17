@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-oci-genai
-**本地路径**：`spring-ai-oci-genai/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-oci-genai-cohere
+**本地路径**：`spring-ai-oci-genai-cohere/`
 
 ---
 

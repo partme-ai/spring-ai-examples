@@ -169,7 +169,7 @@ spring-ai-ollama-audio-whisper/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── whisper/
@@ -343,7 +343,7 @@ logging:
 ### 4.3 WhisperService 接口设计
 
 ```java
-package com.github.partmeai.whisper.service;
+package io.github.partmeai.whisper.service;
 
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -381,9 +381,9 @@ public interface WhisperService {
 ### 4.4 WhisperServiceImpl 实现
 
 ```java
-package com.github.partmeai.whisper.service.impl;
+package io.github.partmeai.whisper.service.impl;
 
-import com.github.partmeai.whisper.service.WhisperService;
+import io.github.partmeai.whisper.service.WhisperService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -528,9 +528,9 @@ public class WhisperServiceImpl implements WhisperService {
 ### 4.5 AudioController 设计
 
 ```java
-package com.github.partmeai.whisper.controller;
+package io.github.partmeai.whisper.controller;
 
-import com.github.partmeai.whisper.service.WhisperService;
+import io.github.partmeai.whisper.service.WhisperService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -588,7 +588,7 @@ public class AudioController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.whisper;
+package io.github.partmeai.whisper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

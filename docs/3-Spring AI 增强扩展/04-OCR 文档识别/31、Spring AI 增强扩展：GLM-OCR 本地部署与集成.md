@@ -106,7 +106,7 @@ spring-ai-ollama-ocr-glm/
 ├── README.md                                  # 项目说明
 ├── .gitignore
 └── src/main/
-    ├── java/com/github/teachingai/ollama/
+    ├── java/io/github/partmeai/ollama/
     │   ├── SpringAiOllamaOcrGlmApplication.java       # 启动类
     │   ├── config/
     │   │   ├── SwaggerConfig.java             # Swagger 配置
@@ -222,7 +222,7 @@ logging.config=classpath:conf/log4j2-dev.xml
 **SpringAiOllamaOcrGlmApplication.java**
 
 ```java
-package com.github.partmeai.ollama;
+package io.github.partmeai.ollama;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -241,7 +241,7 @@ public class SpringAiOllamaOcrGlmApplication {
 **OcrRequest.java**
 
 ```java
-package com.github.partmeai.ollama.request;
+package io.github.partmeai.ollama.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -276,7 +276,7 @@ public class OcrRequest {
 **OcrResponse.java**
 
 ```java
-package com.github.partmeai.ollama.response;
+package io.github.partmeai.ollama.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -323,9 +323,9 @@ public class OcrResponse {
 **GlmOcrService.java**
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
-import com.github.partmeai.ollama.response.OcrResponse;
+import io.github.partmeai.ollama.response.OcrResponse;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.chat.messages.Media;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -400,11 +400,11 @@ public class GlmOcrService {
 **OcrController.java**
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.request.OcrRequest;
-import com.github.partmeai.ollama.response.OcrResponse;
-import com.github.partmeai.ollama.service.GlmOcrService;
+import io.github.partmeai.ollama.request.OcrRequest;
+import io.github.partmeai.ollama.response.OcrResponse;
+import io.github.partmeai.ollama.service.GlmOcrService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;

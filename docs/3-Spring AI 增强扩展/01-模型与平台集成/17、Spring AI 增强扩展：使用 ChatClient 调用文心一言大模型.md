@@ -13,23 +13,23 @@ spring-ai-qianfan/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
-│   │   │               └── qianfan/
+│   │   │           └── partmeai/
+│   │   │               └── baidu/qianfan/
 │   │   │                   ├── controller/
 │   │   │                   │   ├── ChatController.java
 │   │   │                   │   └── EmbeddingController.java
-│   │   │                   └── SpringAiQianfanApplication.java
+│   │   │                   └── SpringAiBaiduAiQianfanApplication.java
 │   │   └── resources/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
-│                       └── qianfan/
-│                           └── SpringAiQianfanApplicationTests.java
+│                   └── partmeai/
+│                       └── baidu/qianfan/
+│                           └── SpringAiBaiduAiQianfanApplicationTests.java
 ├── .gitignore
 ├── README.md
 ├── mvnw

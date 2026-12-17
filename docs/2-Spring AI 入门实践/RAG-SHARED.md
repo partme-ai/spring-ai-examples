@@ -1,6 +1,6 @@
 # 用同一组接口验证 17 个向量库
 
-每个 `spring-ai-ollama-rag-*` 应用只启动一个存储后端。启动类通过 `@Import(RagConfiguration.class)` 注册 [RagController](../../spring-ai-common/src/main/java/com/github/partmeai/examples/rag/RagController.java)。Spring AI 的 `VectorStore` 负责写入和相似度检索，`ChatClient` 使用召回内容生成回答。测试中的 `SimpleVectorStore` 用于演示算法，不代表外部数据库可用。
+每个 `spring-ai-ollama-rag-*` 应用只启动一个存储后端。启动类通过 `@Import(RagConfiguration.class)` 注册 [RagController](../../spring-ai-common/src/main/java/io/github/partmeai/examples/rag/RagController.java)。Spring AI 的 `VectorStore` 负责写入和相似度检索，`ChatClient` 使用召回内容生成回答。测试中的 `SimpleVectorStore` 用于演示算法，不代表外部数据库可用。
 
 ```mermaid
 flowchart LR

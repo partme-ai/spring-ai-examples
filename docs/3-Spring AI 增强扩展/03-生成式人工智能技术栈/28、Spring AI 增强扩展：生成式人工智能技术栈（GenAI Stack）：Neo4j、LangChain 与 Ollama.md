@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-genai-stack
-**本地路径**：`spring-ai-genai-stack/`
+**相关示例**：[Spring AI 集成 Neo4j](../../../spring-ai-ollama-rag-neo4j/)
+**本文示例目录**：`spring-ai-genai-stack/`
 
 ### 1.3 核心功能
 
@@ -70,7 +70,7 @@ spring-ai-genai-stack/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── genai/
@@ -329,7 +329,7 @@ server:
 ### 4.5 Neo4j 配置
 
 ```java
-package com.github.partmeai.genai.config;
+package io.github.partmeai.genai.config;
 
 import org.neo4j.driver.AuthTokens;
 import org.neo4j.driver.Driver;
@@ -376,7 +376,7 @@ public class Neo4jConfig {
 ### 4.6 RAG 服务
 
 ```java
-package com.github.partmeai.genai.service;
+package io.github.partmeai.genai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
@@ -462,9 +462,9 @@ public class RagService {
 ### 4.7 REST 控制器
 
 ```java
-package com.github.partmeai.genai.controller;
+package io.github.partmeai.genai.controller;
 
-import com.github.partmeai.genai.service.RagService;
+import io.github.partmeai.genai.service.RagService;
 import org.springframework.ai.document.Document;
 import org.springframework.web.bind.annotation.*;
 
@@ -507,7 +507,7 @@ public class RagController {
 ### 4.8 主应用类
 
 ```java
-package com.github.partmeai.genai;
+package io.github.partmeai.genai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

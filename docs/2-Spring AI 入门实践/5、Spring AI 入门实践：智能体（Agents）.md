@@ -57,7 +57,7 @@ spring-ai-ollama-agent/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── agent/
@@ -198,7 +198,7 @@ server:
 ### 4.5 计算器工具
 
 ```java
-package com.github.partmeai.agent.tools;
+package io.github.partmeai.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -234,7 +234,7 @@ public class CalculatorTool {
 ### 4.6 天气查询工具
 
 ```java
-package com.github.partmeai.agent.tools;
+package io.github.partmeai.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -278,7 +278,7 @@ public class WeatherTool {
 ### 4.7 日期时间工具
 
 ```java
-package com.github.partmeai.agent.tools;
+package io.github.partmeai.agent.tools;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Component;
@@ -309,7 +309,7 @@ public class DateTimeTool {
 ### 4.8 智能体配置
 
 ```java
-package com.github.partmeai.agent.config;
+package io.github.partmeai.agent.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatModel;
@@ -331,7 +331,7 @@ public class AgentConfig {
 ### 4.9 智能体服务
 
 ```java
-package com.github.partmeai.agent.service;
+package io.github.partmeai.agent.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.ChatOptions;
@@ -396,9 +396,9 @@ public class AgentService {
 ### 4.10 REST 控制器
 
 ```java
-package com.github.partmeai.agent.controller;
+package io.github.partmeai.agent.controller;
 
-import com.github.partmeai.agent.service.AgentService;
+import io.github.partmeai.agent.service.AgentService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;

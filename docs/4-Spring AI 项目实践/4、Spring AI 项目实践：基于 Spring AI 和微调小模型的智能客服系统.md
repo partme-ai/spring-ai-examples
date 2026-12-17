@@ -43,11 +43,11 @@ flowchart TD
 
 | 文件 | 作用 |
 | --- | --- |
-| [SupportController](../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/SupportController.java) | 校验消息与选单参数，按 HTTP 会话保存对话 |
-| [SupportAgent](../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/SupportAgent.java) | 识别诉求、检查动作、切换订单并控制交接 |
-| [OrderTools](../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/OrderTools.java) | 注册 `get_shipping`、`get_refund`，校验可访问的订单 |
+| [SupportController](../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/SupportController.java) | 校验消息与选单参数，按 HTTP 会话保存对话 |
+| [SupportAgent](../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/SupportAgent.java) | 识别诉求、检查动作、切换订单并控制交接 |
+| [OrderTools](../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/OrderTools.java) | 注册 `get_shipping`、`get_refund`，校验可访问的订单 |
 | [政策样本](../../spring-ai-project-customer-service/src/main/resources/watch-policies.json) | 通过本地知识库提供带版本的政策依据 |
-| [ModelClient](../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/ModelClient.java) | 向本机预测服务提交当前文本、历史与状态 |
+| [ModelClient](../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/ModelClient.java) | 向本机预测服务提交当前文本、历史与状态 |
 
 ## 四、实现步骤
 
@@ -127,7 +127,7 @@ Snapshot lookup(String name, String orderRef, Set<String> allowed) {
 
 ### 4.6 实现知识查询
 
-[KnowledgeBase.java](../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/KnowledgeBase.java) 启动时读取 `watch-policies.json`。查询时按上海时区的当天日期筛选条款，生效日当天可用，到期日当天失效。多条政策同时有效时选最近生效的一条。
+[KnowledgeBase.java](../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/KnowledgeBase.java) 启动时读取 `watch-policies.json`。查询时按上海时区的当天日期筛选条款，生效日当天可用，到期日当天失效。多条政策同时有效时选最近生效的一条。
 
 ```java
 Optional<Article> find(String intent, LocalDate date) {
@@ -414,8 +414,8 @@ python3.13 -B spring-ai-project-customer-service/scripts/verify-api.py --model
 
 | 职责 | 建议复用的已有实现 | 后续要验证的行为 |
 | --- | --- | --- |
-| API、会话与路由 | [Ollama Chat 示例](../../spring-ai-ollama-chat/)与[微调控制器](../../spring-ai-ollama-fine-tuning/src/main/java/com/github/teachingai/ollama/controller/ChatController.java) | 绑定可信身份和会话，话题变化时清理旧业务状态，客户端无法任意切模型 |
-| 知识检索 | [公共 RagController](../../spring-ai-common/src/main/java/com/github/partmeai/examples/rag/RagController.java)与 [RAG 共用说明](../2-Spring%20AI%20入门实践/RAG-SHARED.md) | 过滤租户、产品和有效期，保留引用，证据冲突时停止承诺 |
+| API、会话与路由 | [Ollama Chat 示例](../../spring-ai-ollama-chat/)与[微调控制器](../../spring-ai-ollama-fine-tuning/src/main/java/io/github/partmeai/ollama/controller/ChatController.java) | 绑定可信身份和会话，话题变化时清理旧业务状态，客户端无法任意切模型 |
+| 知识检索 | [公共 RagController](../../spring-ai-common/src/main/java/io/github/partmeai/examples/rag/RagController.java)与 [RAG 共用说明](../2-Spring%20AI%20入门实践/RAG-SHARED.md) | 过滤租户、产品和有效期，保留引用，证据冲突时停止承诺 |
 | 工具与动作校验 | [Ollama 工具示例](../../spring-ai-ollama-tools/)和 [MCP WebMVC 客户端](../../spring-ai-ollama-mcp-webmvc-client/) | 只读模拟工具优先，校验名称、参数、归属、频率、超时与重试 |
 | 观测与回放 | [Prometheus 示例](../../spring-ai-ollama-observation-prometheus/)和 [Langfuse 示例](../../spring-ai-ollama-observation-langfuse/) | 仅记录必要的脱敏指标、版本、失败原因和耗时，默认关闭原文采集 |
 | 人工交接 | 示例中的交接状态 | 输出已核验事实、缺失信息、用户诉求和已尝试动作，交接成功后停止自动回复 |

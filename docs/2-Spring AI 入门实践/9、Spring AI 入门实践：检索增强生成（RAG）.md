@@ -72,7 +72,7 @@ spring-ai-ollama-rag-chroma/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -88,7 +88,7 @@ spring-ai-ollama-rag-chroma/
 │   │       └── log4j2.xml
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
 │                   └── partmeai/
 │                       └── ollama/
@@ -290,14 +290,14 @@ server:
 logging:
   level:
     root: INFO
-    com.github.partmeai: DEBUG
+    io.github.partmeai: DEBUG
     org.springframework.ai: DEBUG
 ```
 
 ### 4.5 RAG 配置类
 
 ```java
-package com.github.partmeai.ollama.config;
+package io.github.partmeai.ollama.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -327,7 +327,7 @@ public class RagConfig {
 ### 4.6 RAG 服务类
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -454,9 +454,9 @@ public class RagService {
 ### 4.7 REST 控制器
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.service.RagService;
+import io.github.partmeai.ollama.service.RagService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;

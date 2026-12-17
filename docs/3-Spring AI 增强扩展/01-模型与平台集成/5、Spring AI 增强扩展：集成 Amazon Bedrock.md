@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-bedrock
-**本地路径**：`spring-ai-bedrock/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-amazon-bedrock
+**本地路径**：`spring-ai-amazon-bedrock/`
 
 ### 1.3 核心功能
 
@@ -75,7 +75,7 @@ spring-ai-amazon-bedrock/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── bedrock/
@@ -339,7 +339,7 @@ server:
 ### 4.5 天气查询工具
 
 ```java
-package com.github.partmeai.bedrock.tool;
+package io.github.partmeai.bedrock.tool;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -373,7 +373,7 @@ public class WeatherTool {
 ### 4.6 对话服务
 
 ```java
-package com.github.partmeai.bedrock.service;
+package io.github.partmeai.bedrock.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallbackProvider;
@@ -427,7 +427,7 @@ public class ChatService {
 ### 4.7 RAG 服务
 
 ```java
-package com.github.partmeai.bedrock.service;
+package io.github.partmeai.bedrock.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
@@ -502,10 +502,10 @@ public class RagService {
 ### 4.8 REST 控制器
 
 ```java
-package com.github.partmeai.bedrock.controller;
+package io.github.partmeai.bedrock.controller;
 
-import com.github.partmeai.bedrock.service.ChatService;
-import com.github.partmeai.bedrock.service.RagService;
+import io.github.partmeai.bedrock.service.ChatService;
+import io.github.partmeai.bedrock.service.RagService;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.web.bind.annotation.*;
 
@@ -573,7 +573,7 @@ public class ChatController {
 ### 4.9 主应用类和配置
 
 ```java
-package com.github.partmeai.bedrock;
+package io.github.partmeai.bedrock;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.InMemoryVectorStore;

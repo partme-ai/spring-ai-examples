@@ -164,7 +164,7 @@ ollama show "$TAG" --modelfile
 
 ### 4.6 使用 Spring AI 调用微调模型
 
-下面的例子来自 [ChatController](../../spring-ai-ollama-fine-tuning/src/main/java/com/github/teachingai/ollama/controller/ChatController.java)。切换模型后，Java 端仍使用同一套调用方式。
+下面的例子来自 [ChatController](../../spring-ai-ollama-fine-tuning/src/main/java/io/github/partmeai/ollama/controller/ChatController.java)。切换模型后，Java 端仍使用同一套调用方式。
 
 **简单对话**
 

@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-mistral
-**本地路径**：`spring-ai-mistral/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-mistralai
+**本地路径**：`spring-ai-mistralai/`
 
 ---
 

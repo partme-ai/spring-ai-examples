@@ -79,9 +79,9 @@ spring-ai-ollama-audio-edgetts/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioEdgettsApplication.java
 │   │   │                   ├── controller/

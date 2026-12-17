@@ -38,7 +38,7 @@ ollama run moondream
 
 ```
 spring-ai-ollama-vision/
-├── src/main/java/com/github/teachingai/ollama/
+├── src/main/java/io/github/partmeai/ollama/
 │   ├── controller/
 │   │   └── VisionController.java
 │   └── SpringAiOllamaApplication.java

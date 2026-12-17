@@ -58,7 +58,7 @@ spring-ai-azure-openai/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── azureopenai/
@@ -283,7 +283,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.azureopenai.service;
+package io.github.partmeai.azureopenai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -352,9 +352,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.azureopenai.controller;
+package io.github.partmeai.azureopenai.controller;
 
-import com.github.partmeai.azureopenai.service.ChatService;
+import io.github.partmeai.azureopenai.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -399,7 +399,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.azureopenai;
+package io.github.partmeai.azureopenai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

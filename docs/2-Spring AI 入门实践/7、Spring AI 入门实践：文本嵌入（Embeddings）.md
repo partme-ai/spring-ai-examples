@@ -58,7 +58,7 @@ spring-ai-ollama-embedding/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -248,7 +248,7 @@ server:
 ### 4.4 嵌入服务接口
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
 import java.util.List;
 
@@ -267,7 +267,7 @@ public interface IEmbeddingService {
 ### 4.5 Ollama 嵌入服务实现
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.embedding.EmbeddingResponse;
@@ -329,9 +329,9 @@ public class OllamaEmbeddingService implements IEmbeddingService {
 ### 4.6 REST 控制器
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.service.IEmbeddingService;
+import io.github.partmeai.ollama.service.IEmbeddingService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 

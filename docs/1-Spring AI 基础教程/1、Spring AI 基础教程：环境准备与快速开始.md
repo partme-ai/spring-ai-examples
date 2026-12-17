@@ -12,6 +12,8 @@ Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spr
 **GitHub**：https://github.com/partme-ai/spring-ai-examples
 **本地路径**：项目根目录
 
+本文从零创建一个 `spring-ai-demo` 项目，接口以 `/api/chat` 开头。如果想先运行仓库中的示例，可以直接看第 6.1.5 节中 [spring-ai-ollama-generation](../../spring-ai-ollama-generation/) 的运行方法。
+
 ### 1.3 核心功能
 
 - ✅ **环境搭建指南**：详细的 Java、Maven、IDE 安装配置步骤
@@ -27,10 +29,10 @@ Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spr
 
 | 组件                | 版本      | 说明           |
 | ----------------- | ------- | ------------ |
-| **Spring Boot**   | 3.5.6   | Java 企业级应用框架 |
-| **Spring AI**     | 1.1.4   | AI 模型集成框架    |
+| **Spring Boot**   | 4.2.0   | Java 企业级应用框架 |
+| **Spring AI**     | 2.1.0   | AI 模型集成框架    |
 | **Java**          | 17+     | 编程语言和运行环境    |
-| **Maven**         | 3.6+    | 项目构建和依赖管理    |
+| **Maven**         | 3.9.x    | 项目构建和依赖管理    |
 | **Ollama**        | 最新版     | 本地 AI 模型运行环境 |
 | **IntelliJ IDEA** | 2023.3+ | 推荐的 Java IDE |
 
@@ -40,16 +42,16 @@ Spring AI 环境准备与快速开始教程旨在帮助开发者快速上手 Spr
 
 | 组件              | 最低要求       | 推荐版本       | 说明                              |
 | --------------- | ---------- | ---------- | ------------------------------- |
-| **Java**        | JDK 17     | JDK 21     | Spring Boot 3.5.x 要求 Java 17+   |
-| **构建工具**        | Maven 3.6+ | Maven 3.9+ | 或 Gradle 7.0+                   |
-| **Spring Boot** | 3.5.x      | 3.5.6      | 本仓库父 POM 为 3.5.6                |
-| **Spring AI**   | 1.1.x      | 1.1.4      | 本仓库 `spring-ai.version` 为 1.1.4 |
+| **Java**        | JDK 17     | JDK 21     | Spring Boot 4.2.x 要求 Java 17+   |
+| **构建工具**        | Maven 3.6.3 | Maven 3.9.x | 本项目使用 Maven 构建 |
+| **Spring Boot** | 4.2.x      | 4.2.0      | 本仓库父 POM 为 4.2.0                |
+| **Spring AI**   | 2.1.x      | 2.1.0      | 本仓库 `spring-ai.version` 为 2.1.0 |
 | **内存**          | 4GB RAM    | 8GB RAM    | 运行 Ollama 模型需要额外内存              |
 | **磁盘空间**        | 2GB        | 5GB+       | 存储模型文件和依赖库                      |
 
 ### 2.2 网络环境要求
 
-- **Ollama 本地运行**：无需外部网络，模型文件本地存储
+- **Ollama 本地运行**：模型下载后可以离线运行，模型文件本地存储
 - **使用云 AI 服务**：需要访问 OpenAI、Anthropic 等服务的网络环境
 - **Maven 仓库访问**：需要能访问 Maven Central 或阿里云镜像仓库
 
@@ -82,7 +84,7 @@ Spring AI 采用分层架构设计，从上到下分为应用层、核心层和�
 ┌─────────────────────────────────────────────────────────────┐
 │                    Spring AI 应用层                          │
 ├─────────────────────────────────────────────────────────────┤
-│  ChatClient │ EmbeddingClient │ ImageClient │ AudioClient   │
+│  ChatClient │ ChatModel │ EmbeddingModel │ ImageModel       │
 ├─────────────────────────────────────────────────────────────┤
 │                    Spring AI 核心层                          │
 ├─────────────────────────────────────────────────────────────┤
@@ -96,7 +98,7 @@ Spring AI 采用分层架构设计，从上到下分为应用层、核心层和�
 
 **架构说明**：
 
-- **应用层**：提供面向开发者的客户端接口，如 ChatClient、EmbeddingClient 等
+- **应用层**：提供面向开发者的客户端和模型接口，如 ChatClient、ChatModel、EmbeddingModel 等
 - **核心层**：包含提示模板、结构化输出、对话记忆等核心功能组件
 - **模型适配层**：对接各种 AI 模型提供商，实现统一的 API 抽象
 
@@ -163,8 +165,8 @@ spring-ai-demo/
 #### 3.5.4 配置层 (`AiConfig.java`)
 
 - **位置**：`src/main/java/com/example/config/AiConfig.java`
-- **作用**：配置 AI 相关参数，如模型选择、超时设置、重试策略等
-- **关键注解**：`@Configuration`、`@ConfigurationProperties`
+- **作用**：使用配置文件中的服务地址和模型参数创建 Ollama 客户端和聊天模型
+- **关键注解**：`@Configuration`、`@Bean`
 
 #### 3.5.5 配置文件
 
@@ -217,7 +219,7 @@ java -version
 # 检查 Maven 版本
 mvn -version
 
-# 如果未安装，请下载安装 Maven 3.6+
+# 如果未安装，请下载安装 Maven 3.9.x
 # 下载地址：https://maven.apache.org/download.cgi
 # 或使用包管理器安装：
 # Ubuntu/Debian: sudo apt install maven
@@ -239,7 +241,7 @@ Ollama 允许在本地运行 AI 模型，避免依赖外部 API 服务：
 
 ```bash
 # macOS 安装
-curl -fsSL https://ollama.com/install.sh | sh
+# 下载地址：https://ollama.com/download
 
 # Linux 安装
 # Ubuntu/Debian:
@@ -253,184 +255,86 @@ sudo snap install ollama
 # 验证安装
 ollama --version
 
-# 下载测试模型（约 4GB）
-ollama pull qwen3.5:7b
-
-# 启动 Ollama 服务
+# 启动 Ollama 服务（已启动可跳过）
 ollama serve
+
+# 另开一个终端，下载测试模型
+ollama pull qwen3:0.6b
+ollama list
 ```
 
 ### 4.2 依赖配置 (`pom.xml`)
 
-Spring AI 项目使用 Maven 进行依赖管理，核心配置如下：
+按照第 3.4 节的目录结构创建 `spring-ai-demo` 项目，在项目根目录新建 `pom.xml`。先引入 Spring MVC、Ollama 和 Actuator，后面用到会话记忆和向量数据库时再添加相应的依赖。
 
 ```xml
-<dependencies>
-    <!-- For Spring AI Common -->
-    <dependency>
-        <groupId>com.github.partmeai</groupId>
-        <artifactId>spring-ai-common</artifactId>
-        <version>${revision}</version>
-    </dependency>
-    <!-- For Chat Completion & Embedding -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-ollama</artifactId>
-        <exclusions>
-            <exclusion>
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.example</groupId>
+    <artifactId>spring-ai-demo</artifactId>
+    <version>1.0.0</version>
+
+    <properties>
+        <java.version>17</java.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-ollama</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-autoconfigure-retry</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-logging</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-autoconfigure-retry</artifactId>
-    </dependency>
-    <!-- For Chat Memory -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-model-chat-memory-repository-jdbc</artifactId>
-    </dependency>
-    <!-- For Vector Store  -->
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-azure-cosmos-db</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-cassandra</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-chroma</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-couchbase</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-elasticsearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-gemfire</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mariadb</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-milvus</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-mongodb-atlas</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-neo4j</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-opensearch</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-oracle</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-pinecone</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-redis</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-typesense</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.ai</groupId>
-        <artifactId>spring-ai-starter-vector-store-weaviate</artifactId>
-    </dependency>
-    <!-- For Log4j2 -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-log4j2</artifactId>
-    </dependency>
-    <!-- For Knife4j -->
-    <dependency>
-        <groupId>com.github.xiaoymin</groupId>
-        <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-        <exclusions>
-            <exclusion>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            </exclusion>
-        </exclusions>
-    </dependency>
-    <dependency>
-        <groupId>org.springdoc</groupId>
-        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-        <version>${springdoc.version}</version>
-    </dependency>
-    <!-- For Embed Undertow -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-undertow</artifactId>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-test</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-devtools</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <!-- For Testcontainers : https://testcontainers.com/ -->
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>ollama</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>typesense</artifactId>
-        <scope>test</scope>
-    </dependency>
-    <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>junit-jupiter</artifactId>
-        <scope>test</scope>
-    </dependency>
-</dependencies>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
 ```
 
 ### 4.3 应用配置 (`application.properties`)
 
-Spring AI 应用的核心配置文件：
+在 `src/main/resources/application.properties` 中配置 Ollama 服务地址和模型名称。
 
 ```properties
 # ====================
@@ -438,12 +342,12 @@ Spring AI 应用的核心配置文件：
 # ====================
 
 # Ollama 服务地址（默认端口 11434）
-spring.ai.ollama.base-url=http://localhost:11434
+spring.ai.ollama.base-url=${OLLAMA_BASE_URL:http://localhost:11434}
 
 # 聊天模型配置
-spring.ai.ollama.chat.options.model=qwen3.5:7b
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.7
-spring.ai.ollama.chat.options.max-tokens=2048
+spring.ai.ollama.chat.options.num-predict=2048
 spring.ai.ollama.chat.options.top-p=0.9
 
 # ====================
@@ -456,6 +360,10 @@ server.port=8080
 # 应用名称
 spring.application.name=spring-ai-demo
 
+# 开启健康检查和应用信息端点
+management.endpoints.web.exposure.include=health,info
+management.endpoint.health.probes.enabled=true
+
 # 日志配置
 logging.level.org.springframework.ai=INFO
 logging.level.com.example=DEBUG
@@ -465,16 +373,17 @@ logging.level.com.example=DEBUG
 # ====================
 
 # HTTP 客户端配置
-spring.ai.ollama.client.connection-timeout=30s
-spring.ai.ollama.client.read-timeout=60s
-spring.ai.ollama.client.max-connections=50
+spring.http.clients.connect-timeout=30s
+spring.http.clients.read-timeout=60s
 
 # 重试配置
 spring.ai.retry.max-attempts=3
 spring.ai.retry.backoff.initial-interval=1000
-spring.ai.retry.backoff.multiplier=2.0
+spring.ai.retry.backoff.multiplier=2
 spring.ai.retry.backoff.max-interval=10000
 ```
+
+如果已经下载了其他模型，在启动应用前执行 `export OLLAMA_CHAT_MODEL=gemma3:4b`，将 `gemma3:4b` 换成 `ollama list` 中的模型名即可。
 
 ### 4.4 多环境配置示例
 
@@ -482,9 +391,9 @@ spring.ai.retry.backoff.max-interval=10000
 
 ```properties
 # 开发环境专用配置
-spring.ai.ollama.chat.options.model=qwen3.5:7b
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.8
-spring.ai.ollama.chat.options.max-tokens=1024
+spring.ai.ollama.chat.options.num-predict=1024
 
 # 开发环境日志级别
 logging.level.org.springframework.ai=DEBUG
@@ -498,9 +407,9 @@ server.port=8081
 
 ```properties
 # 生产环境专用配置
-spring.ai.ollama.chat.options.model=qwen3.5:14b
+spring.ai.ollama.chat.options.model=${OLLAMA_CHAT_MODEL:qwen3:0.6b}
 spring.ai.ollama.chat.options.temperature=0.5
-spring.ai.ollama.chat.options.max-tokens=4096
+spring.ai.ollama.chat.options.num-predict=4096
 
 # 生产环境日志级别
 logging.level.org.springframework.ai=WARN
@@ -509,15 +418,18 @@ logging.level.com.example=INFO
 # 生产环境服务端口
 server.port=8080
 
-# 生产环境连接池配置
-spring.ai.ollama.client.max-connections=100
-spring.ai.ollama.client.connection-timeout=60s
-spring.ai.ollama.client.read-timeout=120s
+# 生产环境连接超时配置
+spring.http.clients.connect-timeout=60s
+spring.http.clients.read-timeout=120s
 ```
 
 ### 4.5 其他 AI 模型配置示例
 
+使用 Ollama 可以跳过本节。切换到其他模型时，需要同时更换对应的 Starter 和配置。第 4.9 节的 `AiConfig` 只用于 Ollama。
+
 #### 4.5.1 OpenAI 配置
+
+使用 `spring-ai-starter-model-openai`，模型名按账号实际可用的模型填写。
 
 ```properties
 # OpenAI 配置
@@ -527,6 +439,8 @@ spring.ai.openai.chat.options.temperature=0.7
 ```
 
 #### 4.5.2 Anthropic 配置
+
+使用 `spring-ai-starter-model-anthropic`，模型名按账号实际可用的模型填写。
 
 ```properties
 # Anthropic 配置
@@ -563,13 +477,14 @@ public class SpringAiDemoApplication {
      */
     public static void main(String[] args) {
         // 启动 Spring Boot 应用
-        SpringApplication.run(SpringAiDemoApplication.class, args);
+        String port = SpringApplication.run(SpringAiDemoApplication.class, args)
+                .getEnvironment().getProperty("local.server.port");
         
         // 应用启动后的日志输出
         System.out.println("=========================================");
         System.out.println("Spring AI Demo 应用启动成功！");
-        System.out.println("服务地址: http://localhost:8080");
-        System.out.println("健康检查: http://localhost:8080/api/chat/health");
+        System.out.println("服务地址: http://localhost:" + port);
+        System.out.println("健康检查: http://localhost:" + port + "/api/chat/health");
         System.out.println("=========================================");
     }
 }
@@ -585,6 +500,7 @@ package com.example.controller;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.web.bind.annotation.*;
 
@@ -614,20 +530,30 @@ public class ChatController {
         this.chatModel = chatModel;
     }
 
+    public record GenerateRequest(String message, Double temperature, Integer max_tokens) {
+    }
+
     /**
      * 文本生成接口
      * 
-     * @param request 包含 message 字段的 JSON 请求体
+     * @param request 包含 message 和可选参数 temperature、max_tokens的 JSON 请求体
      * @return 包含生成结果和元数据的 JSON 响应
      */
     @PostMapping("/generate")
-    public Map<String, Object> generateText(@RequestBody Map<String, String> request) {
+    public Map<String, Object> generateText(@RequestBody GenerateRequest request) {
         try {
             // 1. 获取用户输入，默认为"你好！"
-            String message = request.getOrDefault("message", "你好！");
+            String message = request.message() == null ? "你好！" : request.message();
             
-            // 2. 创建提示，包含用户消息
-            Prompt prompt = new Prompt(new UserMessage(message));
+            // 2. 在原有模型配置的基础上，设置本次请求的参数
+            ChatOptions.Builder<?> options = chatModel.getOptions().mutate();
+            if (request.temperature() != null) {
+                options.temperature(request.temperature());
+            }
+            if (request.max_tokens() != null) {
+                options.maxTokens(request.max_tokens());
+            }
+            Prompt prompt = new Prompt(new UserMessage(message), options.build());
             
             // 3. 调用 AI 模型生成响应
             ChatResponse response = chatModel.call(prompt);
@@ -637,14 +563,14 @@ public class ChatController {
                 "success", true,
                 "message", response.getResult().getOutput().getText(),
                 "usage", response.getMetadata().getUsage(),
-                "model", "qwen3.5:7b",  // 实际应从配置中读取
+                "model", response.getMetadata().getModel(),
                 "timestamp", LocalDateTime.now().toString()
             );
         } catch (Exception e) {
             // 5. 错误处理
             return Map.of(
                 "success", false,
-                "error", e.getMessage(),
+                "error", java.util.Objects.toString(e.getMessage(), "生成失败"),
                 "timestamp", LocalDateTime.now().toString()
             );
         }
@@ -751,7 +677,8 @@ public class ChatService {
         return Map.of(
             "content", response.getResult().getOutput().getText(),
             "usage", response.getMetadata().getUsage(),
-            "finishReason", response.getResult().getOutput().getFinishReason()
+            "finishReason", java.util.Objects.toString(
+                    response.getResult().getMetadata().getFinishReason(), "")
         );
     }
 
@@ -771,18 +698,19 @@ public class ChatService {
 
 ### 4.9 配置类实现
 
-配置类用于自定义 AI 相关配置：
+引入 Ollama Starter 后，Spring AI 会自动创建 `OllamaApi` 和 `OllamaChatModel`。如果需要自己配置这两个 Bean，可以按下面的方式实现。
 
 ```java
 package com.example.config;
 
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
-import org.springframework.ai.ollama.api.OllamaOptions;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.ai.model.ollama.autoconfigure.OllamaChatProperties;
+import org.springframework.ai.model.ollama.autoconfigure.OllamaConnectionDetails;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.validation.annotation.Validated;
+import org.springframework.core.retry.RetryTemplate;
+import org.springframework.web.client.RestClient;
 
 /**
  * AI 配置类
@@ -790,44 +718,32 @@ import org.springframework.validation.annotation.Validated;
  * 配置 AI 模型相关参数和 Bean
  */
 @Configuration
-@ConfigurationProperties(prefix = "spring.ai.ollama")
-@Validated
 public class AiConfig {
-
-    private String baseUrl = "http://localhost:11434";
-    private ChatOptions chat = new ChatOptions();
 
     /**
      * 创建 OllamaApi Bean
      */
     @Bean
-    public OllamaApi ollamaApi() {
-        return new OllamaApi(baseUrl);
+    public OllamaApi ollamaApi(OllamaConnectionDetails connection,
+                               RestClient.Builder restClientBuilder) {
+        return OllamaApi.builder()
+                .baseUrl(connection.getBaseUrl())
+                .restClientBuilder(restClientBuilder)
+                .build();
     }
 
     /**
      * 创建 OllamaChatModel Bean
      */
     @Bean
-    public OllamaChatModel ollamaChatModel(OllamaApi ollamaApi) {
-        OllamaOptions options = OllamaOptions.builder()
-            .model(chat.getModel())
-            .temperature(chat.getTemperature())
-            .maxTokens(chat.getMaxTokens())
-            .topP(chat.getTopP())
-            .build();
-        
-        return new OllamaChatModel(ollamaApi, options);
-    }
-
-    // Getter 和 Setter 方法
-    public static class ChatOptions {
-        private String model = "qwen3.5:7b";
-        private Double temperature = 0.7;
-        private Integer maxTokens = 2048;
-        private Double topP = 0.9;
-        
-        // getters and setters
+    public OllamaChatModel ollamaChatModel(OllamaApi ollamaApi,
+                                           OllamaChatProperties properties,
+                                           RetryTemplate retryTemplate) {
+        return OllamaChatModel.builder()
+                .ollamaApi(ollamaApi)
+                .options(properties.toOptions())
+                .retryTemplate(retryTemplate)
+                .build();
     }
 }
 ```
@@ -866,10 +782,10 @@ curl -X POST "http://localhost:8080/api/chat/generate" \
   "message": "Spring AI 是 Spring 生态系统中的新一代 AI 应用框架，旨在简化 AI 应用的开发。它提供了统一的 API 来集成各种 AI 模型和服务，让开发者能够轻松构建智能应用。",
   "usage": {
     "promptTokens": 10,
-    "generationTokens": 150,
+    "completionTokens": 150,
     "totalTokens": 160
   },
-  "model": "qwen3.5:7b",
+  "model": "qwen3:0.6b",
   "timestamp": "2026-04-06T15:30:00.123456"
 }
 ```
@@ -925,7 +841,7 @@ curl -X POST "http://localhost:8080/api/chat/batch-generate" \
 
 ### 5.3 API 文档访问
 
-启动应用后，可以通过以下方式访问 API 文档：
+第 4.2 节已经引入 Actuator。需要查看 Swagger UI 和 OpenAPI JSON 时，再添加 `springdoc-openapi-starter-webmvc-ui` 依赖。
 
 - **Swagger UI**：如果集成了 SpringDoc，访问 `http://localhost:8080/swagger-ui.html`
 - **OpenAPI JSON**：访问 `http://localhost:8080/v3/api-docs`
@@ -1067,15 +983,18 @@ public class SpringAIClient {
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String chat(String message) {
-        String url = BASE_URL + "/chat?message={message}";
-        return restTemplate.getForObject(url, String.class, message);
+        Map<String, Object> response = chatCompletion(Map.of("message", message));
+        if (response == null || !Boolean.TRUE.equals(response.get("success"))) {
+            throw new IllegalStateException("AI 调用失败: " + response);
+        }
+        return (String) response.get("message");
     }
 
     public Map<String, Object> chatCompletion(Map<String, Object> request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(request, headers);
-        return restTemplate.postForObject(BASE_URL + "/chat/completions", entity, Map.class);
+        return restTemplate.postForObject(BASE_URL + "/chat/generate", entity, Map.class);
     }
 }
 ```
@@ -1147,7 +1066,10 @@ class SpringAiPythonClient:
                 continue
             
             try:
-                response = self.generate_text(user_input)
+                # 单次生成接口不保存历史，由客户端把前几轮对话一并传入
+                messages = history + [{"role": "user", "content": user_input}]
+                prompt = "\n".join(f"{item['role']}: {item['content']}" for item in messages)
+                response = self.generate_text(prompt)
                 if response.get("success"):
                     ai_response = response["message"]
                     print(f"AI: {ai_response}")
@@ -1186,11 +1108,14 @@ if __name__ == "__main__":
 
 ### 5.7 JavaScript/Node.js 客户端示例
 
+下面的 `streamGenerate` 是流式调用的扩展示例，需要运行环境支持 `EventSource`，并在服务端另外提供 `/api/chat/stream` 接口，以 SSE 返回 `{"chunk":"文本片段"}`。
+
 ```javascript
 const axios = require('axios');
 
 class SpringAiJsClient {
     constructor(baseUrl = 'http://localhost:8080') {
+        this.baseUrl = baseUrl;
         this.client = axios.create({
             baseURL: baseUrl,
             timeout: 30000,
@@ -1297,28 +1222,25 @@ main();
 确保已安装以下组件：
 
 - Java 17+ (`java -version`)
-- Maven 3.6+ (`mvn -version`)
-- Ollama（可选，用于本地模型运行）
+- Maven 3.9.x (`mvn -version`)
+- Ollama（使用远程 Ollama 服务时可跳过本地安装）
 
 #### 6.1.2 下载和准备项目
 
-```bash
-# 克隆项目（如果尚未克隆）
-git clone https://github.com/teaching-ai/spring-ai-examples.git
-cd spring-ai-examples
+按照第四章创建项目后，进入 `spring-ai-demo` 目录。
 
-# 进入项目目录
-cd spring-ai-ollama-generation
+```bash
+cd spring-ai-demo
 ```
 
 #### 6.1.3 启动 Ollama 服务（如使用本地模型）
 
 ```bash
-# 启动 Ollama 服务（后台运行）
+# 启动 Ollama 服务（已启动可跳过）
 ollama serve &
 
 # 下载模型（首次运行需要）
-ollama pull qwen3.5:7b
+ollama pull qwen3:0.6b
 
 # 验证 Ollama 服务
 curl http://localhost:11434/api/tags
@@ -1335,7 +1257,7 @@ mvn spring-boot:run
 
 # 或打包后运行
 mvn clean package -DskipTests
-java -jar target/spring-ai-ollama-generation-0.0.1-SNAPSHOT.jar
+java -jar target/spring-ai-demo-1.0.0.jar
 ```
 
 #### 6.1.5 验证部署
@@ -1350,9 +1272,33 @@ curl -X POST "http://localhost:8080/api/chat/generate" \
   -d '{"message": "Hello, World!"}'
 ```
 
+**直接运行仓库中的文本生成示例**
+
+先按第 6.1.3 节准备好模型。两个项目默认都使用 `8080` 端口，如果已经启动了 `spring-ai-demo`，先停止它。
+
+```bash
+# 克隆项目（如果尚未克隆）
+git clone https://github.com/partme-ai/spring-ai-examples.git
+cd spring-ai-examples
+
+# 在仓库根目录打包并启动
+mvn -pl spring-ai-ollama-generation -am package
+java -jar spring-ai-ollama-generation/target/spring-ai-ollama-generation-1.0.0-SNAPSHOT.jar
+```
+
+另开一个终端，调用 `/ai/generate`，生成的文本在 `generation` 字段中。
+
+```bash
+curl -X POST "http://localhost:8080/ai/generate" \
+  -H "Content-Type: application/json" \
+  -d '{"message": "什么是 Spring Boot？"}'
+```
+
 ## 七、最佳实践
 
 ### 7.1 Docker 容器部署
+
+下面继续以第四章创建的 `spring-ai-demo` 项目为例。
 
 #### 7.1.1 创建 Dockerfile
 
@@ -1367,7 +1313,7 @@ RUN apk add --no-cache bash curl
 WORKDIR /app
 
 # 复制应用 JAR 文件
-COPY target/*.jar app.jar
+COPY target/spring-ai-demo-1.0.0.jar app.jar
 
 # 设置环境变量
 ENV SPRING_PROFILES_ACTIVE=docker
@@ -1403,7 +1349,7 @@ docker images | grep spring-ai-demo
 # 运行容器（连接外部 Ollama 服务）
 docker run -d \
   -p 8080:8080 \
-  -e SPRING_AI_OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+  -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
   --name spring-ai-demo \
   spring-ai-demo:latest
 
@@ -1436,7 +1382,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SPRING_AI_OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
       - SPRING_PROFILES_ACTIVE=docker
     restart: unless-stopped
 
@@ -1448,20 +1394,23 @@ volumes:
 
 ```bash
 # 启动所有服务
-docker-compose up -d
+docker compose up -d
+
+# 首次启动时，在容器内下载模型
+docker compose exec ollama ollama pull qwen3:0.6b
 
 # 查看服务状态
-docker-compose ps
+docker compose ps
 
 # 查看日志
-docker-compose logs -f spring-ai-demo
+docker compose logs -f spring-ai-demo
 ```
 
 ### 7.2 Kubernetes 部署
 
 #### 7.2.1 创建 Kubernetes 部署文件
 
-创建 `spring-ai-deployment.yaml`：
+确保集群内可以访问 `http://ollama-service:11434`，且 Ollama 已下载所需模型。创建 `spring-ai-deployment.yaml`。
 
 ```yaml
 apiVersion: apps/v1
@@ -1548,11 +1497,11 @@ kubectl port-forward service/spring-ai-demo-service 8080:80
 
 **Q1: 如何选择合适的 JDK 版本？**
 
-推荐使用 JDK 17 或 21，这是 Spring Boot 3.x 的官方支持版本。JDK 17 是 LTS（长期支持）版本，稳定性更好；JDK 21 包含更多新特性。
+推荐使用 JDK 17 或 21。本项目使用 JDK 17 编译，执行 `mvn -version` 可以查看 Maven 实际使用的 JDK 版本。
 
 **Q2: Maven 下载依赖很慢怎么办？**
 
-配置阿里云 Maven 镜像可以显著提升下载速度。在 `~/.m2/settings.xml` 中添加：
+配置阿里云 Maven 镜像可以显著提升下载速度。在 `~/.m2/settings.xml` 的 `<mirrors>` 中添加：
 
 ```xml
 <mirror>
@@ -1594,13 +1543,13 @@ ollama list
 **Q1: 应用启动失败，提示连接 Ollama 失败？**
 
 - 确认 Ollama 服务正在运行：`curl http://localhost:11434/api/tags`
-- 检查 `application.yml` 中的 Ollama 地址配置
+- 检查 `application.properties` 中的 Ollama 地址配置
 - 检查防火墙设置
 
 **Q2: 提示 "No qualifying bean of type 'ChatModel'"？**
 
 - 确认已添加 `spring-ai-starter-model-ollama` 依赖
-- 检查 `spring.ai.ollama.chat.enabled` 是否为 true（默认为 true）
+- 如果设置了 `spring.ai.model.chat`，检查它的值是否为 `ollama`
 - 查看启动日志中的自动配置信息
 
 **Q3: 生成的回答总是被截断？**
@@ -1608,7 +1557,7 @@ ollama list
 这通常是因为模型的上下文窗口限制。可以尝试：
 - 使用更大上下文窗口的模型（如 llama3.1:8b）
 - 缩短输入提示词
-- 在 `ChatOptions` 中调整 `maxTokens` 参数
+- 调大 `spring.ai.ollama.chat.options.num-predict`，或在请求中设置 `max_tokens`
 
 ### 7.6 性能优化建议
 
@@ -1616,7 +1565,7 @@ ollama list
 
 - 使用量化模型（如 q4_0、q8_0 版本）
 - 确保有足够的 GPU 显存（使用 NVIDIA GPU 配合 CUDA）
-- 调整模型参数：降低 `maxTokens`，使用更快的采样策略
+- 调整模型参数：降低 `num-predict`，使用更快的采样策略
 
 **Q2: 如何支持并发请求？**
 
@@ -1686,7 +1635,7 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 
 ### 8.5 许可证
 
-本项目采用 **Apache License 2.0** 许可证。
+下面介绍 Apache License 2.0 的主要条款。
 
 #### 8.5.1 Apache License 2.0 主要条款
 
@@ -1707,7 +1656,7 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 
 #### 8.5.3 本项目的许可证使用
 
-本快速开始项目中的所有代码示例均可自由使用、修改和分发，无需额外授权。如在您的项目中使用，请在适当位置保留版权声明。
+[仓库 README](../../README.md#-许可证) 中提到，项目原有说明标注 MIT，当前仓库根目录缺少独立许可证文件。
 
 ### 8.6 致谢
 
@@ -1764,6 +1713,3 @@ OLLAMA_NUM_PARALLEL=4 ollama serve
 - **效果**：信息检索准确率 92%，员工工作效率提升 40%
 - **覆盖**：整合 10 万+ 文档，服务 5000+ 员工
 - **响应**：平均响应时间 < 2 秒
-
-```
-

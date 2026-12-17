@@ -15,7 +15,7 @@
 
 ```
 spring-ai-qianfan/
-├── src/main/java/com/github/teachingai/baidu/qianfan/
+├── src/main/java/io/github/partmeai/baidu/qianfan/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   └── EmbeddingController.java
@@ -107,7 +107,7 @@ spring.ai.qianfan.embedding.options.model=Embedding-V1
 使用百度千帆进行文本生成：
 
 ```java
-package com.github.partmeai.baidu.qianfan.controller;
+package io.github.partmeai.baidu.qianfan.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -196,7 +196,7 @@ public class ChatController {
 使用百度千帆进行文本嵌入计算：
 
 ```java
-package com.github.partmeai.baidu.qianfan.controller;
+package io.github.partmeai.baidu.qianfan.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -230,7 +230,7 @@ public class EmbeddingController {
 以下是一个独立的 Java 客户端示例，用于调用百度千帆 API：
 
 ```java
-package com.github.partmeai.baidu.qianfan.client;
+package io.github.partmeai.baidu.qianfan.client;
 
 import org.springframework.web.client.RestTemplate;
 import java.util.Map;

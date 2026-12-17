@@ -72,9 +72,9 @@ spring-ai-ollama-audio-mars5tts/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioMars5ttsApplication.java
 │   │   │                   ├── controller/

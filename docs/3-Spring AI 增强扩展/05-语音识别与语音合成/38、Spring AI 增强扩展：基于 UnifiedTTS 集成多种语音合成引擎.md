@@ -72,9 +72,9 @@ spring-ai-ollama-audio-unifiedtts/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── ollama/
 │   │   │                   ├── SpringAiOllamaAudioUnifiedttsApplication.java
 │   │   │                   ├── controller/

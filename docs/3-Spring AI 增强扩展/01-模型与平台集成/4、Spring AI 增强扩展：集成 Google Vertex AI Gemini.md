@@ -12,8 +12,8 @@
 
 ### 1.2 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-vertex-ai-gemini
-**本地路径**：`spring-ai-vertex-ai-gemini/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-vertexai-gemini
+**本地路径**：`spring-ai-vertexai-gemini/`
 
 ### 1.3 核心功能
 
@@ -70,7 +70,7 @@ spring-ai-vertexai-gemini/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── vertexai/
@@ -291,7 +291,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.vertexai.service;
+package io.github.partmeai.vertexai.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -332,9 +332,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.vertexai.controller;
+package io.github.partmeai.vertexai.controller;
 
-import com.github.partmeai.vertexai.service.ChatService;
+import io.github.partmeai.vertexai.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -366,7 +366,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.vertexai;
+package io.github.partmeai.vertexai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

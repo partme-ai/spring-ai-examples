@@ -15,7 +15,7 @@ OpenAI 是人工智能领域的领先公司，提供了强大的 GPT 系列大�
 
 ```
 spring-ai-openai/
-├── src/main/java/com/github/teachingai/openai/
+├── src/main/java/io/github/partmeai/openai/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   ├── EmbeddingController.java
@@ -114,7 +114,7 @@ spring.ai.retry.on-client-errors=true
 使用 OpenAI 进行文本生成：
 
 ```java
-package com.github.partmeai.openai.controller;
+package io.github.partmeai.openai.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.ai.openai.OpenAiChatModel;
@@ -193,7 +193,7 @@ public class ChatController {
 使用 DALL-E 模型进行图像生成：
 
 ```java
-package com.github.partmeai.openai.controller;
+package io.github.partmeai.openai.controller;
 
 import org.springframework.ai.image.*;
 import org.springframework.stereotype.Controller;
@@ -227,7 +227,7 @@ public class ImageGenController {
 图像生成请求类：
 
 ```java
-package com.github.partmeai.openai.controller;
+package io.github.partmeai.openai.controller;
 
 public class ImageGenRequest {
     private String prompt;
@@ -247,7 +247,7 @@ public class ImageGenRequest {
 使用 OpenAI 进行文本嵌入计算：
 
 ```java
-package com.github.partmeai.openai.controller;
+package io.github.partmeai.openai.controller;
 
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;

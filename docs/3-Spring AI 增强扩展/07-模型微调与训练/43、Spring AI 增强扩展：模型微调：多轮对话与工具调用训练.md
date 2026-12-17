@@ -150,7 +150,7 @@ python -B spring-ai-ollama-fine-tuning/training/lab.py 11 --output "$LAB/tools-1
 }
 ```
 
-这里假设 B 单正在运输中，便于后面替换查询结果。实际运行 [Java 示例](../../../spring-ai-project-customer-service/src/main/java/com/github/partmeai/support/OrderTools.java)时，A 单运输中，B 单已签收。模型用 `order_ref` 表示建议查询的订单，Java 校验通过后用 `orderRef` 调用工具。
+这里假设 B 单正在运输中，便于后面替换查询结果。实际运行 [Java 示例](../../../spring-ai-project-customer-service/src/main/java/io/github/partmeai/support/OrderTools.java)时，A 单运输中，B 单已签收。模型用 `order_ref` 表示建议查询的订单，Java 校验通过后用 `orderRef` 调用工具。
 
 示例采用 [Transformers 工具对话格式](https://huggingface.co/docs/transformers/en/chat_extras)，`arguments` 是对象。有的接口要求 JSON 字符串或 `tool_call_id`。在训练导入、服务转换和回放中使用同一个映射，验证序列化后能无损还原。候选顺序由服务端确定。若前端没有展示顺序，用户说「第二个」时还应追问。
 

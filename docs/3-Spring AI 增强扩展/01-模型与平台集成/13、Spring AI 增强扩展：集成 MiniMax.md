@@ -62,7 +62,7 @@ spring-ai-minimax/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── minimax/
@@ -274,7 +274,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.minimax.service;
+package io.github.partmeai.minimax.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -315,9 +315,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.minimax.controller;
+package io.github.partmeai.minimax.controller;
 
-import com.github.partmeai.minimax.service.ChatService;
+import io.github.partmeai.minimax.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -349,7 +349,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.minimax;
+package io.github.partmeai.minimax;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

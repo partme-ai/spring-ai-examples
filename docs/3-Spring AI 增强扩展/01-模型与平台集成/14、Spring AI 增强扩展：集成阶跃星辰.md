@@ -15,7 +15,7 @@
 
 ```
 spring-ai-stepfun/
-├── src/main/java/com/github/hiwepy/stepfun/
+├── src/main/java/io/github/partmeai/stepfun/
 │   ├── controller/
 │   │   └── ChatController.java
 │   └── SpringStepFunAiApplication.java
@@ -85,7 +85,7 @@ spring.ai.stepfun.chat.options.model=step-1-8k
 使用阶跃星辰进行文本生成：
 
 ```java
-package com.github.hiwepy.stepfun.controller;
+package io.github.partmeai.stepfun.controller;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Autowired;

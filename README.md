@@ -208,7 +208,7 @@ classDiagram
     ChatResponse --> Generation
 ```
 
-- 入口类：`spring-ai-ollama-rag-neo4j/src/main/java/com/github/teachingai/ollama/SpringAiOllamaApplication.java`
+- 入口类：`spring-ai-ollama-rag-neo4j/src/main/java/io/github/partmeai/ollama/SpringAiOllamaApplication.java`
 - 控制器：`.../controller/ChatController.java`
 - 请求 DTO：`.../request/ApiRequest.java`
 

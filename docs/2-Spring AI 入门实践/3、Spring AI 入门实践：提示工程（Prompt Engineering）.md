@@ -49,7 +49,7 @@ spring-ai-ollama-prompt/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -200,7 +200,7 @@ server:
 ### 4.4 提示服务
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -355,9 +355,9 @@ public class PromptService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.service.PromptService;
+import io.github.partmeai.ollama.service.PromptService;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;

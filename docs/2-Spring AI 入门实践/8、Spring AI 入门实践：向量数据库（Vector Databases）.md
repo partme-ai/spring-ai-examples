@@ -93,7 +93,7 @@ spring-ai-ollama-rag-redis/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── ollama/
@@ -205,7 +205,7 @@ server:
 ### 4.4 向量服务
 
 ```java
-package com.github.partmeai.ollama.service;
+package io.github.partmeai.ollama.service;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -262,9 +262,9 @@ public class VectorService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.ollama.controller;
+package io.github.partmeai.ollama.controller;
 
-import com.github.partmeai.ollama.service.VectorService;
+import io.github.partmeai.ollama.service.VectorService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -317,7 +317,7 @@ public class VectorController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.ollama;
+package io.github.partmeai.ollama;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -15,7 +15,7 @@
 
 ```
 spring-ai-zhipuai/
-├── src/main/java/com/github/teachingai/zhipuai/
+├── src/main/java/io/github/partmeai/zhipuai/
 │   ├── controller/
 │   │   ├── ChatController.java
 │   │   └── EmbeddingController.java
@@ -105,7 +105,7 @@ spring.ai.retry.on-client-errors=true
 使用智谱AI进行文本生成：
 
 ```java
-package com.github.partmeai.zhipuai.controller;
+package io.github.partmeai.zhipuai.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.ai.zhipuai.ZhiPuAiChatModel;
@@ -179,7 +179,7 @@ public class ChatController {
 使用智谱AI进行文本嵌入计算：
 
 ```java
-package com.github.partmeai.zhipuai.controller;
+package io.github.partmeai.zhipuai.controller;
 
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;

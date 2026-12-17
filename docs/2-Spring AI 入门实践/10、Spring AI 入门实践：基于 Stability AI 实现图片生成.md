@@ -58,7 +58,7 @@ spring-ai-stabilityai/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── stabilityai/
@@ -166,7 +166,7 @@ server:
 ### 4.4 主应用类
 
 ```java
-package com.github.partmeai.stabilityai;
+package io.github.partmeai.stabilityai;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -182,7 +182,7 @@ public class SpringAiStabilityAiApplication {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.stabilityai.controller;
+package io.github.partmeai.stabilityai.controller;
 
 import org.springframework.ai.image.Image;
 import org.springframework.ai.image.ImagePrompt;

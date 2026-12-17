@@ -302,9 +302,9 @@ spring-ai-student-analysis/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
-│   │   │           └── teachingai/
+│   │   │           └── partmeai/
 │   │   │               └── student/
 │   │   │                   ├── model/
 │   │   │                   │   ├── Student.java
@@ -322,9 +322,9 @@ spring-ai-student-analysis/
 │   │       └── application.properties
 │   └── test/
 │       └── java/
-│           └── com/
+│           └── io/
 │               └── github/
-│                   └── teachingai/
+│                   └── partmeai/
 │                       └── student/
 │                           └── SpringAiStudentAnalysisApplicationTests.java
 ├── .gitignore

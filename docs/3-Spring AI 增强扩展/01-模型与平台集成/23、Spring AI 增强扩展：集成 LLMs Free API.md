@@ -16,8 +16,8 @@
 
 ### 1.3 代码地址
 
-**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-llms-free-api
-**本地路径**：`spring-ai-llms-free-api/`
+**GitHub**：https://github.com/partme-ai/spring-ai-examples/tree/main/spring-ai-llmsfreeapi
+**本地路径**：`spring-ai-llmsfreeapi/`
 
 ---
 
@@ -71,7 +71,7 @@ spring-ai-llmsfreeapi/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── llmsfreeapi/
@@ -285,7 +285,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.llmsfreeapi.service;
+package io.github.partmeai.llmsfreeapi.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -326,9 +326,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.llmsfreeapi.controller;
+package io.github.partmeai.llmsfreeapi.controller;
 
-import com.github.partmeai.llmsfreeapi.service.ChatService;
+import io.github.partmeai.llmsfreeapi.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -360,7 +360,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.llmsfreeapi;
+package io.github.partmeai.llmsfreeapi;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

@@ -72,7 +72,7 @@ spring-ai-coze/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── coze/
@@ -286,7 +286,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.coze.service;
+package io.github.partmeai.coze.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -341,9 +341,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.coze.controller;
+package io.github.partmeai.coze.controller;
 
-import com.github.partmeai.coze.service.ChatService;
+import io.github.partmeai.coze.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -383,7 +383,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.coze;
+package io.github.partmeai.coze;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

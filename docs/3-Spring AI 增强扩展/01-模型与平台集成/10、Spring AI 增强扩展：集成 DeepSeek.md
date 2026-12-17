@@ -57,7 +57,7 @@ spring-ai-deepseek/
 ├── src/
 │   ├── main/
 │   │   ├── java/
-│   │   │   └── com/
+│   │   │   └── io/
 │   │   │       └── github/
 │   │   │           └── partmeai/
 │   │   │               └── deepseek/
@@ -270,7 +270,7 @@ server:
 ### 4.4 对话服务
 
 ```java
-package com.github.partmeai.deepseek.service;
+package io.github.partmeai.deepseek.service;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -357,9 +357,9 @@ public class ChatService {
 ### 4.5 REST 控制器
 
 ```java
-package com.github.partmeai.deepseek.controller;
+package io.github.partmeai.deepseek.controller;
 
-import com.github.partmeai.deepseek.service.ChatService;
+import io.github.partmeai.deepseek.service.ChatService;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 
@@ -410,7 +410,7 @@ public class ChatController {
 ### 4.6 主应用类
 
 ```java
-package com.github.partmeai.deepseek;
+package io.github.partmeai.deepseek;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
